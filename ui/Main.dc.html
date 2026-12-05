@@ -1575,7 +1575,17 @@ class Component extends DCLogic {
 
     const cabBox = 'width: 72px; height: 72px; box-sizing: border-box; border-radius: 6px; background: #141618; border: 1px solid #4a5158; padding: 7px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 4px 0;' + (on.cab ? '' : ' opacity: 0.45;');
 
+    // Defaults for the design mockup; inside the plugin, bridge.js replaces engine and preset with live ones
+    const presetNames = ['Empty Grave', 'Last Rites', 'Funeral March', 'Gravedigger Lead', 'Toll of Doom', 'Whammy from the Crypt', 'Banshee Wail', 'Requiem Clean', 'S\u00e9ance', 'Phantom Phase', 'Vortex of Souls', 'Choir of the Dead', 'Catacomb Drone'];
+    const pIdx = st.presetIdx ?? 0;
+    const stepP = (d) => this.setState({ presetIdx: (pIdx + d + presetNames.length) % presetNames.length });
+    const preset = { name: presetNames[pIdx], prev: () => stepP(-1), next: () => stepP(1), menu: () => stepP(1), save: () => {} };
+    const engine = { modelText: '[capture file].nam \u00b7 Capture by [CREATOR NAME] on Tone3000 \u00b7 CC BY', irText: (cabCur && cabCur.ir) || '',
+      loadModel: () => {}, loadIR: () => {}, prevModel: () => {}, nextModel: () => {}, prevIR: () => {}, nextIR: () => {},
+      modelType: '', modelTypeStyle: '', modelPos: '', modelTypes: [], hasTypes: false };
+
     return {
+      preset, engine,
       accent, m, is, isBoard, isGate: view === 'gate', gateMini: gatePedal.knobs[0], gateMiniColor: on.gate && get('gate_Gate') >= 0.01 ? (gateOpen ? '#5ee08a' : '#ff4b3e') : '#6c7379', isFx: view === 'fx', fxVol, masterIn, masterOut, dbl, notGate: view !== 'gate', reaper, board, cables, boardTitle: titles[view] || '', boardHint: hints[view] || '', mixerCh, mixerLeds,
       w, wSwitches, pitchMini, pedals, fxPedals, slots, slot, ampCar, ampPlate, ampMiniFace, cabCar, cabCur, ampKnobs, cabKnobs,
       eqBands, eqMini, eqPath, eqFill, eqDots, cabBox, meters, tuner, settings,

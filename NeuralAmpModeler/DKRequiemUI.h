@@ -1613,7 +1613,17 @@ class Component extends DCLogic {
 
     const cabBox = 'width: 72px; height: 72px; box-sizing: border-box; border-radius: 6px; background: #141618; border: 1px solid #4a5158; padding: 7px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 4px 0;' + (on.cab ? '' : ' opacity: 0.45;');
 
+    // Defaults for the design mockup; inside the plugin, bridge.js replaces engine and preset with live ones
+    const presetNames = ['Empty Grave', 'Last Rites', 'Funeral March', 'Gravedigger Lead', 'Toll of Doom', 'Whammy from the Crypt', 'Banshee Wail', 'Requiem Clean', 'S\u00e9ance', 'Phantom Phase', 'Vortex of Souls', 'Choir of the Dead', 'Catacomb Drone'];
+    const pIdx = st.presetIdx ?? 0;
+    const stepP = (d) => this.setState({ presetIdx: (pIdx + d + presetNames.length) % presetNames.length });
+    const preset = { name: presetNames[pIdx], prev: () => stepP(-1), next: () => stepP(1), menu: () => stepP(1), save: () => {} };
+    const engine = { modelText: '[capture file].nam \u00b7 Capture by [CREATOR NAME] on Tone3000 \u00b7 CC BY', irText: (cabCur && cabCur.ir) || '',
+      loadModel: () => {}, loadIR: () => {}, prevModel: () => {}, nextModel: () => {}, prevIR: () => {}, nextIR: () => {},
+      modelType: '', modelTypeStyle: '', modelPos: '', modelTypes: [], hasTypes: false };
+
     return {
+      preset, engine,
       accent, m, is, isBoard, isGate: view === 'gate', gateMini: gatePedal.knobs[0], gateMiniColor: on.gate && get('gate_Gate') >= 0.01 ? (gateOpen ? '#5ee08a' : '#ff4b3e') : '#6c7379', isFx: view === 'fx', fxVol, masterIn, masterOut, dbl, notGate: view !== 'gate', reaper, board, cables, boardTitle: titles[view] || '', boardHint: hints[view] || '', mixerCh, mixerLeds,
       w, wSwitches, pitchMini, pedals, fxPedals, slots, slot, ampCar, ampPlate, ampMiniFace, cabCar, cabCur, ampKnobs, cabKnobs,
       eqBands, eqMini, eqPath, eqFill, eqDots, cabBox, meters, tuner, settings,
@@ -1625,7 +1635,8 @@ class Component extends DCLogic {
       footerTuner: 'Tuner: E ' + (cents > 0 ? '+' : '') + cents + '\u00a2',
       footerInfo: (opt.sync === 'Host' ? 'Host tempo' : '120 BPM') + ' \u00b7 48 kHz \u00b7 OS ' + opt.os,
       gateLed: on.gate ? '#6fbf73' : '#3a4046',
-      cabLed: on.cab ? '#6fbf73' : '#3a4046', cabState: on.cab ? 'On' : 'Off', cabToggle: toggle('cab')
+      cabLed: on.cab ? '#6fbf73' : '#3a4046', cabState: on.cab ? 'On' : 'Off', cabToggle: toggle)DKUI",
+    R"DKUI(('cab')
     };
   }
 }
@@ -1642,8 +1653,7 @@ const DK = (() => {
 
   // Pedals, EQ and FX: [gui key, default, type (0 knob, 1 switch, 2 three-way), scope (0 on, 1 vals, 2 per amp slot, 3 state)].
   // Filled in by tools/build_ui.py from kDKParams in NeuralAmpModeler/DKEffects.h; engine index = DK_FIRST + row.
-  const DKP = [["pitch", 0.0, 1, 0], ["pitch_Shift", 1.0, 0, 1], ["pitch_Mix", 1.0, 0, 1], ["wah", 0.0, 1, 0], ["wah_Pedal", 0.45, 0, 1], ["wah_Q", 0.5, 0, 1], ["wtrash", 0.0, 1, 0], ["wr_Detune", 0)DKUI",
-    R"DKUI(.3, 0, 1], ["wr_Square", 0.7, 0, 1], ["wr_Octave", 0.5, 0, 1], ["wOct", 0.0, 2, 3], ["comp", 0.0, 1, 0], ["comp_Sustain", 0.55, 0, 1], ["comp_Attack", 0.4, 0, 1], ["comp_Level", 0.6, 0, 1], ["drive", 0.0, 1, 0], ["drive_Drive", 0.2, 0, 1], ["drive_Tone", 0.6, 0, 1], ["drive_Level", 0.8, 0, 1], ["boost", 0.0, 1, 0], ["boost_Gain", 0.5, 0, 1], ["phaser", 0.0, 1, 0], ["phaser_Rate", 0.3, 0, 1], ["phaser_Depth", 0.6, 0, 1], ["chorus", 0.0, 1, 0], ["chorus_Rate", 0.35, 0, 1], ["chorus_Depth", 0.5, 0, 1], ["chorus_Mix", 0.5, 0, 1], ["flanger", 0.0, 1, 0], ["flanger_Rate", 0.2, 0, 1], ["flanger_Depth", 0.7, 0, 1], ["flanger_Fdbk", 0.4, 0, 1], ["pres", 0.5, 0, 2], ["eq_lc", 0.0, 0, 2], ["eq_lo", 0.5, 0, 2], ["eq_lm", 0.5, 0, 2], ["eq_hm", 0.5, 0, 2], ["eq_hi", 0.5, 0, 2], ["eq_hc", 1.0, 0, 2], ["c_mix", 1.0, 0, 1], ["c_lvl", 0.5, 0, 1], ["c_room", 0.0, 0, 1], ["doubler", 0.0, 1, 0], ["dbl_Delay", 0.35, 0, 1], ["schorus", 0.0, 1, 0], ["schorus_Rate", 0.3, 0, 1], ["schorus_Depth", 0.45, 0, 1], ["schorus_Mix", 0.3, 0, 1], ["delay", 0.0, 1, 0], ["delay_Time", 0.5, 0, 1], ["delay_Fdbk", 0.35, 0, 1], ["delay_Mix", 0.25, 0, 1], ["reverb", 0.0, 1, 0], ["reverb_Size", 0.6, 0, 1], ["reverb_Decay", 0.45, 0, 1], ["reverb_Mix", 0.18, 0, 1], ["fx_Volume", 0.857, 0, 1], ["gateHard", 1.0, 1, 0], ["m_In", 0.6667, 0, 1], ["m_Out", 0.6667, 0, 1]];
+  const DKP = [["pitch", 0.0, 1, 0], ["pitch_Shift", 1.0, 0, 1], ["pitch_Mix", 1.0, 0, 1], ["wah", 0.0, 1, 0], ["wah_Pedal", 0.45, 0, 1], ["wah_Q", 0.5, 0, 1], ["wtrash", 0.0, 1, 0], ["wr_Detune", 0.3, 0, 1], ["wr_Square", 0.7, 0, 1], ["wr_Octave", 0.5, 0, 1], ["wOct", 0.0, 2, 3], ["comp", 0.0, 1, 0], ["comp_Sustain", 0.55, 0, 1], ["comp_Attack", 0.4, 0, 1], ["comp_Level", 0.6, 0, 1], ["drive", 0.0, 1, 0], ["drive_Drive", 0.2, 0, 1], ["drive_Tone", 0.6, 0, 1], ["drive_Level", 0.8, 0, 1], ["boost", 0.0, 1, 0], ["boost_Gain", 0.5, 0, 1], ["phaser", 0.0, 1, 0], ["phaser_Rate", 0.3, 0, 1], ["phaser_Depth", 0.6, 0, 1], ["chorus", 0.0, 1, 0], ["chorus_Rate", 0.35, 0, 1], ["chorus_Depth", 0.5, 0, 1], ["chorus_Mix", 0.5, 0, 1], ["flanger", 0.0, 1, 0], ["flanger_Rate", 0.2, 0, 1], ["flanger_Depth", 0.7, 0, 1], ["flanger_Fdbk", 0.4, 0, 1], ["pres", 0.5, 0, 2], ["eq_lc", 0.0, 0, 2], ["eq_lo", 0.5, 0, 2], ["eq_lm", 0.5, 0, 2], ["eq_hm", 0.5, 0, 2], ["eq_hi", 0.5, 0, 2], ["eq_hc", 1.0, 0, 2], ["c_mix", 1.0, 0, 1], ["c_lvl", 0.5, 0, 1], ["c_room", 0.0, 0, 1], ["doubler", 0.0, 1, 0], ["dbl_Delay", 0.35, 0, 1], ["schorus", 0.0, 1, 0], ["schorus_Rate", 0.3, 0, 1], ["schorus_Depth", 0.45, 0, 1], ["schorus_Mix", 0.3, 0, 1], ["delay", 0.0, 1, 0], ["delay_Time", 0.5, 0, 1], ["delay_Fdbk", 0.35, 0, 1], ["delay_Mix", 0.25, 0, 1], ["reverb", 0.0, 1, 0], ["reverb_Size", 0.6, 0, 1], ["reverb_Decay", 0.45, 0, 1], ["reverb_Mix", 0.18, 0, 1], ["fx_Volume", 0.857, 0, 1], ["gateHard", 1.0, 1, 0], ["m_In", 0.6667, 0, 1], ["m_Out", 0.6667, 0, 1]];
   const DK_FIRST = P.chopRate + 1;
 
   const clamp = (x) => Math.max(0, Math.min(1, x));
@@ -1803,7 +1813,8 @@ const DK = (() => {
     const list = allPresets();
     let i = list.findIndex((x) => x.name === state.preset);
     i = i < 0 ? 0 : (i + dir + list.length) % list.length;
-    loadPreset(list[i]);
+    loadPreset)DKUI",
+    R"DKUI((list[i]);
   };
 
   // Small pop-up menus and the "save preset" box (plain DOM, on top of the GUI)
@@ -1821,8 +1832,7 @@ const DK = (() => {
   const popupHead = (text) => {
     const h = document.createElement('div');
     h.textContent = text;
-    h.setAttribute('style', 'padding: 6px 14px 4px; font-family: "IBM Plex Mono", monospace; font-size: 10px; letter-spacing: 0.14em;)DKUI",
-    R"DKUI( color: #9aa1a8');
+    h.setAttribute('style', 'padding: 6px 14px 4px; font-family: "IBM Plex Mono", monospace; font-size: 10px; letter-spacing: 0.14em; color: #9aa1a8');
     popup.appendChild(h);
   };
   const popupItem = (text, on, fn) => {
@@ -2029,7 +2039,8 @@ const DK = (() => {
         v.tuner = Object.assign({}, v.tuner, t);
         v.footerTuner = t.footer;
         // Diagnostics: what the sound engine has switched on, and what the pedals before the amp do to the level
-        const NICE = { pitch: 'Pitch', wah: 'Widow', wtrash: 'Trash', comp: 'Comp', drive: 'Drive', boost: 'Boost', phaser: 'Phaser', chorus: 'Chorus', flanger: 'Flanger', doubler: 'Doubler', schorus: 'St.Chorus', delay: 'Delay', reverb: 'Reverb' };
+        const NICE = { pitch: 'Pitch', wah: 'Widow', wtrash: 'Trash')DKUI",
+    R"DKUI(, comp: 'Comp', drive: 'Drive', boost: 'Boost', phaser: 'Phaser', chorus: 'Chorus', flanger: 'Flanger', doubler: 'Doubler', schorus: 'St.Chorus', delay: 'Delay', reverb: 'Reverb' };
         const onNames = (state.engineOn || '').split(',').filter(Boolean).map((k) => NICE[k] || k);
         const pre = typeof state.preDb === 'number' ? ' \u00b7 pre-amp ' + (state.preDb >= 0 ? '+' : '') + state.preDb.toFixed(1) + ' dB' : '';
         v.footerInfo = 'Engine on: ' + (onNames.length ? onNames.join(', ') : 'none') + pre;
@@ -2046,8 +2057,7 @@ const DK = (() => {
 
   // Fit the 1100px-wide design to the window, whatever size the plugin window is.
   const fit = () => {
-    const app = d)DKUI",
-    R"DKUI(ocument.getElementById('app');
+    const app = document.getElementById('app');
     if (app && window.innerWidth > 0) app.style.zoom = String(window.innerWidth / 1100);
   };
   window.addEventListener('resize', fit);
