@@ -586,7 +586,7 @@ void NeuralAmpModeler::OnIdle()
     std::string onList;
     for (int i = 0; i < dk::kNumDKParams; i++)
     {
-      if (dk::kDKParams[i].type == dk::kSwitch && i != dk::pGateHard && GetParam(kDKFirst + i)->Value() > 0.5)
+      if (dk::kDKParams[i].type == dk::kSwitch && dk::kDKParams[i].scope == dk::kOn && i != dk::pGateHard && GetParam(kDKFirst + i)->Value() > 0.5)
         onList += std::string(onList.empty() ? "" : ",") + dk::kDKParams[i].key;
     }
     ss << "{\"type\":\"meters\",\"in\":" << inPeak << ",\"out\":" << outPeak << ",\"gate\":" << gateGR

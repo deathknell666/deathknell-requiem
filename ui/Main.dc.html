@@ -547,13 +547,18 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
                 <span style="position: absolute; right: 6px; bottom: 6px; width: 7px; height: 7px; border-radius: 50%; background: #8a9097; border: 1.5px solid #0b0b0c"></span>
                 <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 0; width: 100%; min-height: 66px">
                   <sc-for list="{{p.knobs}}" as="k" hint-placeholder-count="3">
-                    <button onPointerDown="{{k.down}}" onPointerMove="{{k.move}}" onPointerUp="{{k.up}}" onPointerCancel="{{k.up}}" onDoubleClick="{{k.reset}}" onKeyDown="{{k.key}}" onWheel="{{k.wheel}}" aria-label="{{k.aria}}" style="background: none; border: 0; padding: 0; touch-action: none; cursor: ns-resize; display: flex; flex-direction: column; align-items: center; gap: 1px; width: 42px; color: #e9e2d6">
+                    <button onPointerDown="{{k.down}}" onPointerMove="{{k.move}}" onPointerUp="{{k.up}}" onPointerCancel="{{k.up}}" onDoubleClick="{{k.reset}}" onKeyDown="{{k.key}}" onWheel="{{k.wheel}}" aria-label="{{k.aria}}" style="{{p.knobBtn}}">
                       <span style="font-family: 'IBM Plex Mono', monospace; font-size: 8px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; text-shadow: 0 1px 0 #0b0b0c">{{k.label}}</span>
-                      <svg width="38" height="38" viewBox="0 0 76 76" aria-hidden="true"><g fill="#e9e2d6" opacity="0.8"><circle cx="14.0" cy="62.0" r="2.4"></circle><circle cx="5.7" cy="48.5" r="2.4"></circle><circle cx="4.4" cy="32.7" r="2.4"></circle><circle cx="10.5" cy="18.0" r="2.4"></circle><circle cx="22.6" cy="7.7" r="2.4"></circle><circle cx="38.0" cy="4.0" r="2.4"></circle><circle cx="53.4" cy="7.7" r="2.4"></circle><circle cx="65.5" cy="18.0" r="2.4"></circle><circle cx="71.6" cy="32.7" r="2.4"></circle><circle cx="70.3" cy="48.5" r="2.4"></circle><circle cx="62.0" cy="62.0" r="2.4"></circle></g><circle cx="38" cy="40" r="26" fill="#0b0b0c"></circle><circle cx="38" cy="38" r="25" fill="#4a5158" stroke="#0b0b0c" stroke-width="3.5"></circle><path d="M24 31 A15 15 0 0 1 34 22" fill="none" stroke="#8a9097" stroke-width="4" stroke-linecap="round"></path><g transform="{{k.rot}}"><line x1="38" y1="38" x2="38" y2="17" stroke="#0b0b0c" stroke-width="9" stroke-linecap="round"></line><line x1="38" y1="38" x2="38" y2="17" stroke="#e9e2d6" stroke-width="4.5" stroke-linecap="round"></line></g></svg>
+                      <svg width="{{p.knobSz}}" height="{{p.knobSz}}" viewBox="0 0 76 76" aria-hidden="true"><g fill="#e9e2d6" opacity="0.8"><circle cx="14.0" cy="62.0" r="2.4"></circle><circle cx="5.7" cy="48.5" r="2.4"></circle><circle cx="4.4" cy="32.7" r="2.4"></circle><circle cx="10.5" cy="18.0" r="2.4"></circle><circle cx="22.6" cy="7.7" r="2.4"></circle><circle cx="38.0" cy="4.0" r="2.4"></circle><circle cx="53.4" cy="7.7" r="2.4"></circle><circle cx="65.5" cy="18.0" r="2.4"></circle><circle cx="71.6" cy="32.7" r="2.4"></circle><circle cx="70.3" cy="48.5" r="2.4"></circle><circle cx="62.0" cy="62.0" r="2.4"></circle></g><circle cx="38" cy="40" r="26" fill="#0b0b0c"></circle><circle cx="38" cy="38" r="25" fill="#4a5158" stroke="#0b0b0c" stroke-width="3.5"></circle><path d="M24 31 A15 15 0 0 1 34 22" fill="none" stroke="#8a9097" stroke-width="4" stroke-linecap="round"></path><g transform="{{k.rot}}"><line x1="38" y1="38" x2="38" y2="17" stroke="#0b0b0c" stroke-width="9" stroke-linecap="round"></line><line x1="38" y1="38" x2="38" y2="17" stroke="#e9e2d6" stroke-width="4.5" stroke-linecap="round"></line></g></svg>
                       <span style="{{k.valStyle}}">{{k.value}}</span>
                     </button>
                   </sc-for>
                 </div>
+                <sc-if value="{{p.hasBright}}" hint-placeholder-val="{{false}}">
+                  <button onClick="{{p.brightToggle}}" aria-label="{{p.brightAria}}" style="height: 18px; margin: -2px 0 2px; padding: 0 7px; display: flex; align-items: center; gap: 4px; background: #0f0f10; border: 2px solid #0b0b0c; border-radius: 9px; font-family: 'IBM Plex Mono', monospace; font-size: 8px; font-weight: 600; letter-spacing: 0.1em; color: #e9e2d6; cursor: pointer">
+                    <span style="{{p.brightLed}}"></span>BRIGHT
+                  </button>
+                </sc-if>
                 <div style="position: relative; width: 120px; height: 70px; border-radius: 7px; border: 3px solid #0b0b0c; box-shadow: inset 0 0 0 2px #6c7379; overflow: hidden; flex-shrink: 0; background: #121216">
                   <svg width="120" height="70" viewBox="0 0 120 70" aria-hidden="true">
                     <rect x="0" y="0" width="120" height="70" style="{{p.winBg}}"></rect>
@@ -1326,8 +1331,8 @@ class Component extends DCLogic {
       toggle: toggle(p.id)
     });
     const pedals = [
-      { id: 'comp', name: 'Comp', color: '#2f6a6a', edge: '#1d4545', knobs: [['Sustain', 0.55, tenth], ['Attack', 0.4, tenth], ['Level', 0.6, tenth]] },
-      { id: 'drive', name: 'Overdrive', color: '#3f6b4a', edge: '#2a4a33', knobs: [['Drive', 0.2, tenth], ['Tone', 0.6, tenth], ['Level', 0.8, tenth]] },
+      { id: 'comp', name: 'Comp', color: '#2f6a6a', edge: '#1d4545', knobs: [['Sustain', 0.55, tenth], ['Attack', 0.4, tenth], ['Level', 0.6, tenth], ['Blend', 1, pct]] },
+      { id: 'drive', name: 'Overdrive', color: '#3f6b4a', edge: '#2a4a33', knobs: [['Drive', 0.2, tenth], ['Tone', 0.6, tenth], ['Level', 0.8, tenth], ['Attack', 0.5, tenth]] },
       { id: 'boost', name: 'Boost', color: '#8a6a2e', edge: '#5e4718', knobs: [['Gain', 0.5, sgn(0, 12, 1, ' dB')]] },
       { id: 'phaser', name: 'Phaser', mode: 'PHASE / VIBE', color: '#a3532a', edge: '#6e3519', knobs: [['Rate', 0.3, lin(0.1, 5, 1, ' Hz')], ['Depth', 0.6, pct]] },
       { id: 'chorus', name: 'Chorus', mode: 'TRI / CLASSIC', color: '#4a7f9e', edge: '#2f5670', knobs: [['Rate', 0.35, lin(0.1, 5, 1, ' Hz')], ['Depth', 0.5, pct], ['Mix', 0.5, pct]] },
@@ -1413,6 +1418,17 @@ class Component extends DCLogic {
         stripe: 'fill: ' + acc + ';', winBg: 'fill: ' + (lit ? '#121216' : '#0e0f12') + ';',
         mini: p.mini + ' background: #1a1c24; border-top: 5px solid ' + acc + ';' });
       p['k_' + p.id] = true;
+      const many = p.knobs.length > 3; // 4 knobs: smaller knobs so they fit in one row
+      p.knobSz = many ? 27 : 38;
+      p.knobBtn = 'background: none; border: 0; padding: 0; touch-action: none; cursor: ns-resize; display: flex; flex-direction: column; align-items: center; gap: 1px; width: ' + (many ? 30 : 42) + 'px; color: #e9e2d6';
+      if (many) { const SHORT = { Sustain: 'SUST', Attack: 'ATK' }; p.knobs.forEach((k) => { if (SHORT[k.label]) k.label = SHORT[k.label]; }); }
+      p.hasBright = p.id === 'drive';
+      if (p.hasBright) {
+        const br = !!st.drive_Bright;
+        p.brightToggle = () => this.setState({ drive_Bright: br ? 0 : 1 });
+        p.brightAria = 'Bright switch ' + (br ? 'on' : 'off');
+        p.brightLed = 'width: 6px; height: 6px; border-radius: 50%; background: ' + (br ? '#ffd23e; box-shadow: 0 0 5px 1px rgba(255,210,62,0.8)' : '#3a3320') + ';';
+      }
       const pc = pals[p.id][0];
       p.pal = { sky: 'fill: ' + pc[0] + ';', h1: 'fill: ' + pc[1] + ';', h2: 'fill: ' + pc[2] + ';', fog: 'fill: ' + pc[3] + ';', stone: 'fill: ' + pc[4] + ';', glow: 'fill: ' + (lit ? pc[5] : '#3a3f4a') + ';' };
       p['m_' + pals[p.id][1]] = true;

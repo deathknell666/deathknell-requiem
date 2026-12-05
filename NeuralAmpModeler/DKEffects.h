@@ -108,6 +108,9 @@ static const DKParamDef kDKParams[] = {
   {"gateHard", "Gate hard", 1, kSwitch, kOn},
   {"m_In", "Master input", 0.6667, kKnob, kVal},
   {"m_Out", "Master output", 0.6667, kKnob, kVal},
+  {"drive_Attack", "Overdrive attack", 0.5, kKnob, kVal},
+  {"drive_Bright", "Overdrive bright", 0, kSwitch, kState},
+  {"comp_Blend", "Comp blend", 1, kKnob, kVal},
 };
 // clang-format on
 
@@ -131,6 +134,7 @@ enum DKParam
   pReverb, pReverbSize, pReverbDecay, pReverbMix,
   pFxVolume, pGateHard,
   pMasterIn, pMasterOut,
+  pDriveAttack, pDriveBright, pCompBlend,
   kNumDKParams
 };
 static_assert(sizeof(kDKParams) / sizeof(kDKParams[0]) == kNumDKParams, "kDKParams and DKParam must match");
@@ -335,7 +339,7 @@ struct Wah
     const double v2 = ic2 + a2 * ic1 + a3 * v3;
     ic1 = 2 * v1 - ic1;
     ic2 = 2 * v2 - ic2;
-    return 2.6 * k * v1 + 0.25 * v2;
+    return 1.6 * (2.6 * k * v1 + 0.25 * v2);
   }
 };
 
@@ -386,73 +390,128 @@ struct OctaveFuzz
   }
 };
 
-// Compressor: the more Sustain, the lower the threshold and the higher the ratio.
-// Attack: how long it lets the pick attack through before clamping down.
+// Casket compressor, in the style of the smooth studio compressors in modern amp plugins:
+// an RMS level detector, a soft knee, a ratio and threshold that both follow Sustain, a release
+// that adapts to the playing (quick after short peaks, slow on long notes), automatic makeup
+// gain, and a Blend knob for parallel ("New York") compression that keeps the pick attack.
 struct Compressor
 {
-  double env = 0, grDb = 0, sr = 48000, relEnv = 0.999, relGr = 0.999;
+  double sr = 48000, rms = 0, grDb = 0, slow = 0, rmsK = 0.001;
   void Init(double s)
   {
     sr = s;
-    env = grDb = 0;
-    relEnv = std::exp(-1.0 / (0.05 * sr));
-    relGr = std::exp(-1.0 / (0.15 * sr));
+    rmsK = 1.0 - std::exp(-1.0 / (0.008 * sr));
+    Clear();
   }
-  void Clear() { env = grDb = 0; }
-  double Process(double x, double sustain, double attack, double level)
+  void Clear() { rms = grDb = slow = 0; }
+  // Gain reduction (dB, <= 0) for a level, with a 10 dB soft knee
+  static double Curve(double lvlDb, double thr, double ratio)
   {
-    const double a = std::fabs(x);
-    env = a > env ? a : env * relEnv + a * (1.0 - relEnv);
-    const double thr = -12.0 - 30.0 * sustain, ratio = 2.0 + 8.0 * sustain;
-    const double lvl = 20.0 * std::log10(env + 1e-9);
-    const double target = lvl > thr ? -(lvl - thr) * (1.0 - 1.0 / ratio) : 0.0;
-    const double att = std::exp(-1.0 / ((0.0005 + 0.05 * attack) * sr));
-    const double c = target < grDb ? att : relGr;
-    grDb = target + (grDb - target) * c;
-    const double makeup = -thr * (1.0 - 1.0 / ratio) * 0.4;
-    return x * DbToGain(grDb + makeup - 15.0 + 25.0 * level);
+    const double knee = 10.0, over = lvlDb - thr;
+    if (over <= -knee / 2)
+      return 0.0;
+    const double slope = 1.0 / ratio - 1.0;
+    if (over >= knee / 2)
+      return slope * over;
+    const double t = over + knee / 2;
+    return slope * t * t / (2.0 * knee);
+  }
+  double Process(double x, double sustain, double attack, double level, double blend)
+  {
+    rms += (x * x - rms) * rmsK;
+    const double lvl = 10.0 * std::log10(rms + 1e-12) + 3.0; // RMS -> roughly peak-equivalent dB
+    const double thr = -10.0 - 32.0 * sustain;
+    const double ratio = 2.0 + 10.0 * sustain * sustain;
+    const double target = Curve(lvl, thr, ratio);
+    // Attack 0..1 = 0.3 ms (squashes the pick) .. 40 ms (lets the pick through)
+    const double attCoef = std::exp(-1.0 / ((0.0003 + 0.04 * attack * attack) * sr));
+    // Release: 60 ms after short peaks, up to 600 ms when the compression has been held for a while
+    slow += (grDb - slow) * (1.0 - std::exp(-1.0 / (0.3 * sr)));
+    const double relTime = 0.06 + 0.54 * std::clamp(-slow / 12.0, 0.0, 1.0);
+    const double relCoef = std::exp(-1.0 / (relTime * sr));
+    grDb = target + (grDb - target) * (target < grDb ? attCoef : relCoef);
+    // Makeup: give back what a typical guitar level (-18 dB) loses, so turning Sustain up
+    // keeps the volume about the same
+    const double makeup = -Curve(-18.0, thr, ratio) * 0.85;
+    const double wet = x * DbToGain(grDb + makeup);
+    return Lerp(x, wet, blend) * DbToGain(-12.0 + 24.0 * level);
   }
 };
 
-// Overdrive in the style of the classic green mid-hump pedals: the highs (above ~720 Hz) are
-// clipped and added back on top of the clean signal, then a tone filter and level.
+// Gravedigger: a tight overdrive for metal, meant to sit in front of a high-gain amp.
+//  - Attack: how much low end is cut BEFORE the clipping (120 Hz loose .. 650 Hz very tight),
+//    which tightens palm mutes and makes the pick attack jump out
+//  - a mid push around 800 Hz, the classic "metal boost" voice
+//  - soft, slightly uneven clipping (like a pair of diodes in the feedback loop), mixed with
+//    some clean signal so the notes keep their definition
+//  - Tone: a low-pass from dark to open; Bright: a high shelf for extra bite
+// The clipping runs at twice the sample rate to keep it smooth (less fizzy aliasing).
 struct Overdrive
 {
-  OnePoleHP hp;
-  Biquad tone;
-  double sr = 48000, lastTone = -1;
+  Biquad hp1, hp2, mid, tone, bright, downLP;
+  double sr = 48000, lastAttack = -1, lastTone = -1, lastBright = -1, prevIn = 0;
   void Init(double s)
   {
     sr = s;
-    hp.Set(sr, 720.0);
-    lastTone = -1;
+    mid.Peak(sr, 820.0, 0.9, 4.5);
+    downLP.LowPass(2.0 * sr, 0.45 * sr, 0.707);
+    lastAttack = lastTone = lastBright = -1;
     Clear();
   }
   void Clear()
   {
-    hp.Reset();
+    hp1.Reset();
+    hp2.Reset();
+    mid.Reset();
     tone.Reset();
+    bright.Reset();
+    downLP.Reset();
+    prevIn = 0;
   }
-  void Update(double toneKnob)
+  void Update(double toneKnob, double attackKnob, double brightSw)
   {
+    if (std::fabs(attackKnob - lastAttack) > 1e-4)
+    {
+      const double f = 120.0 * std::pow(650.0 / 120.0, attackKnob);
+      hp1.HighPass(sr, f, 0.6);
+      hp2.HighPass(sr, f * 0.7, 0.55);
+      lastAttack = attackKnob;
+    }
     if (std::fabs(toneKnob - lastTone) > 1e-4)
     {
-      tone.LowPass(sr, 700.0 * std::pow(10.0, toneKnob), 0.707);
+      tone.LowPass(sr, 1200.0 * std::pow(9000.0 / 1200.0, toneKnob), 0.707);
       lastTone = toneKnob;
     }
+    if (std::fabs(brightSw - lastBright) > 1e-4)
+    {
+      bright.HighShelf(sr, 2800.0, brightSw > 0.5 ? 5.0 : 0.0);
+      lastBright = brightSw;
+    }
   }
-  double Process(double x, double drive, double level)
+  static double Clip(double v) { return std::tanh(v + 0.12) - 0.11942729853438588; } // tanh(0.12): uneven (asymmetric) clipping
+  double Process(double x, double drive, double level, bool brightOn)
   {
-    const double g = 2.0 + 150.0 * drive * drive;
-    const double y = 0.6 * x + 0.5 * std::tanh(g * hp.Process(x));
-    return tone.Process(y) * DbToGain(-24.0 + 30.0 * level);
+    const double g = 1.5 + 70.0 * drive * drive;
+    const double shaped = mid.Process(hp2.Process(hp1.Process(x)));
+    // 2x oversampled clipping: an in-between sample, then this one, filtered at the higher rate
+    const double half = 0.5 * (prevIn + shaped);
+    prevIn = shaped;
+    downLP.Process(Clip(g * half));
+    const double c1 = downLP.Process(Clip(g * shaped));
+    const double y = 0.35 * shaped + 0.65 * c1 / (1.0 + 5.0 * drive * drive); // more drive, same loudness
+    double out = tone.Process(y);
+    if (brightOn)
+      out = bright.Process(out);
+    return out * DbToGain(-12.0 + 24.0 * level);
   }
 };
 
-// Phaser: four all-pass stages whose corner frequency is swept by an LFO.
+// Phantom phaser: six all-pass stages swept by a smooth LFO between about 180 Hz and 2.4 kHz,
+// with some feedback for the vocal "whoosh". Depth sets how wide the sweep is.
 struct Phaser
 {
-  double x1[4] = {0}, y1[4] = {0}, lfo = 0, fb = 0, sr = 48000;
+  static constexpr int kStages = 6;
+  double x1[kStages] = {0}, y1[kStages] = {0}, lfo = 0, fb = 0, sr = 48000;
   void Init(double s)
   {
     sr = s;
@@ -460,27 +519,31 @@ struct Phaser
   }
   void Clear()
   {
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < kStages; i++)
       x1[i] = y1[i] = 0;
     fb = 0;
   }
   double Process(double x, double rate, double depth)
   {
-    lfo += (0.1 + 4.9 * rate) / sr;
+    lfo += (0.05 + 4.95 * rate * rate) / sr;
     lfo -= std::floor(lfo);
-    const double f = 650.0 * std::pow(2.0, depth * 2.3 * std::sin(2 * kPi * lfo));
+    // a rounded triangle: lingers less at the ends than a sine, like the classic script phasers
+    const double tri = 1.0 - 4.0 * std::fabs(lfo - 0.5);
+    const double shape = tri * (1.5 - 0.5 * tri * tri);
+    const double center = 650.0, octaves = 0.4 + 1.5 * depth;
+    const double f = center * std::pow(2.0, octaves * shape);
     const double t = std::tan(kPi * std::min(f, 0.45 * sr) / sr);
     const double a = (t - 1.0) / (t + 1.0);
-    double v = x + 0.45 * fb;
-    for (int i = 0; i < 4; i++)
+    double v = x + 0.35 * (0.4 + 0.6 * depth) * fb;
+    for (int i = 0; i < kStages; i++)
     {
       const double y = a * (v - y1[i]) + x1[i];
       x1[i] = v;
       y1[i] = y;
       v = y;
     }
-    fb = v;
-    return 0.6 * (x + v);
+    fb = std::tanh(v);
+    return 0.5 * (x + v) * 1.15;
   }
 };
 
@@ -725,6 +788,11 @@ public:
     mDrive.Init(mSR);
     mPhaser.Init(mSR);
     mChorus.Init(mSR);
+    mChorus2.Init(mSR, 0.33);
+    mChorusLP.LowPass(mSR, 6500.0, 0.707);
+    mChorusLP.Reset();
+    mBoostHP.Set(mSR, 45.0);
+    mBoostHP.Reset();
     mFlanger.Init(mSR);
     mSChorusL.Init(mSR, 0.0);
     mSChorusR.Init(mSR, 0.5);
@@ -771,14 +839,15 @@ public:
     if (mFades[fComp].justStarted) mComp.Clear();
     if (mFades[fDrive].justStarted) mDrive.Clear();
     if (mFades[fPhaser].justStarted) mPhaser.Clear();
-    if (mFades[fChorus].justStarted) mChorus.Clear();
+    if (mFades[fChorus].justStarted) { mChorus.Clear(); mChorus2.Clear(); mChorusLP.Reset(); }
+    if (mFades[fBoost].justStarted) mBoostHP.Reset();
     if (mFades[fFlanger].justStarted) mFlanger.Clear();
     if (mFades[fDoubler].justStarted) mDoubler.Clear();
     if (mFades[fRoom].justStarted) mRoom.Clear();
     if (mFades[fSChorus].justStarted) { mSChorusL.Clear(); mSChorusR.Clear(); }
     if (mFades[fDelay].justStarted) mEcho.Clear();
     if (mFades[fReverb].justStarted) mReverb.Clear();
-    mDrive.Update(v[pDriveTone]);
+    mDrive.Update(v[pDriveTone], v[pDriveAttack], v[pDriveBright]);
     mReverb.SetSize(v[pReverbSize]);
     _UpdateEq();
   }
@@ -804,23 +873,27 @@ public:
       if (mFades[fTrash].Active())
         v = _Blend(v, mFuzz.Process(v, mV[pTrashDetune], mV[pTrashSquare], mV[pTrashOctave], octMode), fTrash);
       if (mFades[fComp].Active())
-        v = _Blend(v, mComp.Process(v, mV[pCompSustain], mV[pCompAttack], mV[pCompLevel]), fComp);
+        v = _Blend(v, mComp.Process(v, mV[pCompSustain], mV[pCompAttack], mV[pCompLevel], mV[pCompBlend]), fComp);
       if (mFades[fDrive].Active())
-        v = _Blend(v, mDrive.Process(v, mV[pDriveDrive], mV[pDriveLevel]), fDrive);
-      if (mFades[fBoost].Active())
-        v = _Blend(v, v * mBoostGain.Next(boost), fBoost);
+        v = _Blend(v, mDrive.Process(v, mV[pDriveDrive], mV[pDriveLevel], mV[pDriveBright] > 0.5), fDrive);
+      if (mFades[fBoost].Active()) // Resurrect: clean boost, with the deepest lows trimmed so it stays tight
+        v = _Blend(v, mBoostHP.Process(v) * mBoostGain.Next(boost), fBoost);
       if (mFades[fPhaser].Active())
         v = _Blend(v, mPhaser.Process(v, mV[pPhaserRate], mV[pPhaserDepth]), fPhaser);
       if (mFades[fChorus].Active())
       {
-        const double w = mChorus.Process(v, 0.1 + 4.9 * mV[pChorusRate], 12.0, 5.0 * mV[pChorusDepth], 0.0);
-        v = _Blend(v, Lerp(v, w, mV[pChorusMix]), fChorus);
+        // Choir: two voices a third of a cycle apart, filtered warm like an analog (bucket-brigade) chorus
+        const double rate = 0.1 + 3.9 * mV[pChorusRate] * mV[pChorusRate], depth = 0.5 + 4.0 * mV[pChorusDepth];
+        const double w1 = mChorus.Process(v, rate, 9.0, depth, 0.0);
+        const double w2 = mChorus2.Process(v, rate * 0.87, 13.0, depth * 0.8, 0.0);
+        const double w = mChorusLP.Process(0.6 * (w1 + w2));
+        v = _Blend(v, Lerp(v, w, mV[pChorusMix] * 0.9) * (1.0 + 0.45 * mV[pChorusMix]), fChorus);
       }
       if (mFades[fFlanger].Active())
       {
         const double depth = 2.0 * mV[pFlangerDepth];
         const double w = mFlanger.Process(v, 0.05 + 1.95 * mV[pFlangerRate], 0.3 + depth, depth, 0.92 * mV[pFlangerFdbk]);
-        v = _Blend(v, 0.5 * (v + w), fFlanger);
+        v = _Blend(v, 0.68 * (v + w), fFlanger);
       }
       x[s] = v;
     }
@@ -956,7 +1029,9 @@ private:
   Compressor mComp;
   Overdrive mDrive;
   Phaser mPhaser;
-  ModDelay mChorus, mFlanger, mSChorusL, mSChorusR;
+  ModDelay mChorus, mChorus2, mFlanger, mSChorusL, mSChorusR;
+  Biquad mChorusLP;
+  OnePoleHP mBoostHP;
   Echo mEcho;
   Reverb mReverb;
   DelayLine mDoubler, mRoom;
