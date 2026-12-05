@@ -111,6 +111,7 @@ static const DKParamDef kDKParams[] = {
   {"drive_Attack", "Overdrive attack", 0.5, kKnob, kVal},
   {"drive_Bright", "Overdrive bright", 0, kSwitch, kState},
   {"comp_Blend", "Comp blend", 1, kKnob, kVal},
+  {"slot", "Amp channel", 1, kChoice3, kState},
 };
 // clang-format on
 
@@ -135,6 +136,7 @@ enum DKParam
   pFxVolume, pGateHard,
   pMasterIn, pMasterOut,
   pDriveAttack, pDriveBright, pCompBlend,
+  pAmpSlot, // which amp channel plays: 0 Clean, 1 Heavy Rhythm, 2 Lead (each has its own capture)
   kNumDKParams
 };
 static_assert(sizeof(kDKParams) / sizeof(kDKParams[0]) == kNumDKParams, "kDKParams and DKParam must match");

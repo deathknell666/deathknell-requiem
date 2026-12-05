@@ -136,7 +136,9 @@ NeuralAmpModeler::NeuralAmpModeler(const InstanceInfo& info)
     if (d.type == dk::kSwitch)
       GetParam(kDKFirst + i)->InitBool(d.name, d.def > 0.5);
     else if (d.type == dk::kChoice3)
-      GetParam(kDKFirst + i)->InitEnum(d.name, (int)d.def, {"+1", "+2", "Both"});
+      GetParam(kDKFirst + i)->InitEnum(d.name, (int)d.def,
+                                       i == dk::pAmpSlot ? std::initializer_list<const char*>{"Clean", "Heavy Rhythm", "Lead"}
+                                                         : std::initializer_list<const char*>{"+1", "+2", "Both"});
     else
       GetParam(kDKFirst + i)->InitDouble(d.name, d.def, 0.0, 1.0, 0.001);
   }
@@ -565,6 +567,7 @@ void NeuralAmpModeler::OnIdle()
   mInputSender.TransmitData(*this);
   mOutputSender.TransmitData(*this);
   _MidiApply();
+  _UpdateAmpSlot();
 
   if (mWebView && mWebReady)
   {
@@ -621,7 +624,23 @@ void NeuralAmpModeler::OnIdle()
   }
 }
 
+// Deathknell Requiem projects: the three amp channels' captures, the IR and every parameter
+// (pedals and FX included). Projects from the original plugin still load through the code below.
+static const char* kDKStateHeader = "###DeathknellRequiem###";
+
 bool NeuralAmpModeler::SerializeState(IByteChunk& chunk) const
+{
+  WDL_String header(kDKStateHeader);
+  chunk.PutStr(header.Get());
+  const int stateVersion = 1;
+  chunk.Put(&stateVersion);
+  for (int i = 0; i < 3; i++)
+    chunk.PutStr(mSlotPaths[i].Get());
+  chunk.PutStr(mIRPath.Get());
+  return SerializeParams(chunk);
+}
+
+bool NeuralAmpModeler::_SerializeStateLegacy(IByteChunk& chunk) const
 {
   // If this isn't here when unserializing, then we know we're dealing with something before v0.8.0.
   WDL_String header("###NeuralAmpModeler###"); // Don't change this!
@@ -642,6 +661,31 @@ int NeuralAmpModeler::UnserializeState(const IByteChunk& chunk, int startPos)
   WDL_String header;
   int pos = startPos;
   pos = chunk.GetStr(header, pos);
+
+  if (strcmp(header.Get(), kDKStateHeader) == 0)
+  {
+    int stateVersion = 0;
+    pos = chunk.Get(&stateVersion, pos);
+    WDL_String paths[3], ir;
+    for (int i = 0; i < 3; i++)
+      pos = chunk.GetStr(paths[i], pos);
+    pos = chunk.GetStr(ir, pos);
+    pos = UnserializeParams(chunk, pos);
+    OnParamReset(kPresetRecall);
+    for (int i = 0; i < 3; i++)
+      mSlotPaths[i].Set(paths[i].Get());
+    mActiveSlot = std::clamp((int)std::lround(GetParam(kDKFirst + dk::pAmpSlot)->Value()), 0, 2);
+    mIRPath.Set(ir.Get());
+    if (mSlotPaths[mActiveSlot].GetLength())
+      _StageModel(WDL_String(mSlotPaths[mActiveSlot].Get()));
+    else
+      mShouldRemoveModel = true;
+    if (mIRPath.GetLength())
+      _StageIR(mIRPath);
+    if (mWebView && mWebReady)
+      _SendFullStateToWeb();
+    return pos;
+  }
 
   const char* kExpectedHeader = "###NeuralAmpModeler###";
   if (strcmp(header.Get(), kExpectedHeader) == 0)
@@ -787,6 +831,7 @@ void NeuralAmpModeler::_ApplyDSPStaging()
   {
     mModel = nullptr;
     mNAMPath.Set("");
+    mSlotPaths[mActiveSlot].Set("");
     mShouldRemoveModel = false;
     mModelCleared = true;
     _UpdateLatency();
@@ -957,6 +1002,7 @@ std::string NeuralAmpModeler::_StageModel(const WDL_String& modelPath)
     }
     mStagedModel = std::move(temp);
     mNAMPath = modelPath;
+    mSlotPaths[mActiveSlot] = modelPath; // this amp channel's capture
     SendControlMsgFromDelegate(kCtrlTagModelFileBrowser, kMsgTagLoadedModel, mNAMPath.GetLength(), mNAMPath.Get());
     mWebFilesDirty = true;
   }
@@ -1278,6 +1324,10 @@ void NeuralAmpModeler::_SendFilesToWeb()
       irIdx = (int)i;
   j["modelIdx"] = modelIdx;
   j["irIdx"] = irIdx;
+  nlohmann::json slots = nlohmann::json::array();
+  for (int i = 0; i < 3; i++)
+    slots.push_back(std::string(mSlotPaths[i].Get()));
+  j["slots"] = slots;
   _SendToWeb(j.dump());
 }
 
@@ -2310,4 +2360,20 @@ void NeuralAmpModeler::_SendAudioInfoToWeb(bool force)
     mAudioInfoSent = s;
     _SendToWeb(s);
   }
+}
+
+// Amp channels: when the "slot" parameter changes (the GUI's CLEAN / HEAVY RHYTHM / LEAD tabs,
+// automation, a preset or MIDI), load that channel's capture.
+void NeuralAmpModeler::_UpdateAmpSlot()
+{
+  const int want = std::clamp((int)std::lround(GetParam(kDKFirst + dk::pAmpSlot)->Value()), 0, 2);
+  if (want == mActiveSlot)
+    return;
+  mActiveSlot = want;
+  const WDL_String path(mSlotPaths[want].Get());
+  if (path.GetLength() == 0)
+    mShouldRemoveModel = true; // nothing loaded on this channel yet
+  else if (strcmp(path.Get(), mNAMPath.Get()) != 0)
+    _StageModel(path);
+  mWebFilesDirty = true;
 }

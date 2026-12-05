@@ -61,7 +61,7 @@ const DK = (() => {
     st = st || {};
     const vals = st.vals || {};
     const on = Object.assign({ gate: true, cab: true }, st.on || {});
-    const sk = 'a' + (st.slot ?? 2) + '_';
+    const sk = 'a' + (st.slot ?? 1) + '_';
     const val = (id, def) => (vals[id] ?? def);
     sendParam(P.input, inToEngine(val(sk + 'in', 0.5)));
     sendParam(P.output, outToEngine(val(sk + 'out', 0.6)));
@@ -97,7 +97,7 @@ const DK = (() => {
       s = s || {};
       const vals = Object.assign({}, s.vals || {});
       const on = Object.assign({}, s.on || {});
-      const sk = 'a' + (s.slot ?? 2) + '_';
+      const sk = 'a' + (s.slot ?? 1) + '_';
       if (idx === P.input) vals[sk + 'in'] = inFromEngine(n);
       else if (idx === P.output) vals[sk + 'out'] = outFromEngine(n);
       else if (idx === P.bass) vals[sk + 'bass'] = n;
@@ -254,14 +254,14 @@ const DK = (() => {
   // (kind: 0 knob, 1 switch, 2 three-way switch)
   const GROUP = (key) => {
     const pre = key.split('_')[0];
-    return ({ pitch: 'Knell Shift', wah: 'Weeping Widow', wtrash: 'Bonegrinder', wr: 'Bonegrinder', wOct: 'Bonegrinder', comp: 'Casket',
+    return ({ pitch: 'Knell Shift', wah: 'Weeping Widow', wtrash: 'Bonegrinder', wr: 'Bonegrinder', wOct: 'Bonegrinder', slot: 'Amp', comp: 'Casket',
       drive: 'Gravedigger', boost: 'Resurrect', phaser: 'Phantom', chorus: 'Choir', flanger: 'Vortex', pres: 'Amp', eq: 'EQ', c: 'Cab',
       doubler: 'Doubler', dbl: 'Doubler', schorus: 'Twin Spirits', delay: 'Echo Tomb', reverb: 'Catacomb', fx: 'FX', gateHard: 'Toll Gate', m: 'Master' })[pre] || 'Other';
   };
   const NAME = { wah_Pedal: 'Treadle', wtrash: 'Trash on/off', wr_Detune: 'Detune', wr_Square: 'Square', wr_Octave: 'Octave', wOct: 'Octave mode',
     pres: 'Presence', eq_lc: 'Low cut', eq_lo: 'Low', eq_lm: 'Low mid', eq_hm: 'High mid', eq_hi: 'High', eq_hc: 'High cut',
     c_mix: 'Mix', c_lvl: 'Level', c_room: 'Room', dbl_Delay: 'L/R delay', fx_Volume: 'Volume', gateHard: 'Hard / soft', m_In: 'Input', m_Out: 'Output',
-    drive_Drive: 'Drive', drive_Bright: 'Bright switch', boost_Gain: 'Gain', flanger_Fdbk: 'Feedback', delay_Fdbk: 'Feedback' };
+    drive_Drive: 'Drive', drive_Bright: 'Bright switch', slot: 'Channel (Clean / Rhythm / Lead)', boost_Gain: 'Gain', flanger_Fdbk: 'Feedback', delay_Fdbk: 'Feedback' };
   const midiControls = () => {
     const list = [
       ['Toll Gate', 'On/Off', P.gateActive, 1], ['Toll Gate', 'Gate', P.gateThreshold, 0],
@@ -416,6 +416,7 @@ const DK = (() => {
       state.ir = msg.ir || '';
       if (typeof msg.modelIdx === 'number') state.modelIdx = msg.modelIdx;
       if (typeof msg.irIdx === 'number') state.irIdx = msg.irIdx;
+      if (Array.isArray(msg.slots)) state.slots = msg.slots;
     } else if (msg.type === 'modelList' || msg.type === 'irList') {
       const key = msg.type === 'modelList' ? 'models' : 'irs';
       state[key] = (msg.reset ? [] : state[key]).concat(msg.items || []);
@@ -528,6 +529,10 @@ const DK = (() => {
       if (plugin) {
         v.midi = midiVals(v.accent || '#d9b46a');
         v.audio = audioVals(v.audio);
+      }
+      if (plugin && Array.isArray(v.slots)) {
+        // each amp channel shows the capture loaded on it
+        v.slots = v.slots.map((sl, i) => Object.assign({}, sl, { capture: (state.slots || [])[i] ? baseName(state.slots[i]).replace(/\.nam$/i, '') : 'No capture loaded' }));
       }
       v.preset = {
         name: state.preset,

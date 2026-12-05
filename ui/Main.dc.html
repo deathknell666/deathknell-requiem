@@ -854,12 +854,12 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
           <sc-for list="{{slots}}" as="s" hint-placeholder-count="3">
             <button onClick="{{s.pick}}" style="{{s.style}}">
               <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; opacity: 0.8">{{s.tag}}</span>
-              <span style="font-family: 'Cinzel', Georgia, serif; font-size: 14px; font-weight: 700; letter-spacing: 0.06em">{{s.name}} · {{s.model}}</span>
+              <span style="font-family: 'Cinzel', Georgia, serif; font-size: 15px; font-weight: 700; letter-spacing: 0.06em">{{s.name}}</span>
+              <span style="font-size: 10.5px; opacity: 0.8; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{s.capture}}</span>
             </button>
           </sc-for>
         </div>
         <div style="display: flex; align-items: center; justify-content: center; gap: 14px">
-          <button onClick="{{ampCar.prev}}" aria-label="Previous amp" style="width: 46px; height: 46px; border-radius: 50%; background: #3d434f; color: #e9e2d6; border: 3px solid #0b0b0c; box-shadow: 3px 3px 0 #0b0b0c; font-size: 24px; line-height: 1; flex-shrink: 0">&lsaquo;</button>
           <sc-for list="{{ampCar.items}}" as="a" hint-placeholder-count="3">
             <button onClick="{{a.pick}}" aria-label="{{a.aria}}" style="{{a.card}}">
               <svg width="{{a.w}}" height="{{a.h}}" viewBox="0 0 300 170" aria-hidden="true">
@@ -881,7 +881,6 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
               <span style="font-size: 11px; color: #c9ced3; text-shadow: 0 1px 0 #0b0b0c">{{a.sub}}</span>
             </button>
           </sc-for>
-          <button onClick="{{ampCar.next}}" aria-label="Next amp" style="width: 46px; height: 46px; border-radius: 50%; background: #3d434f; color: #e9e2d6; border: 3px solid #0b0b0c; box-shadow: 3px 3px 0 #0b0b0c; font-size: 24px; line-height: 1; flex-shrink: 0">&rsaquo;</button>
         </div>
         <div style="{{ampPlate}}">
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 14px">
@@ -1256,7 +1255,7 @@ class Component extends DCLogic {
     const tick = st.tick || 0;
     const vals = st.vals || {};
     const view = st.view || 'gate';
-    const slotIdx = st.slot ?? 2;
+    const slotIdx = st.slot ?? 1;
     const on = Object.assign({ gate: true, wah: false, comp: false, drive: false, boost: false, phaser: false, chorus: false, flanger: false, pitch: false, wfuzz: true, woct: false, wchop: true, schorus: false, doubler: false, delay: false, reverb: false, cab: true }, st.on || {});
     const opt = Object.assign({ os: '2x', level: 'Instrument', sync: 'Host', ref: '440', mute: 'On', ui: '100%', drag: 'Vertical', midi: 'Omni' }, st.opt || {});
     const toggle = (id) => () => this.setState({ on: Object.assign({}, on, { [id]: !on[id] }) });
@@ -1568,21 +1567,19 @@ class Component extends DCLogic {
     const mixerLeds = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => ({ style: 'width: 10px; height: 6px; border-radius: 1px; background: ' + (i < mixLvl ? (i > 7 ? '#ff4b3e' : i > 5 ? '#e0b44a' : '#5ee08a') : '#1b1e21') + ';' }));
 
     // amp slots and amp carousel
+    // Three amp channels, one fixed amp each; each channel plays its own capture
     const ampModels = [
-      { name: 'Requiem Clean', logo: 'REQUIEM', sub: 'Glassy clean · [capture name]', face: '#cdbb8a', tolex: '#e9e2d6' },
-      { name: 'Requiem Crunch', logo: 'REQUIEM', sub: 'Crunch · [capture name]', face: '#d9b46a', tolex: '#7a1f22' },
-      { name: 'Requiem Lead', logo: 'REQUIEM', sub: 'High gain · [capture name]', face: '#b5652b', tolex: '#22252b' },
-      { name: 'Dirge 100', logo: 'DIRGE', sub: 'Modern metal · [capture name]', face: '#8a9097', tolex: '#1f4a2c' },
-      { name: 'Toll Plexi', logo: 'TOLL', sub: 'Vintage roar · [capture name]', face: '#d8ccb0', tolex: '#3a2a20' }
+      { name: 'Requiem Clean', logo: 'REQUIEM', sub: 'Glassy clean channel', face: '#cdbb8a', tolex: '#e9e2d6' },
+      { name: 'Requiem Rhythm', logo: 'REQUIEM', sub: 'Heavy rhythm channel', face: '#d9b46a', tolex: '#7a1f22' },
+      { name: 'Requiem Lead', logo: 'REQUIEM', sub: 'Singing lead channel', face: '#b5652b', tolex: '#22252b' }
     ];
-    const ampSel = st.ampSel || [0, 1, 2];
     const slotBase = 'flex: 1; min-height: 52px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 7px 14px; border-radius: 6px; color: #e8e4dc; text-align: left; ';
-    const slotNames = ['Clean', 'Crunch', 'Lead'];
-    const slots = slotNames.map((n, i) => ({ tag: 'AMP ' + (i + 1), name: n, model: ampModels[ampSel[i]].name,
+    const slotNames = ['Clean', 'Heavy Rhythm', 'Lead'];
+    const slots = slotNames.map((n, i) => ({ tag: 'AMP ' + (i + 1), name: n, capture: '[capture for ' + n.toLowerCase() + '].nam',
       pick: () => this.setState({ slot: i }),
-      style: slotBase + 'border: 3px solid #0b0b0c; border-radius: 26px 26px 4px 4px; padding: 8px 18px 6px; align-items: center; text-align: center; ' + (i === slotIdx ? 'background: #8a9097; color: #15171b; box-shadow: 4px 4px 0 #0b0b0c, inset 0 -4px 0 ' + accent + ';' : 'background: #3d434f; color: #e9e2d6; box-shadow: 3px 3px 0 #0b0b0c;') }));
+      style: slotBase + 'border: 3px solid #0b0b0c; border-radius: 26px 26px 4px 4px; padding: 8px 18px 6px; align-items: center; text-align: center; min-width: 0; ' + (i === slotIdx ? 'background: #8a9097; color: #15171b; box-shadow: 4px 4px 0 #0b0b0c, inset 0 -4px 0 ' + accent + ';' : 'background: #3d434f; color: #e9e2d6; box-shadow: 3px 3px 0 #0b0b0c;') }));
     const slot = { name: slotNames[slotIdx] };
-    const setAmp = (idx) => { const a = ampSel.slice(); a[slotIdx] = (idx + ampModels.length) % ampModels.length; this.setState({ ampSel: a }); };
+    const amp = ampModels[slotIdx];
     const carousel = (list, cur, setIdx, render) => ({
       prev: () => setIdx(cur - 1),
       next: () => setIdx(cur + 1),
@@ -1596,14 +1593,13 @@ class Component extends DCLogic {
         }, render(list[idx], main));
       })
     });
-    const ampCar = carousel(ampModels, ampSel[slotIdx], setAmp, (a, main) => ({
-      name: a.name, sub: a.sub, logo: a.logo, w: main ? 330 : 190, h: main ? 187 : 108, nameFs: main ? '20px' : '14px',
-      tolex: 'fill: ' + a.tolex + ';', faceFill: 'fill: ' + a.face + ';', lamp: 'fill: ' + (main ? '#ff3b30' : '#3a2020') + ';',
-      pic: 'width: 100%; height: ' + (main ? 160 : 104) + 'px; box-sizing: border-box; border-radius: 6px; background: #141618; border: 2px solid #0b0b0c; padding: 6px; display: flex; flex-direction: column; gap: 5px',
-      face: 'height: ' + (main ? 30 : 22) + 'px; border-radius: 4px; background: ' + a.face + '; border: 2px solid #0b0b0c; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; box-sizing: border-box'
-    }));
-    const ampPlate = 'display: flex; flex-direction: column; gap: 10px; margin-top: auto; padding: 12px 18px 10px; border-radius: 8px; border: 3px solid #0b0b0c; box-shadow: 5px 5px 0 #0b0b0c; background: ' + ampModels[ampSel[slotIdx]].face + ';';
-    const ampMiniFace = 'height: 24px; border-radius: 3px; background: ' + ampModels[ampSel[slotIdx]].face + '; display: flex; align-items: center; justify-content: space-between; padding: 0 6px';
+    // the amp of the selected channel, drawn large (no picker: each channel has its own amp)
+    const ampCar = { items: [{ pick: () => {}, aria: amp.name + ', the ' + slotNames[slotIdx].toLowerCase() + ' channel',
+      card: 'background: none; border: 0; padding: 0; width: 340px; display: flex; flex-direction: column; align-items: center; gap: 4px;',
+      name: amp.name, sub: amp.sub, logo: amp.logo, w: 330, h: 187, nameFs: '20px',
+      tolex: 'fill: ' + amp.tolex + ';', faceFill: 'fill: ' + amp.face + ';', lamp: 'fill: #ff3b30;' }] };
+    const ampPlate = 'display: flex; flex-direction: column; gap: 10px; margin-top: auto; padding: 12px 18px 10px; border-radius: 8px; border: 3px solid #0b0b0c; box-shadow: 5px 5px 0 #0b0b0c; background: ' + amp.face + ';';
+    const ampMiniFace = 'height: 24px; border-radius: 3px; background: ' + amp.face + '; display: flex; align-items: center; justify-content: space-between; padding: 0 6px';
 
     // cab carousel
     const cabs = [

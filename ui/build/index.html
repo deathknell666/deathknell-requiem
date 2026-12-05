@@ -868,12 +868,12 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
           ${(v.slots || []).map((s) => html`
             <button onClick="${s?.pick}" style="${s?.style}">
               <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; opacity: 0.8">${s?.tag}</span>
-              <span style="font-family: 'Cinzel', Georgia, serif; font-size: 14px; font-weight: 700; letter-spacing: 0.06em">${s?.name} · ${s?.model}</span>
+              <span style="font-family: 'Cinzel', Georgia, serif; font-size: 15px; font-weight: 700; letter-spacing: 0.06em">${s?.name}</span>
+              <span style="font-size: 10.5px; opacity: 0.8; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">${s?.capture}</span>
             </button>
           `)}
         </div>
         <div style="display: flex; align-items: center; justify-content: center; gap: 14px">
-          <button onClick="${v.ampCar?.prev}" aria-label="Previous amp" style="width: 46px; height: 46px; border-radius: 50%; background: #3d434f; color: #e9e2d6; border: 3px solid #0b0b0c; box-shadow: 3px 3px 0 #0b0b0c; font-size: 24px; line-height: 1; flex-shrink: 0">‹</button>
           ${(v.ampCar?.items || []).map((a) => html`
             <button onClick="${a?.pick}" aria-label="${a?.aria}" style="${a?.card}">
               <svg width="${a?.w}" height="${a?.h}" viewBox="0 0 300 170" aria-hidden="true">
@@ -895,7 +895,6 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
               <span style="font-size: 11px; color: #c9ced3; text-shadow: 0 1px 0 #0b0b0c">${a?.sub}</span>
             </button>
           `)}
-          <button onClick="${v.ampCar?.next}" aria-label="Next amp" style="width: 46px; height: 46px; border-radius: 50%; background: #3d434f; color: #e9e2d6; border: 3px solid #0b0b0c; box-shadow: 3px 3px 0 #0b0b0c; font-size: 24px; line-height: 1; flex-shrink: 0">›</button>
         </div>
         <div style="${v.ampPlate}">
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 14px">
@@ -1270,7 +1269,7 @@ class Component extends DCLogic {
     const tick = st.tick || 0;
     const vals = st.vals || {};
     const view = st.view || 'gate';
-    const slotIdx = st.slot ?? 2;
+    const slotIdx = st.slot ?? 1;
     const on = Object.assign({ gate: true, wah: false, comp: false, drive: false, boost: false, phaser: false, chorus: false, flanger: false, pitch: false, wfuzz: true, woct: false, wchop: true, schorus: false, doubler: false, delay: false, reverb: false, cab: true }, st.on || {});
     const opt = Object.assign({ os: '2x', level: 'Instrument', sync: 'Host', ref: '440', mute: 'On', ui: '100%', drag: 'Vertical', midi: 'Omni' }, st.opt || {});
     const toggle = (id) => () => this.setState({ on: Object.assign({}, on, { [id]: !on[id] }) });
@@ -1582,21 +1581,19 @@ class Component extends DCLogic {
     const mixerLeds = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => ({ style: 'width: 10px; height: 6px; border-radius: 1px; background: ' + (i < mixLvl ? (i > 7 ? '#ff4b3e' : i > 5 ? '#e0b44a' : '#5ee08a') : '#1b1e21') + ';' }));
 
     // amp slots and amp carousel
+    // Three amp channels, one fixed amp each; each channel plays its own capture
     const ampModels = [
-      { name: 'Requiem Clean', logo: 'REQUIEM', sub: 'Glassy clean · [capture name]', face: '#cdbb8a', tolex: '#e9e2d6' },
-      { name: 'Requiem Crunch', logo: 'REQUIEM', sub: 'Crunch · [capture name]', face: '#d9b46a', tolex: '#7a1f22' },
-      { name: 'Requiem Lead', logo: 'REQUIEM', sub: 'High gain · [capture name]', face: '#b5652b', tolex: '#22252b' },
-      { name: 'Dirge 100', logo: 'DIRGE', sub: 'Modern metal · [capture name]', face: '#8a9097', tolex: '#1f4a2c' },
-      { name: 'Toll Plexi', logo: 'TOLL', sub: 'Vintage roar · [capture name]', face: '#d8ccb0', tolex: '#3a2a20' }
+      { name: 'Requiem Clean', logo: 'REQUIEM', sub: 'Glassy clean channel', face: '#cdbb8a', tolex: '#e9e2d6' },
+      { name: 'Requiem Rhythm', logo: 'REQUIEM', sub: 'Heavy rhythm channel', face: '#d9b46a', tolex: '#7a1f22' },
+      { name: 'Requiem Lead', logo: 'REQUIEM', sub: 'Singing lead channel', face: '#b5652b', tolex: '#22252b' }
     ];
-    const ampSel = st.ampSel || [0, 1, 2];
     const slotBase = 'flex: 1; min-height: 52px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 7px 14px; border-radius: 6px; color: #e8e4dc; text-align: left; ';
-    const slotNames = ['Clean', 'Crunch', 'Lead'];
-    const slots = slotNames.map((n, i) => ({ tag: 'AMP ' + (i + 1), name: n, model: ampModels[ampSel[i]].name,
+    const slotNames = ['Clean', 'Heavy Rhythm', 'Lead'];
+    const slots = slotNames.map((n, i) => ({ tag: 'AMP ' + (i + 1), name: n, capture: '[capture for ' + n.toLowerCase() + '].nam',
       pick: () => this.setState({ slot: i }),
-      style: slotBase + 'border: 3px solid #0b0b0c; border-radius: 26px 26px 4px 4px; padding: 8px 18px 6px; align-items: center; text-align: center; ' + (i === slotIdx ? 'background: #8a9097; color: #15171b; box-shadow: 4px 4px 0 #0b0b0c, inset 0 -4px 0 ' + accent + ';' : 'background: #3d434f; color: #e9e2d6; box-shadow: 3px 3px 0 #0b0b0c;') }));
+      style: slotBase + 'border: 3px solid #0b0b0c; border-radius: 26px 26px 4px 4px; padding: 8px 18px 6px; align-items: center; text-align: center; min-width: 0; ' + (i === slotIdx ? 'background: #8a9097; color: #15171b; box-shadow: 4px 4px 0 #0b0b0c, inset 0 -4px 0 ' + accent + ';' : 'background: #3d434f; color: #e9e2d6; box-shadow: 3px 3px 0 #0b0b0c;') }));
     const slot = { name: slotNames[slotIdx] };
-    const setAmp = (idx) => { const a = ampSel.slice(); a[slotIdx] = (idx + ampModels.length) % ampModels.length; this.setState({ ampSel: a }); };
+    const amp = ampModels[slotIdx];
     const carousel = (list, cur, setIdx, render) => ({
       prev: () => setIdx(cur - 1),
       next: () => setIdx(cur + 1),
@@ -1610,14 +1607,13 @@ class Component extends DCLogic {
         }, render(list[idx], main));
       })
     });
-    const ampCar = carousel(ampModels, ampSel[slotIdx], setAmp, (a, main) => ({
-      name: a.name, sub: a.sub, logo: a.logo, w: main ? 330 : 190, h: main ? 187 : 108, nameFs: main ? '20px' : '14px',
-      tolex: 'fill: ' + a.tolex + ';', faceFill: 'fill: ' + a.face + ';', lamp: 'fill: ' + (main ? '#ff3b30' : '#3a2020') + ';',
-      pic: 'width: 100%; height: ' + (main ? 160 : 104) + 'px; box-sizing: border-box; border-radius: 6px; background: #141618; border: 2px solid #0b0b0c; padding: 6px; display: flex; flex-direction: column; gap: 5px',
-      face: 'height: ' + (main ? 30 : 22) + 'px; border-radius: 4px; background: ' + a.face + '; border: 2px solid #0b0b0c; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; box-sizing: border-box'
-    }));
-    const ampPlate = 'display: flex; flex-direction: column; gap: 10px; margin-top: auto; padding: 12px 18px 10px; border-radius: 8px; border: 3px solid #0b0b0c; box-shadow: 5px 5px 0 #0b0b0c; background: ' + ampModels[ampSel[slotIdx]].face + ';';
-    const ampMiniFace = 'height: 24px; border-radius: 3px; background: ' + ampModels[ampSel[slotIdx]].face + '; display: flex; align-items: center; justify-content: space-between; padding: 0 6px';
+    // the amp of the selected channel, drawn large (no picker: each channel has its own amp)
+    const ampCar = { items: [{ pick: () => {}, aria: amp.name + ', the ' + slotNames[slotIdx].toLowerCase() + ' channel',
+      card: 'background: none; border: 0; padding: 0; width: 340px; display: flex; flex-direction: column; align-items: center; gap: 4px;',
+      name: amp.name, sub: amp.sub, logo: amp.logo, w: 330, h: 187, nameFs: '20px',
+      tolex: 'fill: ' + amp.tolex + ';', faceFill: 'fill: ' + amp.face + ';', lamp: 'fill: #ff3b30;' }] };
+    const ampPlate = 'display: flex; flex-direction: column; gap: 10px; margin-top: auto; padding: 12px 18px 10px; border-radius: 8px; border: 3px solid #0b0b0c; box-shadow: 5px 5px 0 #0b0b0c; background: ' + amp.face + ';';
+    const ampMiniFace = 'height: 24px; border-radius: 3px; background: ' + amp.face + '; display: flex; align-items: center; justify-content: space-between; padding: 0 6px';
 
     // cab carousel
     const cabs = [
@@ -1811,7 +1807,7 @@ const DK = (() => {
 
   // Pedals, EQ and FX: [gui key, default, type (0 knob, 1 switch, 2 three-way), scope (0 on, 1 vals, 2 per amp slot, 3 state)].
   // Filled in by tools/build_ui.py from kDKParams in NeuralAmpModeler/DKEffects.h; engine index = DK_FIRST + row.
-  const DKP = [["pitch", 0.0, 1, 0], ["pitch_Shift", 1.0, 0, 1], ["pitch_Mix", 1.0, 0, 1], ["wah", 0.0, 1, 0], ["wah_Pedal", 0.45, 0, 1], ["wah_Q", 0.5, 0, 1], ["wtrash", 0.0, 1, 0], ["wr_Detune", 0.3, 0, 1], ["wr_Square", 0.7, 0, 1], ["wr_Octave", 0.5, 0, 1], ["wOct", 0.0, 2, 3], ["comp", 0.0, 1, 0], ["comp_Sustain", 0.55, 0, 1], ["comp_Attack", 0.4, 0, 1], ["comp_Level", 0.6, 0, 1], ["drive", 0.0, 1, 0], ["drive_Drive", 0.2, 0, 1], ["drive_Tone", 0.6, 0, 1], ["drive_Level", 0.8, 0, 1], ["boost", 0.0, 1, 0], ["boost_Gain", 0.5, 0, 1], ["phaser", 0.0, 1, 0], ["phaser_Rate", 0.3, 0, 1], ["phaser_Depth", 0.6, 0, 1], ["chorus", 0.0, 1, 0], ["chorus_Rate", 0.35, 0, 1], ["chorus_Depth", 0.5, 0, 1], ["chorus_Mix", 0.5, 0, 1], ["flanger", 0.0, 1, 0], ["flanger_Rate", 0.2, 0, 1], ["flanger_Depth", 0.7, 0, 1], ["flanger_Fdbk", 0.4, 0, 1], ["pres", 0.5, 0, 2], ["eq_lc", 0.0, 0, 2], ["eq_lo", 0.5, 0, 2], ["eq_lm", 0.5, 0, 2], ["eq_hm", 0.5, 0, 2], ["eq_hi", 0.5, 0, 2], ["eq_hc", 1.0, 0, 2], ["c_mix", 1.0, 0, 1], ["c_lvl", 0.5, 0, 1], ["c_room", 0.0, 0, 1], ["doubler", 0.0, 1, 0], ["dbl_Delay", 0.35, 0, 1], ["schorus", 0.0, 1, 0], ["schorus_Rate", 0.3, 0, 1], ["schorus_Depth", 0.45, 0, 1], ["schorus_Mix", 0.3, 0, 1], ["delay", 0.0, 1, 0], ["delay_Time", 0.5, 0, 1], ["delay_Fdbk", 0.35, 0, 1], ["delay_Mix", 0.25, 0, 1], ["reverb", 0.0, 1, 0], ["reverb_Size", 0.6, 0, 1], ["reverb_Decay", 0.45, 0, 1], ["reverb_Mix", 0.18, 0, 1], ["fx_Volume", 0.857, 0, 1], ["gateHard", 1.0, 1, 0], ["m_In", 0.6667, 0, 1], ["m_Out", 0.6667, 0, 1], ["drive_Attack", 0.5, 0, 1], ["drive_Bright", 0.0, 1, 3], ["comp_Blend", 1.0, 0, 1]];
+  const DKP = [["pitch", 0.0, 1, 0], ["pitch_Shift", 1.0, 0, 1], ["pitch_Mix", 1.0, 0, 1], ["wah", 0.0, 1, 0], ["wah_Pedal", 0.45, 0, 1], ["wah_Q", 0.5, 0, 1], ["wtrash", 0.0, 1, 0], ["wr_Detune", 0.3, 0, 1], ["wr_Square", 0.7, 0, 1], ["wr_Octave", 0.5, 0, 1], ["wOct", 0.0, 2, 3], ["comp", 0.0, 1, 0], ["comp_Sustain", 0.55, 0, 1], ["comp_Attack", 0.4, 0, 1], ["comp_Level", 0.6, 0, 1], ["drive", 0.0, 1, 0], ["drive_Drive", 0.2, 0, 1], ["drive_Tone", 0.6, 0, 1], ["drive_Level", 0.8, 0, 1], ["boost", 0.0, 1, 0], ["boost_Gain", 0.5, 0, 1], ["phaser", 0.0, 1, 0], ["phaser_Rate", 0.3, 0, 1], ["phaser_Depth", 0.6, 0, 1], ["chorus", 0.0, 1, 0], ["chorus_Rate", 0.35, 0, 1], ["chorus_Depth", 0.5, 0, 1], ["chorus_Mix", 0.5, 0, 1], ["flanger", 0.0, 1, 0], ["flanger_Rate", 0.2, 0, 1], ["flanger_Depth", 0.7, 0, 1], ["flanger_Fdbk", 0.4, 0, 1], ["pres", 0.5, 0, 2], ["eq_lc", 0.0, 0, 2], ["eq_lo", 0.5, 0, 2], ["eq_lm", 0.5, 0, 2], ["eq_hm", 0.5, 0, 2], ["eq_hi", 0.5, 0, 2], ["eq_hc", 1.0, 0, 2], ["c_mix", 1.0, 0, 1], ["c_lvl", 0.5, 0, 1], ["c_room", 0.0, 0, 1], ["doubler", 0.0, 1, 0], ["dbl_Delay", 0.35, 0, 1], ["schorus", 0.0, 1, 0], ["schorus_Rate", 0.3, 0, 1], ["schorus_Depth", 0.45, 0, 1], ["schorus_Mix", 0.3, 0, 1], ["delay", 0.0, 1, 0], ["delay_Time", 0.5, 0, 1], ["delay_Fdbk", 0.35, 0, 1], ["delay_Mix", 0.25, 0, 1], ["reverb", 0.0, 1, 0], ["reverb_Size", 0.6, 0, 1], ["reverb_Decay", 0.45, 0, 1], ["reverb_Mix", 0.18, 0, 1], ["fx_Volume", 0.857, 0, 1], ["gateHard", 1.0, 1, 0], ["m_In", 0.6667, 0, 1], ["m_Out", 0.6667, 0, 1], ["drive_Attack", 0.5, 0, 1], ["drive_Bright", 0.0, 1, 3], ["comp_Blend", 1.0, 0, 1], ["slot", 1.0, 2, 3]];
   const DK_FIRST = P.chopRate + 1;
 
   const clamp = (x) => Math.max(0, Math.min(1, x));
@@ -1862,7 +1858,7 @@ const DK = (() => {
     st = st || {};
     const vals = st.vals || {};
     const on = Object.assign({ gate: true, cab: true }, st.on || {});
-    const sk = 'a' + (st.slot ?? 2) + '_';
+    const sk = 'a' + (st.slot ?? 1) + '_';
     const val = (id, def) => (vals[id] ?? def);
     sendParam(P.input, inToEngine(val(sk + 'in', 0.5)));
     sendParam(P.output, outToEngine(val(sk + 'out', 0.6)));
@@ -1898,7 +1894,7 @@ const DK = (() => {
       s = s || {};
       const vals = Object.assign({}, s.vals || {});
       const on = Object.assign({}, s.on || {});
-      const sk = 'a' + (s.slot ?? 2) + '_';
+      const sk = 'a' + (s.slot ?? 1) + '_';
       if (idx === P.input) vals[sk + 'in'] = inFromEngine(n);
       else if (idx === P.output) vals[sk + 'out'] = outFromEngine(n);
       else if (idx === P.bass) vals[sk + 'bass'] = n;
@@ -2055,14 +2051,14 @@ const DK = (() => {
   // (kind: 0 knob, 1 switch, 2 three-way switch)
   const GROUP = (key) => {
     const pre = key.split('_')[0];
-    return ({ pitch: 'Knell Shift', wah: 'Weeping Widow', wtrash: 'Bonegrinder', wr: 'Bonegrinder', wOct: 'Bonegrinder', comp: 'Casket',
+    return ({ pitch: 'Knell Shift', wah: 'Weeping Widow', wtrash: 'Bonegrinder', wr: 'Bonegrinder', wOct: 'Bonegrinder', slot: 'Amp', comp: 'Casket',
       drive: 'Gravedigger', boost: 'Resurrect', phaser: 'Phantom', chorus: 'Choir', flanger: 'Vortex', pres: 'Amp', eq: 'EQ', c: 'Cab',
       doubler: 'Doubler', dbl: 'Doubler', schorus: 'Twin Spirits', delay: 'Echo Tomb', reverb: 'Catacomb', fx: 'FX', gateHard: 'Toll Gate', m: 'Master' })[pre] || 'Other';
   };
   const NAME = { wah_Pedal: 'Treadle', wtrash: 'Trash on/off', wr_Detune: 'Detune', wr_Square: 'Square', wr_Octave: 'Octave', wOct: 'Octave mode',
     pres: 'Presence', eq_lc: 'Low cut', eq_lo: 'Low', eq_lm: 'Low mid', eq_hm: 'High mid', eq_hi: 'High', eq_hc: 'High cut',
     c_mix: 'Mix', c_lvl: 'Level', c_room: 'Room', dbl_Delay: 'L/R delay', fx_Volume: 'Volume', gateHard: 'Hard / soft', m_In: 'Input', m_Out: 'Output',
-    drive_Drive: 'Drive', drive_Bright: 'Bright switch', boost_Gain: 'Gain', flanger_Fdbk: 'Feedback', delay_Fdbk: 'Feedback' };
+    drive_Drive: 'Drive', drive_Bright: 'Bright switch', slot: 'Channel (Clean / Rhythm / Lead)', boost_Gain: 'Gain', flanger_Fdbk: 'Feedback', delay_Fdbk: 'Feedback' };
   const midiControls = () => {
     const list = [
       ['Toll Gate', 'On/Off', P.gateActive, 1], ['Toll Gate', 'Gate', P.gateThreshold, 0],
@@ -2217,6 +2213,7 @@ const DK = (() => {
       state.ir = msg.ir || '';
       if (typeof msg.modelIdx === 'number') state.modelIdx = msg.modelIdx;
       if (typeof msg.irIdx === 'number') state.irIdx = msg.irIdx;
+      if (Array.isArray(msg.slots)) state.slots = msg.slots;
     } else if (msg.type === 'modelList' || msg.type === 'irList') {
       const key = msg.type === 'modelList' ? 'models' : 'irs';
       state[key] = (msg.reset ? [] : state[key]).concat(msg.items || []);
@@ -2329,6 +2326,10 @@ const DK = (() => {
       if (plugin) {
         v.midi = midiVals(v.accent || '#d9b46a');
         v.audio = audioVals(v.audio);
+      }
+      if (plugin && Array.isArray(v.slots)) {
+        // each amp channel shows the capture loaded on it
+        v.slots = v.slots.map((sl, i) => Object.assign({}, sl, { capture: (state.slots || [])[i] ? baseName(state.slots[i]).replace(/\.nam$/i, '') : 'No capture loaded' }));
       }
       v.preset = {
         name: state.preset,

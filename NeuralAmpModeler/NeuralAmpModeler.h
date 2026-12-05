@@ -230,6 +230,7 @@ public:
 
   bool SerializeState(iplug::IByteChunk& chunk) const override;
   int UnserializeState(const iplug::IByteChunk& chunk, int startPos) override;
+  bool _SerializeStateLegacy(iplug::IByteChunk& chunk) const; // the original plugin's format (unused)
   void OnUIOpen() override;
   void OnUIClose() override;
   bool OnHostRequestingSupportedViewConfiguration(int width, int height) override { return true; }
@@ -437,5 +438,10 @@ private:
   std::shared_ptr<void> mMidiIn;                  // standalone app only: the open MIDI input (RtMidiIn)
   std::string mAudioInfoSent;
   std::chrono::steady_clock::time_point mAudioInfoLast;
+  // Three amp channels (Clean, Heavy Rhythm, Lead), each with its own capture. The one that
+  // plays is the "slot" parameter; switching loads that channel's capture.
+  WDL_String mSlotPaths[3];
+  int mActiveSlot = 1;
+  void _UpdateAmpSlot();
   float mDKWindowScale = 1.0f; // Small / Medium / Large window, picked from the GUI's right-click menu
 };
