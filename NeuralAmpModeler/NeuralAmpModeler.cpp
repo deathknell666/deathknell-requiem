@@ -564,6 +564,20 @@ void NeuralAmpModeler::OnReset()
 
 void NeuralAmpModeler::OnIdle()
 {
+#if defined(APP_API) && defined(OS_WIN)
+  // Standalone app: give the window (title bar + taskbar) the skull bell icon
+  static bool sIconSet = false;
+  if (!sIconSet && gHWND)
+  {
+    HICON hBig = (HICON)LoadImageW(GetModuleHandleW(NULL), MAKEINTRESOURCEW(IDI_ICON1), IMAGE_ICON, GetSystemMetrics(SM_CXICON), GetSystemMetrics(SM_CYICON), 0);
+    HICON hSmall = (HICON)LoadImageW(GetModuleHandleW(NULL), MAKEINTRESOURCEW(IDI_ICON1), IMAGE_ICON, GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), 0);
+    if (hBig)
+      SendMessageW(gHWND, WM_SETICON, ICON_BIG, (LPARAM)hBig);
+    if (hSmall)
+      SendMessageW(gHWND, WM_SETICON, ICON_SMALL, (LPARAM)hSmall);
+    sIconSet = true;
+  }
+#endif
   mInputSender.TransmitData(*this);
   mOutputSender.TransmitData(*this);
   _MidiApply();
@@ -1665,6 +1679,10 @@ void NeuralAmpModeler::_OnWebMessage(const char* jsonStr)
   {
     _LoadPreset(j.value("name", std::string()));
   }
+  else if (type == "importPreset")
+  {
+    _ImportPreset();
+  }
   else if (type == "windowSize")
   {
     const float scale = (float)std::clamp(j.value("scale", 1.0), 0.5, 2.0);
@@ -1910,6 +1928,12 @@ void NeuralAmpModeler::_LoadPreset(const std::string& rawName)
 #else
   const std::string path = folder + "/" + name + ".json";
 #endif
+  _ApplyPresetFile(path, nullptr);
+}
+
+// Reads a preset .json file and applies its knob settings. Returns false if it isn't one of ours.
+bool NeuralAmpModeler::_ApplyPresetFile(const std::string& path, nlohmann::json* pOut)
+{
   nlohmann::json j;
   try
   {
@@ -1917,10 +1941,10 @@ void NeuralAmpModeler::_LoadPreset(const std::string& rawName)
   }
   catch (...)
   {
-    return;
+    return false;
   }
-  if (!j.is_object() || !j["params"].is_object())
-    return;
+  if (!j.is_object() || !j.contains("params") || !j["params"].is_object())
+    return false;
   const auto& params = j["params"];
   for (int i = 0; i < kNumParams; i++)
   {
@@ -1933,6 +1957,58 @@ void NeuralAmpModeler::_LoadPreset(const std::string& rawName)
     EndInformHostOfParamChangeFromUI(i);
   }
   _SendFullStateToWeb();
+  if (pOut)
+    *pOut = j;
+  return true;
+}
+
+// "Load..." next to Save: pick any preset file (shared by a friend, a backup, ...).
+// It is applied, then copied into the Presets folder so it shows up in the drop-down.
+void NeuralAmpModeler::_ImportPreset()
+{
+  IGraphics* pGraphics = GetUI();
+  if (!pGraphics)
+    return;
+  WDL_String fileName, dir;
+  const std::string folder = _PresetFolder(true);
+  if (!folder.empty())
+    dir.Set(folder.c_str());
+  pGraphics->PromptForFile(fileName, dir, EFileAction::Open, "json", [this, folder](const WDL_String& chosen, const WDL_String&) {
+    if (!chosen.GetLength())
+      return;
+    nlohmann::json j;
+    if (!_ApplyPresetFile(chosen.Get(), &j))
+    {
+      _ShowMessageBox(GetUI(), "That file is not a Deathknell Requiem preset.", "Could not load preset", kMB_OK);
+      return;
+    }
+    // Name: the one saved inside the file, else the file name
+    std::string name = (j.contains("name") && j["name"].is_string()) ? j["name"].get<std::string>() : std::string();
+    if (name.empty())
+    {
+      WDL_String base(chosen.Get());
+      std::string fn = base.get_filepart();
+      if (fn.size() > 5 && _DKLower(fn.substr(fn.size() - 5)) == ".json")
+        fn = fn.substr(0, fn.size() - 5);
+      name = fn;
+    }
+    name = _DKSafeName(name);
+    if (!name.empty() && !folder.empty())
+    {
+#ifdef OS_WIN
+      const std::string dest = folder + "\\" + name + ".json";
+#else
+      const std::string dest = folder + "/" + name + ".json";
+#endif
+      j["name"] = name;
+      _DKWriteFile(dest, j.dump(2));
+    }
+    _SendPresetListToWeb();
+    nlohmann::json m;
+    m["type"] = "presetLoaded";
+    m["name"] = name;
+    _SendToWeb(m.dump());
+  });
 }
 
 // MIDI control and audio device info ==========================================================

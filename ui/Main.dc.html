@@ -50,11 +50,34 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
     </div>
     <div style="display: flex; align-items: center; gap: 8px; flex-grow: 1; justify-content: center">
       <button onClick="{{preset.prev}}" aria-label="Previous preset" style="width: 44px; height: 36px; background: #2e3338; color: #e8e4dc; border: 1px solid #4a5158; border-radius: 4px">&lsaquo;</button>
-      <button onClick="{{preset.menu}}" aria-label="Choose a preset" style="min-width: 220px; height: 36px; box-sizing: border-box; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #121416; color: #e8e4dc; border: 1px solid #4a5158; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; cursor: pointer">
-        <span>{{preset.name}}</span><span style="color: #9aa1a8">▾</span>
+      <div style="position: relative">
+      <button onClick="{{preset.menu}}" aria-label="Choose a preset" aria-expanded="{{preset.open}}" style="min-width: 220px; height: 36px; box-sizing: border-box; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #121416; color: #e8e4dc; border: 1px solid {{preset.border}}; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; cursor: pointer">
+        <span>{{preset.name}}</span><span style="color: #9aa1a8">{{preset.caret}}</span>
       </button>
+      <!-- Preset drop-down: factory presets, then the user's own -->
+      <sc-if value="{{preset.open}}" hint-placeholder-val="{{false}}">
+        <div onClick="{{preset.close}}" style="position: fixed; inset: 0; z-index: 9990"></div>
+        <div role="listbox" aria-label="Presets" style="position: absolute; left: 0; top: 42px; z-index: 9991; width: 280px; max-height: 460px; overflow-y: auto; padding: 6px 0; background: #15171b; border: 3px solid #0b0b0c; border-radius: 6px; box-shadow: 4px 4px 0 #0b0b0c; font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; color: #e9e2d6; text-align: left">
+          <div style="padding: 6px 14px 4px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: #9aa1a8">FACTORY PRESETS</div>
+          <sc-for list="{{preset.factory}}" as="it" hint-placeholder-count="5">
+            <div role="option" aria-selected="{{it.on}}" onClick="{{it.pick}}" style="{{it.style}}"><span style="display: inline-block; width: 16px; color: {{preset.accent}}">{{it.mark}}</span>{{it.name}}</div>
+          </sc-for>
+          <div style="margin-top: 4px; border-top: 1px solid #2e3338; padding: 8px 14px 4px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: #9aa1a8">YOUR PRESETS</div>
+          <sc-for list="{{preset.user}}" as="it" hint-placeholder-count="2">
+            <div role="option" aria-selected="{{it.on}}" onClick="{{it.pick}}" style="{{it.style}}"><span style="display: inline-block; width: 16px; color: {{preset.accent}}">{{it.mark}}</span>{{it.name}}</div>
+          </sc-for>
+          <sc-if value="{{preset.noUser}}" hint-placeholder-val="{{false}}">
+            <div style="padding: 4px 14px 8px; color: #6c7379; font-size: 12px">{{preset.noUserText}}</div>
+          </sc-if>
+          <div style="margin-top: 4px; border-top: 1px solid #2e3338; padding: 8px 10px 4px; display: flex; gap: 6px">
+            <button onClick="{{preset.load}}" style="flex: 1; height: 30px; background: #2e3338; color: #e8e4dc; border: 1px solid #4a5158; border-radius: 4px; font-size: 12px; cursor: pointer">Load preset file…</button>
+          </div>
+        </div>
+      </sc-if>
+      </div>
       <button onClick="{{preset.next}}" aria-label="Next preset" style="width: 44px; height: 36px; background: #2e3338; color: #e8e4dc; border: 1px solid #4a5158; border-radius: 4px">&rsaquo;</button>
       <button onClick="{{preset.save}}" style="height: 36px; padding: 0 14px; background: #2e3338; color: #e8e4dc; border: 1px solid #4a5158; border-radius: 4px; font-size: 13px">Save</button>
+      <button onClick="{{preset.load}}" aria-label="Load a preset file" style="height: 36px; padding: 0 14px; background: #2e3338; color: #e8e4dc; border: 1px solid #4a5158; border-radius: 4px; font-size: 13px">Load</button>
     </div>
     <!-- Doubler: global stereo widener, splits the signal into L and R with a short delay -->
     <div style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 10px 0 4px; background: #121416; border: 1px solid #4a5158; border-radius: 22px">
@@ -1758,7 +1781,16 @@ class Component extends DCLogic {
     const presetNames = ['Empty Grave', 'Last Rites', 'Funeral March', 'Gravedigger Lead', 'Toll of Doom', 'Whammy from the Crypt', 'Banshee Wail', 'Requiem Clean', 'S\u00e9ance', 'Phantom Phase', 'Vortex of Souls', 'Choir of the Dead', 'Catacomb Drone'];
     const pIdx = st.presetIdx ?? 0;
     const stepP = (d) => this.setState({ presetIdx: (pIdx + d + presetNames.length) % presetNames.length });
-    const preset = { name: presetNames[pIdx], prev: () => stepP(-1), next: () => stepP(1), menu: () => stepP(1), save: () => {} };
+    const presetOpen = !!st.presetOpen;
+    const presetItem = (name, on, pick) => ({ name, on, pick, mark: on ? '\u2713' : '', style: 'padding: 6px 14px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;' + (on ? ' background: #23272c; font-weight: 600' : '') });
+    const preset = {
+      name: presetNames[pIdx], open: presetOpen, caret: presetOpen ? '\u25b4' : '\u25be', border: presetOpen ? accent : '#4a5158', accent: accent,
+      prev: () => stepP(-1), next: () => stepP(1),
+      menu: () => this.setState({ presetOpen: !presetOpen }), close: () => this.setState({ presetOpen: false }),
+      factory: presetNames.map((n, i) => presetItem(n, i === pIdx, () => this.setState({ presetIdx: i, presetOpen: false }))),
+      user: [], noUser: true, noUserText: 'None yet. Click Save to keep your sound.',
+      save: () => {}, load: () => this.setState({ presetOpen: false })
+    };
     const engine = { modelText: '[capture file].nam \u00b7 Capture by [CREATOR NAME] on Tone3000 \u00b7 CC BY', irText: (cabCur && cabCur.ir) || '',
       loadModel: () => {}, loadIR: () => {}, prevModel: () => {}, nextModel: () => {}, prevIR: () => {}, nextIR: () => {},
       modelType: '', modelTypeStyle: '', modelPos: '', modelTypes: [], hasTypes: false };

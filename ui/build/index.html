@@ -64,11 +64,34 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
     </div>
     <div style="display: flex; align-items: center; gap: 8px; flex-grow: 1; justify-content: center">
       <button onClick="${v.preset?.prev}" aria-label="Previous preset" style="width: 44px; height: 36px; background: #2e3338; color: #e8e4dc; border: 1px solid #4a5158; border-radius: 4px">‹</button>
-      <button onClick="${v.preset?.menu}" aria-label="Choose a preset" style="min-width: 220px; height: 36px; box-sizing: border-box; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #121416; color: #e8e4dc; border: 1px solid #4a5158; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; cursor: pointer">
-        <span>${v.preset?.name}</span><span style="color: #9aa1a8">▾</span>
+      <div style="position: relative">
+      <button onClick="${v.preset?.menu}" aria-label="Choose a preset" aria-expanded="${v.preset?.open}" style="min-width: 220px; height: 36px; box-sizing: border-box; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #121416; color: #e8e4dc; border: 1px solid ${v.preset?.border}; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; cursor: pointer">
+        <span>${v.preset?.name}</span><span style="color: #9aa1a8">${v.preset?.caret}</span>
       </button>
+      
+      ${(v.preset?.open) ? html`
+        <div onClick="${v.preset?.close}" style="position: fixed; inset: 0; z-index: 9990"></div>
+        <div role="listbox" aria-label="Presets" style="position: absolute; left: 0; top: 42px; z-index: 9991; width: 280px; max-height: 460px; overflow-y: auto; padding: 6px 0; background: #15171b; border: 3px solid #0b0b0c; border-radius: 6px; box-shadow: 4px 4px 0 #0b0b0c; font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; color: #e9e2d6; text-align: left">
+          <div style="padding: 6px 14px 4px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: #9aa1a8">FACTORY PRESETS</div>
+          ${(v.preset?.factory || []).map((it) => html`
+            <div role="option" aria-selected="${it?.on}" onClick="${it?.pick}" style="${it?.style}"><span style="display: inline-block; width: 16px; color: ${v.preset?.accent}">${it?.mark}</span>${it?.name}</div>
+          `)}
+          <div style="margin-top: 4px; border-top: 1px solid #2e3338; padding: 8px 14px 4px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: #9aa1a8">YOUR PRESETS</div>
+          ${(v.preset?.user || []).map((it) => html`
+            <div role="option" aria-selected="${it?.on}" onClick="${it?.pick}" style="${it?.style}"><span style="display: inline-block; width: 16px; color: ${v.preset?.accent}">${it?.mark}</span>${it?.name}</div>
+          `)}
+          ${(v.preset?.noUser) ? html`
+            <div style="padding: 4px 14px 8px; color: #6c7379; font-size: 12px">${v.preset?.noUserText}</div>
+          ` : null}
+          <div style="margin-top: 4px; border-top: 1px solid #2e3338; padding: 8px 10px 4px; display: flex; gap: 6px">
+            <button onClick="${v.preset?.load}" style="flex: 1; height: 30px; background: #2e3338; color: #e8e4dc; border: 1px solid #4a5158; border-radius: 4px; font-size: 12px; cursor: pointer">Load preset file…</button>
+          </div>
+        </div>
+      ` : null}
+      </div>
       <button onClick="${v.preset?.next}" aria-label="Next preset" style="width: 44px; height: 36px; background: #2e3338; color: #e8e4dc; border: 1px solid #4a5158; border-radius: 4px">›</button>
       <button onClick="${v.preset?.save}" style="height: 36px; padding: 0 14px; background: #2e3338; color: #e8e4dc; border: 1px solid #4a5158; border-radius: 4px; font-size: 13px">Save</button>
+      <button onClick="${v.preset?.load}" aria-label="Load a preset file" style="height: 36px; padding: 0 14px; background: #2e3338; color: #e8e4dc; border: 1px solid #4a5158; border-radius: 4px; font-size: 13px">Load</button>
     </div>
     
     <div style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 10px 0 4px; background: #121416; border: 1px solid #4a5158; border-radius: 22px">
@@ -1772,7 +1795,16 @@ class Component extends DCLogic {
     const presetNames = ['Empty Grave', 'Last Rites', 'Funeral March', 'Gravedigger Lead', 'Toll of Doom', 'Whammy from the Crypt', 'Banshee Wail', 'Requiem Clean', 'S\u00e9ance', 'Phantom Phase', 'Vortex of Souls', 'Choir of the Dead', 'Catacomb Drone'];
     const pIdx = st.presetIdx ?? 0;
     const stepP = (d) => this.setState({ presetIdx: (pIdx + d + presetNames.length) % presetNames.length });
-    const preset = { name: presetNames[pIdx], prev: () => stepP(-1), next: () => stepP(1), menu: () => stepP(1), save: () => {} };
+    const presetOpen = !!st.presetOpen;
+    const presetItem = (name, on, pick) => ({ name, on, pick, mark: on ? '\u2713' : '', style: 'padding: 6px 14px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;' + (on ? ' background: #23272c; font-weight: 600' : '') });
+    const preset = {
+      name: presetNames[pIdx], open: presetOpen, caret: presetOpen ? '\u25b4' : '\u25be', border: presetOpen ? accent : '#4a5158', accent: accent,
+      prev: () => stepP(-1), next: () => stepP(1),
+      menu: () => this.setState({ presetOpen: !presetOpen }), close: () => this.setState({ presetOpen: false }),
+      factory: presetNames.map((n, i) => presetItem(n, i === pIdx, () => this.setState({ presetIdx: i, presetOpen: false }))),
+      user: [], noUser: true, noUserText: 'None yet. Click Save to keep your sound.',
+      save: () => {}, load: () => this.setState({ presetOpen: false })
+    };
     const engine = { modelText: '[capture file].nam \u00b7 Capture by [CREATOR NAME] on Tone3000 \u00b7 CC BY', irText: (cabCur && cabCur.ir) || '',
       loadModel: () => {}, loadIR: () => {}, prevModel: () => {}, nextModel: () => {}, prevIR: () => {}, nextIR: () => {},
       modelType: '', modelTypeStyle: '', modelPos: '', modelTypes: [], hasTypes: false };
@@ -2230,6 +2262,9 @@ const DK = (() => {
       return;
     } else if (msg.type === 'audio') {
       state.audio = msg;
+    } else if (msg.type === 'presetLoaded') {
+      if (msg.name) state.preset = msg.name;
+      if (instance) instance.forceUpdate();
     } else if (msg.type === 'presetList') {
       state.userPresets = (msg.reset ? [] : state.userPresets).concat(msg.items || []);
     } else if (msg.type === 'tuner') {
@@ -2331,13 +2366,28 @@ const DK = (() => {
         // each amp channel shows the capture loaded on it
         v.slots = v.slots.map((sl, i) => Object.assign({}, sl, { capture: (state.slots || [])[i] ? baseName(state.slots[i]).replace(/\.nam$/i, '') : 'No capture loaded' }));
       }
-      v.preset = {
-        name: state.preset,
-        prev: () => stepPreset(-1),
-        next: () => stepPreset(1),
-        menu: (e) => presetMenu(e),
-        save: (e) => saveBox(e)
-      };
+      {
+        // Preset drop-down (drawn by the GUI template) + Load button for preset files
+        const comp = this;
+        const open = !!(comp.state || {}).presetOpen;
+        const closeMenu = () => comp.setState({ presetOpen: false });
+        const acc = v.accent || '#d9b46a';
+        const item = (name, on, pick) => ({ name, on, mark: on ? '\u2713' : '', pick: () => { closeMenu(); pick(); },
+          style: 'padding: 6px 14px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;' + (on ? ' background: #23272c; font-weight: 600' : '') });
+        v.preset = {
+          name: state.preset, open, caret: open ? '\u25b4' : '\u25be', border: open ? acc : '#4a5158', accent: acc,
+          prev: () => stepPreset(-1),
+          next: () => stepPreset(1),
+          menu: () => { closePopup(); comp.setState({ presetOpen: !open }); },
+          close: closeMenu,
+          factory: FACTORY.map((f) => item(f.name, f.name === state.preset, () => applyFactory(f))),
+          user: state.userPresets.map((n) => item(n, n === state.preset, () => loadPreset({ name: n, factory: false }))),
+          noUser: !state.userPresets.length,
+          noUserText: plugin ? 'None yet. Click Save to keep your sound.' : 'Saved presets appear here in the plugin.',
+          save: (e) => { closeMenu(); saveBox(e); },
+          load: () => { closeMenu(); send({ type: 'importPreset' }); }
+        };
+      }
       if (state.live) {
         const st = this.state || {};
         const opt = st.opt || {};

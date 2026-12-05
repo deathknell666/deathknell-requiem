@@ -72,11 +72,34 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
     </div>
     <div style="display: flex; align-items: center; gap: 8px; flex-grow: 1; justify-content: center">
       <button onClick="${v.preset?.prev}" aria-label="Previous preset" style="width: 44px; height: 36px; background: #2e3338; color: #e8e4dc; border: 1px solid #4a5158; border-radius: 4px">\u2039</button>
-      <button onClick="${v.preset?.menu}" aria-label="Choose a preset" style="min-width: 220px; height: 36px; box-sizing: border-box; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #121416; color: #e8e4dc; border: 1px solid #4a5158; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; cursor: pointer">
-        <span>${v.preset?.name}</span><span style="color: #9aa1a8">\u25be</span>
+      <div style="position: relative">
+      <button onClick="${v.preset?.menu}" aria-label="Choose a preset" aria-expanded="${v.preset?.open}" style="min-width: 220px; height: 36px; box-sizing: border-box; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #121416; color: #e8e4dc; border: 1px solid ${v.preset?.border}; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; cursor: pointer">
+        <span>${v.preset?.name}</span><span style="color: #9aa1a8">${v.preset?.caret}</span>
       </button>
+      
+      ${(v.preset?.open) ? html`
+        <div onClick="${v.preset?.close}" style="position: fixed; inset: 0; z-index: 9990"></div>
+        <div role="listbox" aria-label="Presets" style="position: absolute; left: 0; top: 42px; z-index: 9991; width: 280px; max-height: 460px; overflow-y: auto; padding: 6px 0; background: #15171b; border: 3px solid #0b0b0c; border-radius: 6px; box-shadow: 4px 4px 0 #0b0b0c; font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; color: #e9e2d6; text-align: left">
+          <div style="padding: 6px 14px 4px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: #9aa1a8">FACTORY PRESETS</div>
+          ${(v.preset?.factory || []).map((it) => html`
+            <div role="option" aria-selected="${it?.on}" onClick="${it?.pick}" style="${it?.style}"><span style="display: inline-block; width: 16px; color: ${v.preset?.accent}">${it?.mark}</span>${it?.name}</div>
+          `)}
+          <div style="margin-top: 4px; border-top: 1px solid #2e3338; padding: 8px 14px 4px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: #9aa1a8">YOUR PRESETS</div>
+          ${(v.preset?.user || []).map((it) => html`
+            <div role="option" aria-selected="${it?.on}" onClick="${it?.pick}" style="${it?.style}"><span style="display: inline-block; width: 16px; color: ${v.preset?.accent}">${it?.mark}</span>${it?.name}</div>
+          `)}
+          ${(v.preset?.noUser) ? html`
+            <div style="padding: 4px 14px 8px; color: #6c7379; font-size: 12px">${v.preset?.noUserText}</div>
+          ` : null}
+          <div style="margin-top: 4px; border-top: 1px solid #2e3338; padding: 8px 10px 4px; display: flex; gap: 6px">
+            <button onClick="${v.preset?.load}" style="flex: 1; height: 30px; background: #2e3338; color: #e8e4dc; border: 1px solid #4a5158; border-radius: 4px; font-size: 12px; cursor: pointer">Load preset file\u2026</button>
+          </div>
+        </div>
+      ` : null}
+      </div>
       <button onClick="${v.preset?.next}" aria-label="Next preset" style="width: 44px; height: 36px; background: #2e3338; color: #e8e4dc; border: 1px solid #4a5158; border-radius: 4px">\u203a</button>
       <button onClick="${v.preset?.save}" style="height: 36px; padding: 0 14px; background: #2e3338; color: #e8e4dc; border: 1px solid #4a5158; border-radius: 4px; font-size: 13px">Save</button>
+      <button onClick="${v.preset?.load}" aria-label="Load a preset file" style="height: 36px; padding: 0 14px; background: #2e3338; color: #e8e4dc; border: 1px solid #4a5158; border-radius: 4px; font-size: 13px">Load</button>
     </div>
     
     <div style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 10px 0 4px; background: #121416; border: 1px solid #4a5158; border-radius: 22px">
@@ -100,7 +123,8 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
   <div style="display: flex; align-items: center; padding: 12px 16px 8px; background: #202428; border-bottom: 1px solid #3a4046">
 
     
-    <button onPointerDown="${v.gateMini?.down}" onPointerMove="${v.gateMini?.move}" onPointerUp="${v.gateMini?.up}" onPointerCancel="${v.gateMini?.up}" onDblClick="${v.gateMini?.reset}" onKeyDown="${v.gateMini?.key}" onWheel="${v.gateMini?.wheel}" aria-label="${v.gateMini?.aria}" style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; background: none; border: 0; color: #e8e4dc; touch-action: none; cursor: ns-resize">
+    <button onPointerDown="${v.gateMini?.down}" onPointerMove="${v.gateMini?.move}" onPointerUp="${v.gateMini?.up}" onPointerCancel="${v.gateMini?.up}" onDblClick="${v.gateMini?.reset}" onKeyDown="${v.gateMini?.key}" onWheel="${v.gateMini?.wheel}" aria-label="${v.gateMini?.aria}" style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; background: none; border: 0; color: #e8e4dc; touch-a)DKUI",
+    R"DKUI(ction: none; cursor: ns-resize">
       <svg width="34" height="34" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="34" fill="#0b0b0c" stroke="#4a5158" stroke-width="3"></circle><path d="${v.gateMini?.arc}" fill="none" stroke="#5ee08a" stroke-width="6" stroke-linecap="round"></path><circle cx="38" cy="38" r="24" fill="#4a5158" stroke="#0b0b0c" stroke-width="3"></circle><line x1="38" y1="38" x2="38" y2="17" stroke="#e9e2d6" stroke-width="6" stroke-linecap="round" transform="${v.gateMini?.rot}"></line></svg>
       <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; line-height: 12px; color: #9aa1a8">GATE</span>
       <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; line-height: 12px; color: ${v.gateMiniColor}">${v.gateMini?.value}</span>
@@ -114,8 +138,7 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
     
     <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 4px">
       <div style="height: 76px; display: flex; gap: 3px; align-items: flex-end; padding: 2px; background: #121416; border-radius: 3px; box-sizing: border-box">
-        <div st)DKUI",
-    R"DKUI(yle="width: 7px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end"><div style="${v.meters?.inL}"></div></div>
+        <div style="width: 7px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end"><div style="${v.meters?.inL}"></div></div>
         <div style="width: 7px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end"><div style="${v.meters?.inR}"></div></div>
       </div>
       <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; line-height: 14px; color: #9aa1a8">IN</span>
@@ -226,7 +249,8 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
       </div>
       <span style="font-size: 12px; line-height: 14px; font-weight: 600">FX</span>
     </button>
-    <div style="flex-grow: 1; min-width: 6px; height: 3px; background: #4a5158; border-radius: 2px; margin-bottom: 22px"></div>
+    <div style="flex-grow: 1; min-width: 6px; height: 3px; background: #4a5158; bord)DKUI",
+    R"DKUI(er-radius: 2px; margin-bottom: 22px"></div>
 
     
     <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 4px">
@@ -251,8 +275,7 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
     ${(v.isBoard) ? html`
       <div style="display: flex; flex-direction: column; gap: 10px; flex-grow: 1; min-height: 0">
         <div style="display: flex; align-items: baseline; gap: 12px">
- )DKUI",
-    R"DKUI(         <div style="font-family: 'Saira Condensed', 'Arial Narrow', sans-serif; font-size: 26px; font-weight: 700">${v.boardTitle}</div>
+          <div style="font-family: 'Saira Condensed', 'Arial Narrow', sans-serif; font-size: 26px; font-weight: 700">${v.boardTitle}</div>
           <div style="font-size: 13px; color: #9aa1a8; flex: 1; min-width: 0">${v.boardHint}</div>
           ${(v.isFx) ? html`
             <button onPointerDown="${v.fxVol?.down}" onPointerMove="${v.fxVol?.move}" onPointerUp="${v.fxVol?.up}" onPointerCancel="${v.fxVol?.up}" onDblClick="${v.fxVol?.reset}" onKeyDown="${v.fxVol?.key}" onWheel="${v.fxVol?.wheel}" aria-label="${v.fxVol?.aria}" style="align-self: center; display: flex; align-items: center; gap: 10px; padding: 4px 14px 4px 6px; background: #1b1e21; border: 1px solid #5a6269; border-radius: 30px; color: #e8e4dc; touch-action: none; cursor: ns-resize">
@@ -315,7 +338,8 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
                 
                 <g fill="none" stroke-linecap="round">
                   <path d="M92 84 C84 110 92 130 80 156 C72 176 82 196 70 214 M100 76 C90 104 100 128 92 152 C86 172 96 190 88 210 M106 72 C98 96 106 118 102 140 M158 84 C166 110 158 130 170 156 C178 176 168 196 180 214 M150 76 C160 104 150 128 158 152 C164 172 154 190 162 210 M144 72 C152 96 144 118 148 140" stroke="#0b0b0c" stroke-width="9"></path>
-                  <path d="M92 84 C84 110 92 130 80 156 C72 176 82 196 70 214 M100 76 C90 104 100 128 92 152 C86 172 96 190 88 210 M106 72 C98 96 106 118 102 140 M158 84 C166 110 158 130 170 156 C178 176 168 196 180 214 M150 76 C160 104 150 128 158 152 C164 172 154 190 162 210 M144 72 C152 96 144 118 148 140" stroke="#c9ced3" stroke-width="4.5"></path>
+                  <path d="M92 84 C84 110 92 130 80 156 C72 176 82 196 70 214 M100 76 C90 104 100 128 92 152 C86 172 96 190 88 210 M106 72 C98 96 106 118 102 140 M158 84 C166 110 158 13)DKUI",
+    R"DKUI(0 170 156 C178 176 168 196 180 214 M150 76 C160 104 150 128 158 152 C164 172 154 190 162 210 M144 72 C152 96 144 118 148 140" stroke="#c9ced3" stroke-width="4.5"></path>
                   <path d="M104 64 Q125 54 146 64" stroke="#0b0b0c" stroke-width="10"></path><path d="M104 64 Q125 54 146 64" stroke="#c9ced3" stroke-width="5"></path>
                 </g>
                 <path d="M96 98 Q96 66 125 66 Q154 66 154 98 Q154 116 144 122 V134 H106 V122 Q96 116 96 98 Z" fill="#e9e2d6" stroke="#0b0b0c" stroke-width="3" stroke-linejoin="round"></path>
@@ -333,8 +357,7 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
                 <g fill="#e9e2d6" stroke="#0b0b0c" stroke-width="2"><circle cx="224" cy="116" r="4.5"></circle><circle cx="238" cy="110" r="4.5"></circle><circle cx="232" cy="124" r="4"></circle></g>
                 <line x1="158" y1="284" x2="232" y2="110" stroke="#0b0b0c" stroke-width="18" stroke-linecap="round"></line>
                 <line x1="158" y1="284" x2="232" y2="110" stroke="#3a2a20" stroke-width="12" stroke-linecap="round"></line>
-                <line x1="166" y1="264" x2="228" y2=)DKUI",
-    R"DKUI("120" stroke="#c9ced3" stroke-width="12" stroke-dasharray="1.6 12"></line>
+                <line x1="166" y1="264" x2="228" y2="120" stroke="#c9ced3" stroke-width="12" stroke-dasharray="1.6 12"></line>
                 <path d="M164 268 L178 232 M182 222 L196 190 M200 180 L212 152" stroke="#e9e2d6" stroke-width="0" ></path>
                 <path d="M58 250 L120 222 L182 258 L172 302 L124 314 L94 344 L82 312 Z" fill="#7a1f22" stroke="#0b0b0c" stroke-width="5" stroke-linejoin="round"></path>
                 <path d="M68 254 L120 230 L172 262 L164 296 L122 306 L98 330 L90 308 Z" fill="none" stroke="#e9e2d6" stroke-width="2.2" stroke-linejoin="round" opacity="0.85"></path>
@@ -423,7 +446,8 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
               
               ${(p?.isStd) ? html`
                 <span style="position: absolute; left: 6px; top: 6px; width: 7px; height: 7px; border-radius: 50%; background: #c9ced3; border: 1.5px solid #0b0b0c"></span>
-                <span style="position: absolute; right: 6px; top: 6px; width: 7px; height: 7px; border-radius: 50%; background: #c9ced3; border: 1.5px solid #0b0b0c"></span>
+                <span style="position: absolute; ri)DKUI",
+    R"DKUI(ght: 6px; top: 6px; width: 7px; height: 7px; border-radius: 50%; background: #c9ced3; border: 1.5px solid #0b0b0c"></span>
                 <span style="position: absolute; left: 6px; bottom: 6px; width: 7px; height: 7px; border-radius: 50%; background: #c9ced3; border: 1.5px solid #0b0b0c"></span>
                 <span style="position: absolute; right: 6px; bottom: 6px; width: 7px; height: 7px; border-radius: 50%; background: #c9ced3; border: 1.5px solid #0b0b0c"></span>
                 <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 8px; min-height: 140px; align-content: flex-start">
@@ -442,8 +466,7 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
                   </div>
                 ` : null}
                 <span style="${p?.ledStyle}"></span>
-                )DKUI",
-    R"DKUI(<div style="background: #0f0f10; border: 2px solid #0b0b0c; border-radius: 6px; padding: 4px 7px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.14); max-width: 96px; box-sizing: border-box; text-align: center">
+                <div style="background: #0f0f10; border: 2px solid #0b0b0c; border-radius: 6px; padding: 4px 7px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.14); max-width: 96px; box-sizing: border-box; text-align: center">
                   <span style="font-family: 'Cinzel', Georgia, serif; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: #e9e2d6; line-height: 1.15; text-transform: uppercase">${p?.name}</span>
                 </div>
                 <span style="font-family: 'IBM Plex Mono', monospace; font-size: 8px; color: #f6f2ea; opacity: 0.85; min-height: 10px; text-shadow: 0 1px 0 #0b0b0c">${p?.mode}</span>
@@ -509,7 +532,8 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
                       <circle cx="42" cy="64" r="7" fill="none" stroke="#6c7379" stroke-width="2"></circle>
                     </g>
                     <g style="${p?.doorR}">
-                      <path d="M68 31 V92 M75 32 V92 M82 34 V92 M89 36 V92 M96 38 V92" stroke="#0b0b0c" stroke-width="3.5"></path>
+                      <path d="M68 31 V92 M75 32 V92)DKUI",
+    R"DKUI( M82 34 V92 M89 36 V92 M96 38 V92" stroke="#0b0b0c" stroke-width="3.5"></path>
                       <path d="M68 31 V92 M75 32 V92 M82 34 V92 M89 36 V92 M96 38 V92" stroke="#5a6269" stroke-width="1.4"></path>
                       <path d="M64 46 H98 M64 82 H98" stroke="#0b0b0c" stroke-width="4"></path>
                       <path d="M64 46 H98 M64 82 H98" stroke="#6c7379" stroke-width="1.6"></path>
@@ -532,8 +556,7 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
                 </div>
                 <div style="background: #8a9097; border: 3px solid #0b0b0c; border-radius: 30px 30px 3px 3px; padding: 6px 12px 3px; display: flex; flex-direction: column; align-items: center; box-shadow: 3px 3px 0 #0b0b0c">
                   <span style="font-family: 'Cinzel', Georgia, serif; font-size: 14px; font-weight: 700; letter-spacing: 0.16em; color: #15171b; line-height: 1.1">TOLL GATE</span>
-                  <span style="font-fami)DKUI",
-    R"DKUI(ly: 'IBM Plex Mono', monospace; font-size: 7px; letter-spacing: 0.22em; color: #2a2d33">NOISE GATE</span>
+                  <span style="font-family: 'IBM Plex Mono', monospace; font-size: 7px; letter-spacing: 0.22em; color: #2a2d33">NOISE GATE</span>
                 </div>
                 <button onClick="${p?.toggle}" aria-label="${p?.switchLabel}" style="width: 64px; height: 64px; margin-top: auto; background: none; border: 0; padding: 0; flex-shrink: 0">
                   <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
@@ -582,7 +605,8 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
                   `)}
                 </div>
                 ${(p?.hasBright) ? html`
-                  <button onClick="${p?.brightToggle}" aria-label="${p?.brightAria}" style="height: 18px; margin: -2px 0 2px; padding: 0 7px; display: flex; align-items: center; gap: 4px; background: #0f0f10; border: 2px solid #0b0b0c; border-radius: 9px; font-family: 'IBM Plex Mono', monospace; font-size: 8px; font-weight: 600; letter-spacing: 0.1em; color: #e9e2d6; cursor: pointer">
+                  <button onClick="${p?.brightToggle}" aria-label="${p?.brightAria}" style="height: 18px; margin: -2px 0 2px; padding: 0 7px; display: flex; align-items: center; gap: 4px; background: #0f0f10; border: 2px solid #0b0b0c; border-radius: 9px; font-family: 'IBM Plex Mono', monospace;)DKUI",
+    R"DKUI( font-size: 8px; font-weight: 600; letter-spacing: 0.1em; color: #e9e2d6; cursor: pointer">
                     <span style="${p?.brightLed}"></span>BRIGHT
                   </button>
                 ` : null}
@@ -600,8 +624,7 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
                       <path d="M52 58 Q52 46 60 46 Q68 46 68 58 L66 64 H54 Z" fill="#e9e2d6" stroke="#0b0b0c" stroke-width="2"></path><circle cx="57" cy="54" r="2" fill="#0b0b0c"></circle><circle cx="63" cy="54" r="2" fill="#0b0b0c"></circle>
                     ` : null}
                     ${(p?.k_drive) ? html`
-                      <g style="${p?.a1}"><path d="M60 62 C40 50 46 30 54 20 C54 32 62 30 60 14 C74 26 82 44 60 62 Z" fill="#e07a3f" stroke="#0b0b0c" st)DKUI",
-    R"DKUI(roke-width="2.5" stroke-linejoin="round"></path><path d="M60 62 C52 54 54 44 58 38 C60 46 66 46 64 36 C70 46 70 56 60 62 Z" fill="#f1d58a"></path></g>
+                      <g style="${p?.a1}"><path d="M60 62 C40 50 46 30 54 20 C54 32 62 30 60 14 C74 26 82 44 60 62 Z" fill="#e07a3f" stroke="#0b0b0c" stroke-width="2.5" stroke-linejoin="round"></path><path d="M60 62 C52 54 54 44 58 38 C60 46 66 46 64 36 C70 46 70 56 60 62 Z" fill="#f1d58a"></path></g>
                       <g style="${p?.a2}"><path d="M34 62 C26 54 30 44 34 38 C36 46 40 44 40 36 C46 46 44 56 34 62 Z" fill="#e07a3f" stroke="#0b0b0c" stroke-width="2"></path></g>
                       <g style="${p?.a3}"><path d="M86 62 C78 54 82 44 86 38 C88 46 92 44 92 36 C98 46 96 56 86 62 Z" fill="#e07a3f" stroke="#0b0b0c" stroke-width="2"></path></g>
                       <path d="M10 66 Q60 54 110 66 Z" fill="#3a2a20" stroke="#0b0b0c" stroke-width="2"></path><path d="M100 18 L104 60 M96 60 H112" stroke="#8a9097" stroke-width="3" stroke-linecap="round"></path><path d="M98 14 h12 l-2 8 h-8 Z" fill="#8a9097" stroke="#0b0b0c" stroke-width="1.5"></path>
@@ -665,7 +688,8 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
                 <span style="position: absolute; left: 6px; top: 6px; width: 8px; height: 8px; border-radius: 50%; background: #8a9097; border: 1.5px solid #0b0b0c"></span>
                 <span style="position: absolute; right: 6px; top: 6px; width: 8px; height: 8px; border-radius: 50%; background: #8a9097; border: 1.5px solid #0b0b0c"></span>
                 <span style="position: absolute; left: 6px; bottom: 6px; width: 8px; height: 8px; border-radius: 50%; background: #8a9097; border: 1.5px solid #0b0b0c"></span>
-                <span style="position: absolute; right: 6px; bottom: 6px; width: 8px; height: 8px; border-radius: 50%; background: #8a9097; border: 1.5px solid #0b0b0c"></span>
+                <span style="position: absolute; right: 6px; bottom:)DKUI",
+    R"DKUI( 6px; width: 8px; height: 8px; border-radius: 50%; background: #8a9097; border: 1.5px solid #0b0b0c"></span>
                 <div style="display: flex; justify-content: center; gap: 8px; width: 100%">
                   ${(p?.knobs || []).map((k) => html`
                     <button onPointerDown="${k?.down}" onPointerMove="${k?.move}" onPointerUp="${k?.up}" onPointerCancel="${k?.up}" onDblClick="${k?.reset}" onKeyDown="${k?.key}" onWheel="${k?.wheel}" aria-label="${k?.aria}" style="background: none; border: 0; padding: 0; touch-action: none; cursor: ns-resize; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 60px; color: #e9e2d6">
@@ -675,8 +699,7 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
                     </button>
                   `)}
                 </div>
-                <div style="position: relative; width: 132px; height: 92px; border-radius: 8px; border: 3px solid #0b0b0c; box-shadow: inset 0 0 0 2px #6c7379; overflow: hidden; flex-shrink: 0; background: #1212)DKUI",
-    R"DKUI(16">
+                <div style="position: relative; width: 132px; height: 92px; border-radius: 8px; border: 3px solid #0b0b0c; box-shadow: inset 0 0 0 2px #6c7379; overflow: hidden; flex-shrink: 0; background: #121216">
                   <svg width="132" height="92" viewBox="0 0 132 92" aria-hidden="true">
                     <rect x="0" y="0" width="132" height="92" fill="#121216"></rect>
                     <path d="M0 92 V58 L18 58 L18 40 L28 30 L38 40 L38 58 L94 58 L94 36 L104 24 L114 36 L114 58 L132 58 V92 Z" fill="#1d1f22"></path>
@@ -743,7 +766,8 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
                   ${(p?.knobs || []).map((k) => html`
                     <button onPointerDown="${k?.down}" onPointerMove="${k?.move}" onPointerUp="${k?.up}" onPointerCancel="${k?.up}" onDblClick="${k?.reset}" onKeyDown="${k?.key}" onWheel="${k?.wheel}" aria-label="${k?.aria}" style="background: none; border: 0; padding: 0; touch-action: none; cursor: ns-resize; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 60px; color: #e9e2d6">
                       <span style="font-family: 'IBM Plex Mono', monospace; font-size: 9px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; text-shadow: 0 1px 0 #0b0b0c">${k?.label}</span>
-                      <svg width="40" height="40" viewBox="0 0 76 76" aria-hidden="true"><g fill="#e9e2d6" opacity="0.8"><circle cx="14.0" cy="62.0" r="2.4"></circle><circle cx="5.7" cy="48.5" r="2.4"></circle><circle cx="4.4" cy="32.7" r="2.4"></circle><circle cx="10.5" cy="18.0" r="2.4"></circle><circle cx="22.6" cy="7.7" r="2.4"></circle><circle cx="38.0" cy="4.0" r="2.4"></circle><circle cx="53.4" cy="7.7" r="2.4"></circle><circle cx="65.5" cy="18.0" r="2.4"></circle><circle cx="71.6" cy="32.7" r="2.4"></circle><circle cx="70.3" cy="48.5" r="2.4"></circle><circle cx="62.0" cy="62.0" r="2.4"></circle></g><circle cx="38" cy="40" r="26" fill="#0b0b0c"></circle><circle cx="38" cy="38" r="25" fill="#4a5158" stroke="#0b0b0c" stroke-width="3.5"></circle><path d="M24 31 A15 15 0 0 1 34 22" fill="none" stroke="#8a9097" stroke-width="4" stroke-linecap="round"></path><g transform="${k?.rot}"><line x1="38" y1="38" x2="38" y2="17" stroke="#0b0b0c" stroke-width="9" stroke-linecap="round"></line><line x1="38" y1="38" x2="38" y2="17" stroke="#e9e2d6" stroke-width="4.5" stroke-linecap="round"></line></g></svg>
+                      <svg width="40" height="40" viewBox="0 0 76 76" aria-hidden="true"><g fill="#e9e2d6" opacity="0.8"><circle cx="14.0" cy="62.0" r="2.4"></circle><circle cx="5.7" cy="48.5" r="2.4"></circle><circle cx="4.4" cy="32.7" r="2.4"></circle><circle cx="10.5" cy="18.0" r="2.4"></circle><circle cx="22.6" cy="7.7" r="2.4"></circle><circle cx="38.0" cy="4.0" r="2.4"></circle><circle cx="53.4" cy="7.7" r="2.4"></circle><circle cx="65.5" cy="18.0" r="2.4"></circle><circle cx="71.6" cy="32.7" r="2.4"></circle><circle cx="70.3" cy="48.5" r="2.4"></circle><circle cx="62.0" cy="62.0" r="2.4"></circle></g><circle cx="38" cy="40" r="2)DKUI",
+    R"DKUI(6" fill="#0b0b0c"></circle><circle cx="38" cy="38" r="25" fill="#4a5158" stroke="#0b0b0c" stroke-width="3.5"></circle><path d="M24 31 A15 15 0 0 1 34 22" fill="none" stroke="#8a9097" stroke-width="4" stroke-linecap="round"></path><g transform="${k?.rot}"><line x1="38" y1="38" x2="38" y2="17" stroke="#0b0b0c" stroke-width="9" stroke-linecap="round"></line><line x1="38" y1="38" x2="38" y2="17" stroke="#e9e2d6" stroke-width="4.5" stroke-linecap="round"></line></g></svg>
                       <span style="${k?.valStyle}">${k?.value}</span>
                     </button>
                   `)}
@@ -762,8 +786,7 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
               ${(p?.isBig) ? html`
                 <svg aria-hidden="true" width="394" height="314" viewBox="0 0 394 314" preserveAspectRatio="none" style="position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none">
                   <rect x="0" y="0" width="394" height="314" fill="#1a1c24"></rect>
-                  <g fill="#e9e2d6" opacity="0.55"><circle cx="237" cy="149" r="1.0"></circle><circle cx="237" cy="136" r="1.3"></circle><circle cx="103" cy="53" r="1.3"></circle><circle cx="249" cy="167" r="1.3"></circle><circle cx="101" cy="30" r="1.0"></circle><)DKUI",
-    R"DKUI(circle cx="161" cy="42" r="0.8"></circle><circle cx="281" cy="183" r="1.3"></circle><circle cx="27" cy="158" r="1.0"></circle><circle cx="237" cy="173" r="1.3"></circle><circle cx="321" cy="172" r="0.8"></circle><circle cx="325" cy="9" r="1.3"></circle><circle cx="38" cy="21" r="0.8"></circle><circle cx="103" cy="67" r="1.3"></circle><circle cx="21" cy="124" r="1.0"></circle><circle cx="231" cy="157" r="0.8"></circle><circle cx="271" cy="65" r="1.3"></circle><circle cx="156" cy="133" r="0.8"></circle><circle cx="345" cy="27" r="1.0"></circle><circle cx="341" cy="77" r="1.0"></circle><circle cx="288" cy="27" r="1.3"></circle><circle cx="136" cy="86" r="0.8"></circle><circle cx="268" cy="79" r="0.8"></circle><circle cx="41" cy="150" r="0.8"></circle><circle cx="211" cy="33" r="1.0"></circle><circle cx="203" cy="23" r="0.8"></circle><circle cx="356" cy="6" r="0.8"></circle><circle cx="113" cy="19" r="1.0"></circle><circle cx="198" cy="187" r="1.0"></circle><circle cx="220" cy="24" r="1.3"></circle><circle cx="328" cy="56" r="1.3"></circle><circle cx="144" cy="92" r="0.8"></circle><circle cx="165" cy="91" r="0.8"></circle><circle cx="215" cy="36" r="0.8"></circle><circle cx="132" cy="186" r="0.8"></circle><circle cx="11" cy="21" r="1.0"></circle><circle cx="255" cy="51" r="1.3"></circle><circle cx="292" cy="54" r="1.0"></circle><circle cx="266" cy="54" r="1.3"></circle><circle cx="73" cy="113" r="1.3"></circle><circle cx="202" cy="35" r="1.0"></circle></g>
+                  <g fill="#e9e2d6" opacity="0.55"><circle cx="237" cy="149" r="1.0"></circle><circle cx="237" cy="136" r="1.3"></circle><circle cx="103" cy="53" r="1.3"></circle><circle cx="249" cy="167" r="1.3"></circle><circle cx="101" cy="30" r="1.0"></circle><circle cx="161" cy="42" r="0.8"></circle><circle cx="281" cy="183" r="1.3"></circle><circle cx="27" cy="158" r="1.0"></circle><circle cx="237" cy="173" r="1.3"></circle><circle cx="321" cy="172" r="0.8"></circle><circle cx="325" cy="9" r="1.3"></circle><circle cx="38" cy="21" r="0.8"></circle><circle cx="103" cy="67" r="1.3"></circle><circle cx="21" cy="124" r="1.0"></circle><circle cx="231" cy="157" r="0.8"></circle><circle cx="271" cy="65" r="1.3"></circle><circle cx="156" cy="133" r="0.8"></circle><circle cx="345" cy="27" r="1.0"></circle><circle cx="341" cy="77" r="1.0"></circle><circle cx="288" cy="27" r="1.3"></circle><circle cx="136" cy="86" r="0.8"></circle><circle cx="268" cy="79" r="0.8"></circle><circle cx="41" cy="150" r="0.8"></circle><circle cx="211" cy="33" r="1.0"></circle><circle cx="203" cy="23" r="0.8"></circle><circle cx="356" cy="6" r="0.8"></circle><circle cx="113" cy="19" r="1.0"></circle><circle cx="198" cy="187" r="1.0"></circle><circle cx="220" cy="24" r="1.3"></circle><circle cx="328" cy="56" r="1.3"></circle><circle cx="144" cy="92" r="0.8"></circle><circle cx="165" cy="91" r="0.8"></circle><circle cx="215" cy="36" r="0.8"></circle><circle cx="132" cy="186" r="0.8"></circle><circle cx="11" cy="21" r="1.0"></circle><circle cx="255" cy="51" r="1.3"></circle><circle cx="292" cy="54" r="1.0"></circle><circle cx="266" cy="54" r="1.3"></circle><circle cx="73" cy="113" r="1.3"></circle><circle cx="202" cy="35" r="1.0"></circle></g>
                   <path d="M0 0 V80 Q7 54 0 36 Z M394 0 V90 Q386 62 394 44 Z" fill="#0b0b0c"></path>
                   <path d="M0 38 Q14 40 21 26 M7 38 Q3 24 9 14 M21 26 Q28 22 31 10 M21 26 Q32 32 40 28 M394 44 Q380 40 373 28 M380 38 Q384 24 381 12 M373 28 Q364 26 359 16 M373 28 Q364 36 354 36" fill="none" stroke="#0b0b0c" stroke-width="4" stroke-linecap="round"></path>
                   <path d="M0 236 Q60 222 130 232 T260 228 T394 224 V314 H0 Z" fill="#262a33"></path>
@@ -811,7 +834,8 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
                         <ellipse cx="84" cy="27" rx="4.5" ry="6" fill="#0b0b0c"></ellipse>
                         <ellipse cx="96" cy="27" rx="4.5" ry="6" fill="#0b0b0c"></ellipse>
                         <circle cx="84" cy="28" r="2" style="${v.w?.eye}"></circle>
-                        <circle cx="96" cy="28" r="2" style="${v.w?.eye}"></circle>
+   )DKUI",
+    R"DKUI(                     <circle cx="96" cy="28" r="2" style="${v.w?.eye}"></circle>
                         <ellipse cx="90" cy="44" rx="6" style="${v.w?.mouth}" fill="#0b0b0c"></ellipse>
                       </g>
                     </svg>
@@ -829,8 +853,7 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
                   <div style="display: flex; flex-direction: column; align-items: center; gap: 2px">
                     <button onPointerDown="${v.w?.trash?.down}" onPointerUp="${v.w?.trash?.up}" onPointerLeave="${v.w?.trash?.leave}" aria-label="${v.w?.trash?.aria}" style="width: 64px; height: 64px; background: none; border: 0; padding: 0; touch-action: none">
                       <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
-                        <polygon points="32,3 57,17.5 57,46.5 32,61 7,46.5 7,17.5" fill="#6c7379" stroke="#0b0b0c" stroke-width="3" stroke)DKUI",
-    R"DKUI(-linejoin="round"></polygon>
+                        <polygon points="32,3 57,17.5 57,46.5 32,61 7,46.5 7,17.5" fill="#6c7379" stroke="#0b0b0c" stroke-width="3" stroke-linejoin="round"></polygon>
                         <circle cx="32" cy="35" r="20" fill="#0b0b0c"></circle>
                         <g style="${v.w?.trash?.cap}">
                           <circle cx="32" cy="32" r="19" fill="#c9ced3" stroke="#0b0b0c" stroke-width="3.5"></circle>
@@ -900,7 +923,8 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
                 <rect x="10" y="20" width="280" height="140" rx="12" style="${a?.tolex}" stroke="#0b0b0c" stroke-width="5"></rect>
                 <rect x="26" y="34" width="248" height="62" rx="5" fill="#15171b" stroke="#0b0b0c" stroke-width="3"></rect>
                 <path d="M30 40 L60 90 M50 40 L80 90 M70 40 L100 90 M90 40 L120 90 M110 40 L140 90 M130 40 L160 90 M150 40 L180 90 M170 40 L200 90 M190 40 L220 90 M210 40 L240 90 M230 40 L260 90 M250 40 L270 74" stroke="#2a2d33" stroke-width="5"></path>
-                <rect x="96" y="54" width="108" height="24" rx="4" style="${a?.faceFill}" stroke="#0b0b0c" stroke-width="3"></rect>
+                <rect x="96" y="54" width="108" height="24" rx="4" style)DKUI",
+    R"DKUI(="${a?.faceFill}" stroke="#0b0b0c" stroke-width="3"></rect>
                 <text x="150" y="71" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-size="${a?.logoFs}" font-weight="700" letter-spacing="${a?.logoLs}" fill="#15171b">${a?.logo}</text>
                 <rect x="22" y="104" width="256" height="44" rx="5" style="${a?.faceFill}" stroke="#0b0b0c" stroke-width="3"></rect>
                 <g fill="#15171b" stroke="#0b0b0c" stroke-width="2"><circle cx="58" cy="126" r="10"></circle><circle cx="94" cy="126" r="10"></circle><circle cx="130" cy="126" r="10"></circle><circle cx="166" cy="126" r="10"></circle><circle cx="202" cy="126" r="10"></circle></g>
@@ -917,8 +941,7 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 14px">
             <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 6px 12px; background: #15171b; border: 3px solid #0b0b0c; border-radius: 5px">
               <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: #9aa1a8">AMP CAPTURE (.NAM) <span style="${v.engine?.modelTypeStyle}">${v.engine?.modelType}</span> <span style="color: #6f767e">${v.engine?.modelPos}</span></span>
-              <span style="font-size: 13px; color: #e9e2d)DKUI",
-    R"DKUI(6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">${v.engine?.modelText}</span>
+              <span style="font-size: 13px; color: #e9e2d6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">${v.engine?.modelText}</span>
             </div>
             <button onClick="${v.engine?.prevModel}" aria-label="Previous capture in folder" style="width: 42px; height: 42px; border-radius: 50%; background: #3d434f; color: #e9e2d6; border: 3px solid #0b0b0c; box-shadow: 3px 3px 0 #0b0b0c; font-size: 22px; line-height: 1; flex-shrink: 0">\u2039</button>
             <button onClick="${v.engine?.nextModel}" aria-label="Next capture in folder" style="width: 42px; height: 42px; border-radius: 50%; background: #3d434f; color: #e9e2d6; border: 3px solid #0b0b0c; box-shadow: 3px 3px 0 #0b0b0c; font-size: 22px; line-height: 1; flex-shrink: 0">\u203a</button>
@@ -969,7 +992,8 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
         <div style="display: flex; align-items: center; justify-content: center; gap: 14px">
           <button onClick="${v.cabCar?.prev}" aria-label="Previous cab" style="width: 46px; height: 46px; border-radius: 50%; background: #3d434f; color: #e9e2d6; border: 3px solid #0b0b0c; box-shadow: 3px 3px 0 #0b0b0c; font-size: 24px; line-height: 1; flex-shrink: 0">\u2039</button>
           ${(v.cabCar?.items || []).map((c) => html`
-            <button onClick="${c?.pick}" aria-label="${c?.aria}" style="${c?.card}">
+      )DKUI",
+    R"DKUI(      <button onClick="${c?.pick}" aria-label="${c?.aria}" style="${c?.card}">
               <div style="${c?.pic}">
                 <span style="position: absolute; left: -3px; top: -3px; width: 18px; height: 18px; background: #9aa1a8; border: 3px solid #0b0b0c; border-radius: 6px 2px 2px 2px"></span>
                 <span style="position: absolute; right: -3px; top: -3px; width: 18px; height: 18px; background: #9aa1a8; border: 3px solid #0b0b0c; border-radius: 2px 6px 2px 2px"></span>
@@ -992,8 +1016,7 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
         </div>
         <div style="display: flex; gap: 24px; align-items: center; margin-top: auto; padding: 12px 18px; border-radius: 8px; border: 3px solid #0b0b0c; box-shadow: 5px 5px 0 #0b0b0c; background: #8a9097">
           <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">
-            <span style="font-family: 'Cinzel', Georgia, serif; font-size: 12px; font-weight: 700; letter-sp)DKUI",
-    R"DKUI(acing: 0.14em; color: #15171b">IMPULSE RESPONSE</span>
+            <span style="font-family: 'Cinzel', Georgia, serif; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; color: #15171b">IMPULSE RESPONSE</span>
             <div style="display: flex; gap: 10px; align-items: center">
               <div style="flex-grow: 1; min-width: 0; font-family: 'IBM Plex Mono', monospace; font-size: 12px; padding: 10px 12px; background: #15171b; color: #e9e2d6; border: 3px solid #0b0b0c; border-radius: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">${v.engine?.irText}</div>
               <button onClick="${v.engine?.prevIR}" aria-label="Previous IR in folder" style="width: 42px; height: 42px; border-radius: 50%; background: #3d434f; color: #e9e2d6; border: 3px solid #0b0b0c; box-shadow: 3px 3px 0 #0b0b0c; font-size: 22px; line-height: 1; flex-shrink: 0">\u2039</button>
@@ -1042,7 +1065,8 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
             <line x1="0" y1="165" x2="560" y2="165" stroke="#262a2e" stroke-width="1"></line>
             <line x1="132" y1="0" x2="132" y2="220" stroke="#262a2e" stroke-width="1"></line>
             <line x1="319" y1="0" x2="319" y2="220" stroke="#262a2e" stroke-width="1"></line>
-            <line x1="506" y1="0" x2="506" y2="220" stroke="#262a2e" stroke-width="1"></line>
+            <line x1="506" y1="0" x2="506" y2="220" s)DKUI",
+    R"DKUI(troke="#262a2e" stroke-width="1"></line>
             <text x="136" y="212" fill="#6c757d" font-size="10" font-family="IBM Plex Mono, monospace">100</text>
             <text x="323" y="212" fill="#6c757d" font-size="10" font-family="IBM Plex Mono, monospace">1k</text>
             <text x="510" y="212" fill="#6c757d" font-size="10" font-family="IBM Plex Mono, monospace">10k</text>
@@ -1056,8 +1080,7 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
             <circle cx="${v.eqDots?.d2?.x}" cy="${v.eqDots?.d2?.y}" r="9" fill="#e9e2d6" stroke="#0b0b0c" stroke-width="3" style="cursor: ns-resize" onPointerDown="${v.eqDots?.d2?.down}" onPointerMove="${v.eqDots?.d2?.move}" onPointerUp="${v.eqDots?.d2?.up}"></circle>
             <circle cx="${v.eqDots?.d3?.x}" cy="${v.eqDots?.d3?.y}" r="9" fill="#e9e2d6" stroke="#0b0b0c" stroke-width="3" style="cursor: ns-resize" onPointerDown="${v.eqDots?.d3?.down}" onPointerMove="${v.eqDots?.d3?.move}" onPointerUp="${v.eqDots?.d3?.up}"></circle>
             <circle cx="${v.eqDots?.d4?.x}" cy="${v.eqDots?.d4?.y}" r="9" fill="#e9e2d6" stroke="#0b0b0c" stroke-width="3" style="cursor: ns-resize" onPointerDown="${v.eqDots?.d4?.down}" onPointerMove="${v.eqDots?.d4?.move}" onPointerUp="${v.eqDots?.d4?.up}"></circle>
-            <circle cx="${v.eqDots?.d5?.x}" cy="${v.eqDots?.d5?.y}" r="9" fill="#e9e2d6" stroke="#0b0b0c" stro)DKUI",
-    R"DKUI(ke-width="3" style="cursor: ew-resize" onPointerDown="${v.eqDots?.d5?.down}" onPointerMove="${v.eqDots?.d5?.move}" onPointerUp="${v.eqDots?.d5?.up}"></circle>
+            <circle cx="${v.eqDots?.d5?.x}" cy="${v.eqDots?.d5?.y}" r="9" fill="#e9e2d6" stroke="#0b0b0c" stroke-width="3" style="cursor: ew-resize" onPointerDown="${v.eqDots?.d5?.down}" onPointerMove="${v.eqDots?.d5?.move}" onPointerUp="${v.eqDots?.d5?.up}"></circle>
           </svg>
           <div style="display: flex; gap: 10px; padding: 12px 12px 10px; background: #8a9097; border: 3px solid #0b0b0c; border-radius: 8px; box-shadow: 5px 5px 0 #0b0b0c">
             ${(v.eqBands || []).map((e) => html`
@@ -1114,9 +1137,9 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
       <div style="position: relative; isolation: isolate; overflow: hidden; flex-grow: 1; border-radius: 8px; border: 3px solid #0b0b0c; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px">
         <svg aria-hidden="true" width="100%" height="100%" viewBox="0 0 1050 546" preserveAspectRatio="none" style="position: absolute; inset: 0; z-index: -1">
           <rect x="0" y="0" width="1050" height="546" fill="#1a1c24"></rect>
-          <g fill="#e9e2d6" opacity="0.5"><circle cx="958" cy="164" r="1.2"></circle><circle cx="557" cy="43" r="0.9"></circle><circle cx="23" cy="94" r="1.6"></circle><circle cx="959" cy="237" r="1.6"></circle><circle cx="175" cy="93" r="1.6"></circle><circle cx="93" cy="194" r="1.2"></circle><circle cx="356" cy="188" r="1.2"></circle><circle cx="875" cy="48" r="0.9"></circle><circle cx="497" cy="21" r="0.9"></circle><circle cx="281" cy="137" r="1.6"></circle><circle cx="139" cy="206" r="1.6"></circle><circle cx="795" cy="210" r="1.6"></circle><circle cx="218" cy="243" r="1.2"></circle><circle cx="429" cy="180" r="0.9"></circle><circle cx="873" cy="235" r="0.9"></circle><circle cx="556" cy="241" r="0.9"></circle><circle cx="822" cy="79" r="1.2"></circle><circle cx="98" cy="59" r="1.6"></circle><circle cx="20" cy="233" r="1.2"></circle><circle cx="122" cy="237" r="1.2"></circle><circle cx="1017" cy="43" r="0.9"></circle><circle cx="494" cy="116" r="1.6"></circle><circle cx="239" cy="254" r="1.6"></circle><circle cx="17" cy="39" r="1.6"></circle><circle cx="414" cy="237" r="0.9"></circle><circle cx="686" cy="10" r="0.9"></circle><circle cx="282" cy="146" r="0.9"></circle><circle cx="1035" cy="29" r="1.6"></circle><circle cx="1027" cy="145" r="0.9"></circle><circle cx="870" cy="25" r="1.2"></circle><circle cx="403" cy="171" r="0.9"></circle><circle cx="307" cy="52" r="1.6"></circle><circle cx="94" cy="21" r="1.2"></circle><circle cx="315" cy="198" r="1.2"></circle><circle cx="80" cy="39" r="1.6"></circle><circle cx="834" cy="251" r="0.9"></circle><circle cx="341" cy="164" r="1.6"></circle><circle cx="98" cy="196" r="1.2"></circle><circle cx="187" cy="230" r="1.2"></circle><circle cx="235" cy="229" r="1.6"></circle><circle cx="758" cy="123" r="0.9"></circle><circle cx="833" cy="58" r="1.6"></circle><circle cx="47" cy="105" r="1.6"></circle><circle cx="683" cy="8" r="1.2"></circle><circle cx="238" cy="62" r="0.9"></circle><circle cx="919" cy="77" r="1.2"></circle><circle cx="191" cy="86" r="1.6"></circle><circle cx="593" cy="34" r="1.6"></circle><circle cx="122" cy="14" r="1.2"></circle><circle cx="887" cy="135" r="1.2"></circle><circle cx="518" cy="152" r="1.6"></circle><circle cx="145" cy="116" r="1.6"></circle><circle cx="482" cy="32" r="1.2"></circle><circle cx="773" cy="252" r="1.6"></circle><circle cx="766" cy="43" r="1.6"></circle><circle cx="604" cy="51" r="1.6"></circle><circle cx="540" cy="15" r="0.9"></circle><circle cx="363" cy="75" r="0.9"></circle><circle cx="256" cy="163" r="0.9"></circle><circle cx="34" cy="20" r="0.9"></circle><circle cx="932" cy="61" r="1.2"></circle><circle cx="612" cy="164" r="0.9"></circle><circle cx="736" cy="80" r="0.9"></circle><circle cx="994" cy="151" r="1.2"></circle><circle cx="291" cy="254" r="0.9"></circle><circle cx="616" cy="186" r="0.9"></circle><circle cx="144" cy="115" r="1.2"></circle><circle cx="301" cy="188" r="1.6"></circle><circle cx="794" cy="158" r="0.9"></circle><circle cx="571" cy="205" r="1.6"></circle></g>
-          <circle cx="930" cy="70" r="30" fill="#e9e2d6" opacity="0.9"></circle><c)DKUI",
-    R"DKUI(ircle cx="944" cy="60" r="27" fill="#1a1c24"></circle>
+          <g fill="#e9e2d6" opacity="0.5"><circle cx="958" cy="164" r="1.2"></circle><circle cx="557" cy="43" r="0.9"></circle><circle cx="23" cy="94" r="1.6"></circle><circle cx="959" cy="237" r="1.6"></circle><circle cx="175" cy="93" r="1.6"></circle><circle cx="93" cy="194" r="1.2"></circle><circle cx="356" cy="188" r="1.2"></circle><circle cx="875" cy="48" r="0.9"></circle><circle cx="497" cy="21" r="0.9"></circle><circle cx="281" cy="137" r="1.6"></circle><circle cx="139" cy="206" r="1.6"></circle><circle cx="795" cy="210" r="1.6"></circle><circle cx="218" cy="243" r="1.2"></circle><circle cx="429" cy="180" r="0.9"></circle><circle cx="873" cy="235" r="0.9"></circle><circle cx="556" cy="241" r="0.9"></circle><circle cx="822" cy="79" r="1.)DKUI",
+    R"DKUI(2"></circle><circle cx="98" cy="59" r="1.6"></circle><circle cx="20" cy="233" r="1.2"></circle><circle cx="122" cy="237" r="1.2"></circle><circle cx="1017" cy="43" r="0.9"></circle><circle cx="494" cy="116" r="1.6"></circle><circle cx="239" cy="254" r="1.6"></circle><circle cx="17" cy="39" r="1.6"></circle><circle cx="414" cy="237" r="0.9"></circle><circle cx="686" cy="10" r="0.9"></circle><circle cx="282" cy="146" r="0.9"></circle><circle cx="1035" cy="29" r="1.6"></circle><circle cx="1027" cy="145" r="0.9"></circle><circle cx="870" cy="25" r="1.2"></circle><circle cx="403" cy="171" r="0.9"></circle><circle cx="307" cy="52" r="1.6"></circle><circle cx="94" cy="21" r="1.2"></circle><circle cx="315" cy="198" r="1.2"></circle><circle cx="80" cy="39" r="1.6"></circle><circle cx="834" cy="251" r="0.9"></circle><circle cx="341" cy="164" r="1.6"></circle><circle cx="98" cy="196" r="1.2"></circle><circle cx="187" cy="230" r="1.2"></circle><circle cx="235" cy="229" r="1.6"></circle><circle cx="758" cy="123" r="0.9"></circle><circle cx="833" cy="58" r="1.6"></circle><circle cx="47" cy="105" r="1.6"></circle><circle cx="683" cy="8" r="1.2"></circle><circle cx="238" cy="62" r="0.9"></circle><circle cx="919" cy="77" r="1.2"></circle><circle cx="191" cy="86" r="1.6"></circle><circle cx="593" cy="34" r="1.6"></circle><circle cx="122" cy="14" r="1.2"></circle><circle cx="887" cy="135" r="1.2"></circle><circle cx="518" cy="152" r="1.6"></circle><circle cx="145" cy="116" r="1.6"></circle><circle cx="482" cy="32" r="1.2"></circle><circle cx="773" cy="252" r="1.6"></circle><circle cx="766" cy="43" r="1.6"></circle><circle cx="604" cy="51" r="1.6"></circle><circle cx="540" cy="15" r="0.9"></circle><circle cx="363" cy="75" r="0.9"></circle><circle cx="256" cy="163" r="0.9"></circle><circle cx="34" cy="20" r="0.9"></circle><circle cx="932" cy="61" r="1.2"></circle><circle cx="612" cy="164" r="0.9"></circle><circle cx="736" cy="80" r="0.9"></circle><circle cx="994" cy="151" r="1.2"></circle><circle cx="291" cy="254" r="0.9"></circle><circle cx="616" cy="186" r="0.9"></circle><circle cx="144" cy="115" r="1.2"></circle><circle cx="301" cy="188" r="1.6"></circle><circle cx="794" cy="158" r="0.9"></circle><circle cx="571" cy="205" r="1.6"></circle></g>
+          <circle cx="930" cy="70" r="30" fill="#e9e2d6" opacity="0.9"></circle><circle cx="944" cy="60" r="27" fill="#1a1c24"></circle>
           <path d="M0 0 V170 Q14 110 0 70 Z M1050 0 V150 Q1036 100 1050 60 Z" fill="#0b0b0c"></path>
           <path d="M0 74 Q30 78 44 50 M14 76 Q6 46 20 26 M44 50 Q60 40 66 18 M1050 64 Q1020 60 1006 34 M1022 60 Q1030 34 1024 14" fill="none" stroke="#0b0b0c" stroke-width="6" stroke-linecap="round"></path>
           <path d="M0 330 Q200 300 420 322 T840 312 T1050 306 V546 H0 Z" fill="#262a33"></path>
@@ -1220,7 +1243,8 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
                 <span style="font-size: 12px; font-weight: 600; color: #15171b">Program change picks presets</span>
                 <div style="display: flex; gap: 0; border: 3px solid #0b0b0c; border-radius: 5px; overflow: hidden; align-self: flex-start; box-shadow: 2px 2px 0 #0b0b0c">
                   ${(v.midi?.pcOptions || []).map((o) => html`
-                    <button onClick="${o?.pick}" style="${o?.style}">${o?.label}</button>
+                    <button onClick="${o?.pick}" style="${o)DKUI",
+    R"DKUI(?.style}">${o?.label}</button>
                   `)}
                 </div>
                 <span style="font-size: 11px; line-height: 1.4; color: #2a2d33">${v.midi?.pcHelp}</span>
@@ -1244,8 +1268,7 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
                 <button onClick="${v.midi?.learn}" style="${v.midi?.learnStyle}">${v.midi?.learnText}</button>
               </div>
               <span style="font-size: 11.5px; line-height: 1.4; color: #15171b; font-weight: 600">${v.midi?.status}</span>
-              <div style="display: flex; flex-direction: column; g)DKUI",
-    R"DKUI(ap: 6px; max-height: 250px; overflow-y: auto; padding-right: 2px">
+              <div style="display: flex; flex-direction: column; gap: 6px; max-height: 250px; overflow-y: auto; padding-right: 2px">
                 ${(v.midi?.rows || []).map((r) => html`
                   <div style="display: flex; align-items: center; gap: 8px; background: #15171b; border: 2px solid #0b0b0c; border-radius: 4px; padding: 5px 6px 5px 8px">
                     <span style="min-width: 52px; text-align: center; padding: 3px 6px; border-radius: 3px; background: ${v.accent}; color: #15171b; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500">${r?.cc}</span>
@@ -1370,7 +1393,8 @@ class Component extends DCLogic {
       { id: 'drive', name: 'Overdrive', color: '#3f6b4a', edge: '#2a4a33', knobs: [['Drive', 0.2, tenth], ['Tone', 0.6, tenth], ['Level', 0.8, tenth], ['Attack', 0.5, tenth]] },
       { id: 'boost', name: 'Boost', color: '#8a6a2e', edge: '#5e4718', knobs: [['Gain', 0.5, sgn(0, 12, 1, ' dB')]] },
       { id: 'phaser', name: 'Phaser', mode: 'PHASE / VIBE', color: '#a3532a', edge: '#6e3519', knobs: [['Rate', 0.3, lin(0.1, 5, 1, ' Hz')], ['Depth', 0.6, pct]] },
-      { id: 'chorus', name: 'Chorus', mode: 'TRI / CLASSIC', color: '#4a7f9e', edge: '#2f5670', knobs: [['Rate', 0.35, lin(0.1, 5, 1, ' Hz')], ['Depth', 0.5, pct], ['Mix', 0.5, pct]] },
+      { id: 'chorus', n)DKUI",
+    R"DKUI(ame: 'Chorus', mode: 'TRI / CLASSIC', color: '#4a7f9e', edge: '#2f5670', knobs: [['Rate', 0.35, lin(0.1, 5, 1, ' Hz')], ['Depth', 0.5, pct], ['Mix', 0.5, pct]] },
       { id: 'flanger', name: 'Flanger', color: '#5d5a7a', edge: '#3d3b52', knobs: [['Rate', 0.2, lin(0.05, 2, 2, ' Hz')], ['Depth', 0.7, pct], ['Fdbk', 0.4, pct]] }
     ].map(mkPedal);
     const fxPedals = [
@@ -1392,8 +1416,7 @@ class Component extends DCLogic {
     gatePedal.stompCap = 'transform: translateY(' + (on.gate ? 3 : 0) + 'px); transition: transform 80ms;';
     const doorK = gateOpen && on.gate ? 0.18 : on.gate ? 1 : 0.18;
     gatePedal.doorL = 'transform-origin: 24px 60px; transform: scaleX(' + doorK + '); transition: transform ' + (hard ? 70 : 260) + 'ms ease-out;';
-    gatePedal.doorR = 'transform-orig)DKUI",
-    R"DKUI(in: 100px 60px; transform: scaleX(' + doorK + '); transition: transform ' + (hard ? 70 : 260) + 'ms ease-out;';
+    gatePedal.doorR = 'transform-origin: 100px 60px; transform: scaleX(' + doorK + '); transition: transform ' + (hard ? 70 : 260) + 'ms ease-out;';
     gatePedal.glow = 'fill: ' + (!on.gate ? '#1a1c1f' : gateOpen ? '#5ee08a' : '#3a0d0d') + '; opacity: ' + (!on.gate ? 1 : gateOpen ? 0.35 + 0.25 * sig : 0.8) + '; transition: fill 120ms, opacity 120ms;';
     gatePedal.modeStyle = "font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; letter-spacing: 0.14em; min-width: 46px; color: " + (!on.gate ? '#6c7379' : gateOpen ? '#5ee08a' : '#ff4b3e') + ';';
     gatePedal.hardToggle = toggle('gateHard');
@@ -1481,7 +1504,8 @@ class Component extends DCLogic {
       if (p.id === 'flanger') p.a1 = 'transform-origin: 60px 34px; transform: rotate(' + Math.round(sp(tick * (6 + kv(p, 'Rate') * 30))) % 360 + 'deg) scale(' + (0.7 + 0.3 * kv(p, 'Depth')).toFixed(2) + ');';
       if (p.id === 'schorus') { const sw = Math.sin(tick * (0.1 + kv(p, 'Rate') * 0.5)) * sp(kv(p, 'Depth')) * 10; p.a1 = tr(Math.round(-sw), 0); p.a2 = tr(Math.round(sw), 0); }
       if (p.id === 'delay') { const fb = kv(p, 'Fdbk'), beat = Math.floor(tick / 3) % 4; ['a1', 'a2', 'a3'].forEach((k, i) => { p[k] = 'opacity: ' + (lit ? Math.max(0.12, Math.pow(fb + 0.3, i + 1)) * (beat === i + 1 ? 1 : 0.75) : 0.15).toFixed(2) + ';'; }); }
-      if (p.id === 'reverb') { const sz = kv(p, 'Size'), dc = kv(p, 'Decay'); ['a1', 'a2', 'a3'].forEach((k, i) => { const ph = ((tick * 0.06 + i / 3) % 1); p[k] = 'transform-origin: 60px 48px; transform: scale(' + (lit ? 1 + ph * (1.5 + sz * 3) : 1).toFixed(2) + '); opacity: ' + (lit ? (1 - ph) * (0.4 + dc * 0.6) : 0).toFixed(2) + ';'; }); }
+      if (p.id === 'reverb') { const sz = kv)DKUI",
+    R"DKUI((p, 'Size'), dc = kv(p, 'Decay'); ['a1', 'a2', 'a3'].forEach((k, i) => { const ph = ((tick * 0.06 + i / 3) % 1); p[k] = 'transform-origin: 60px 48px; transform: scale(' + (lit ? 1 + ph * (1.5 + sz * 3) : 1).toFixed(2) + '); opacity: ' + (lit ? (1 - ph) * (0.4 + dc * 0.6) : 0).toFixed(2) + ';'; }); }
     });
     const bone = '#e9e2d6';
     // Wraith: 4 knobs, 2 three-way toggles, TRASH + CHOP footswitches
@@ -1503,8 +1527,7 @@ class Component extends DCLogic {
       aria: 'TRASH fuzz ' + (trashOn ? 'on' : 'off') + ' (' + ['latching', 'momentary', 'tap or hold'][wMode] + ')',
       cap: capStyle(trashOn), led: wLed(trashOn),
       down: () => { this.trashDown = { t: Date.now(), prev: !!on.wtrash }; if (wMode > 0) setTrash(true); },
-      up: () => { const d = this.trashDown; this.trashDown = null; if (!d) return; if (wMode )DKUI",
-    R"DKUI(=== 0) setTrash(!d.prev); else if (wMode === 1) setTrash(false); else setTrash(Date.now() - d.t > 300 ? d.prev : !d.prev); },
+      up: () => { const d = this.trashDown; this.trashDown = null; if (!d) return; if (wMode === 0) setTrash(!d.prev); else if (wMode === 1) setTrash(false); else setTrash(Date.now() - d.t > 300 ? d.prev : !d.prev); },
       leave: () => { if (this.trashDown && wMode === 1) { this.trashDown = null; setTrash(false); } }
     };
     const chopSw = { aria: 'CHOP (hold)', cap: capStyle(chopOn), led: wLed(chopPulse),
@@ -1602,7 +1625,8 @@ class Component extends DCLogic {
     const fxVol = K('fx_Volume', 'FX volume', 0.857, (t) => t < 0.01 ? '-inf dB' : sgn(-36, 6, 1, ' dB')(t));
     const volT = get('fx_Volume');
     const mixLvl = view === 'fx' ? Math.round((0.15 + 0.4 * noise(7)) * 10 * volT * 1.25) : 0;
-    const mixerLeds = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => ({ style: 'width: 10px; height: 6px; border-radius: 1px; background: ' + (i < mixLvl ? (i > 7 ? '#ff4b3e' : i > 5 ? '#e0b44a' : '#5ee08a') : '#1b1e21') + ';' }));
+    const mixerLeds = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => ({ style: 'width: 10px; height: 6px; border-radius: 1px; background: ' + (i < mixLvl ? (i > 7 ?)DKUI",
+    R"DKUI( '#ff4b3e' : i > 5 ? '#e0b44a' : '#5ee08a') : '#1b1e21') + ';' }));
 
     // amp slots and amp carousel
     // Three amp channels, one fixed amp each; each channel plays its own capture
@@ -1633,8 +1657,7 @@ class Component extends DCLogic {
     });
     // the amp of the selected channel, drawn large (no picker: each channel has its own amp)
     const ampCar = { items: [{ pick: () => {}, aria: amp.name + ' amp',
-      card: 'background: none; border: 0; paddi)DKUI",
-    R"DKUI(ng: 0; width: 340px; display: flex; flex-direction: column; align-items: center; gap: 4px;',
+      card: 'background: none; border: 0; padding: 0; width: 340px; display: flex; flex-direction: column; align-items: center; gap: 4px;',
       name: amp.name, sub: amp.sub, logo: amp.logo, logoFs: amp.logo.length > 7 ? 12 : 14, logoLs: amp.logo.length > 7 ? 1 : 3, w: 330, h: 187, nameFs: '20px',
       tolex: 'fill: ' + amp.tolex + ';', faceFill: 'fill: ' + amp.face + ';', lamp: 'fill: #ff3b30;' }] };
     const ampPlate = 'display: flex; flex-direction: column; gap: 10px; margin-top: auto; padding: 12px 18px 10px; border-radius: 8px; border: 3px solid #0b0b0c; box-shadow: 5px 5px 0 #0b0b0c; background: ' + amp.face + ';';
@@ -1749,7 +1772,8 @@ class Component extends DCLogic {
       { title: 'AUDIO', rows: [seg('os', 'Oversampling (smoother high gain, more CPU)', ['Off', '2x', '4x']), seg('level', 'Input level', ['Instrument', 'Line'])] },
       { title: 'TEMPO', rows: [seg('sync', 'Tempo for delay, chopper and LFOs', ['Host', 'Manual']), textRow('Manual tempo', '120 BPM (tap tempo in the footer later)')] },
       { title: 'TUNER', rows: [seg('ref', 'Reference pitch A (Hz)', ['432', '440', '442']), seg('mute', 'Mute output while tuning', ['On', 'Off'])] },
-      { title: 'INTERFACE', rows: [seg('ui', 'Window size', ['100%', '125%', '150%']), seg('drag', 'Knob drag mode', ['Vertical', 'Circular'])] },
+    )DKUI",
+    R"DKUI(  { title: 'INTERFACE', rows: [seg('ui', 'Window size', ['100%', '125%', '150%']), seg('drag', 'Knob drag mode', ['Vertical', 'Circular'])] },
       { title: 'FILES', rows: [pathRow('NAM captures folder', '~/Music/Deathknell/Captures'), pathRow('Cab IR folder', '~/Music/Deathknell/IRs'), pathRow('Presets folder', '~/Music/Deathknell/Presets')] },
       { title: 'ABOUT', rows: [textRow('Audio device and MIDI', 'See the AUDIO DEVICE and MIDI tabs at the top of this page.'), textRow('About', 'Deathknell Requiem v0.1 \u00b7 Built on Neural Amp Modeler (MIT). Captures from Tone3000 keep their creators\u2019 licences.')] }
     ];
@@ -1765,8 +1789,7 @@ class Component extends DCLogic {
       note: 'Opens the audio settings window: pick ASIO (or DirectSound), your interface, the input your guitar is plugged into, the sample rate and the buffer size. With ASIO, the ASIO Control Panel button there opens your interface\u2019s own settings.',
       tips: ['Use the ASIO driver of your interface. DirectSound adds a lot of delay.', 'Buffer 128 or 256 samples feels instant. If the sound crackles or cuts in and out, raise it to 512.',
         '48000 Hz is a good sample rate. Higher costs more CPU for no audible gain here.', 'Close other apps that use the interface (browser, DAW) while playing.'] };
-    // MID)DKUI",
-    R"DKUI(I page (mockup; inside the plugin bridge.js shows the live map)
+    // MIDI page (mockup; inside the plugin bridge.js shows the live map)
     const mdOpt = st.mdOpt || { ch: 0, pc: true, pick: 1, hold: false, learning: false, rows: [[4, 'Weeping Widow \u00b7 Treadle', false], [80, 'Gravedigger \u00b7 On/Off', true], [81, 'Echo Tomb \u00b7 On/Off', true]] };
     const mdSet = (o) => this.setState({ mdOpt: Object.assign({}, mdOpt, o) });
     const mdControls = [['Toll Gate \u00b7 On/Off', true], ['Weeping Widow \u00b7 Treadle', false], ['Gravedigger \u00b7 On/Off', true], ['Bonegrinder \u00b7 Chop (hold)', true], ['Echo Tomb \u00b7 Mix', false]];
@@ -1798,7 +1821,16 @@ class Component extends DCLogic {
     const presetNames = ['Empty Grave', 'Last Rites', 'Funeral March', 'Gravedigger Lead', 'Toll of Doom', 'Whammy from the Crypt', 'Banshee Wail', 'Requiem Clean', 'S\u00e9ance', 'Phantom Phase', 'Vortex of Souls', 'Choir of the Dead', 'Catacomb Drone'];
     const pIdx = st.presetIdx ?? 0;
     const stepP = (d) => this.setState({ presetIdx: (pIdx + d + presetNames.length) % presetNames.length });
-    const preset = { name: presetNames[pIdx], prev: () => stepP(-1), next: () => stepP(1), menu: () => stepP(1), save: () => {} };
+    const presetOpen = !!st.presetOpen;
+    const presetItem = (name, on, pick) => ({ name, on, pick, mark: on ? '\u2713' : '', style: 'padding: 6px 14px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;' + (on ? ' background: #23272c; font-weight: 600' : '') });
+    const preset = {
+      name: presetNames[pIdx], open: presetOpen, caret: presetOpen ? '\u25b4' : '\u25be', border: presetOpen ? accent : '#4a5158', accent: accent,
+      prev: () => stepP(-1), next: () => stepP(1),
+      menu: () => this.setState({ presetOpen: !presetOpen }), close: () => this.setState({ presetOpen: false }),
+      factory: presetNames.map((n, i) => presetItem(n, i === pIdx, () => this.setState({ presetIdx: i, presetOpen: false }))),
+      user: [], noUser: true, noUserText: 'None yet. Click Save to keep your sound.',
+      save: () => {}, load: () => this.setState({ presetOpen: false })
+    };
     const engine = { modelText: '[capture file].nam \u00b7 Capture by [CREATOR NAME] on Tone3000 \u00b7 CC BY', irText: (cabCur && cabCur.ir) || '',
       loadModel: () => {}, loadIR: () => {}, prevModel: () => {}, nextModel: () => {}, prevIR: () => {}, nextIR: () => {},
       modelType: '', modelTypeStyle: '', modelPos: '', modelTypes: [], hasTypes: false };
@@ -1850,7 +1882,8 @@ const DK = (() => {
   const gateToEngine = (t) => ((-90 + 70 * t) + 100) / 100;
   const gateFromEngine = (n) => clamp(((-100 + 100 * n) + 90) / 70);
 
-  const state = { model: '', ir: '', inLvl: 0, outLvl: 0, live: false, models: [], modelIdx: -1, irs: [], irIdx: -1,
+  const state = { model: '', ir: '', inLvl: 0, outLvl: 0, live: false,)DKUI",
+    R"DKUI( models: [], modelIdx: -1, irs: [], irIdx: -1,
     tunerHz: 0, tunerSmooth: 0, userPresets: [], preset: 'Empty Grave',
     audio: null, midi: null, midiActivity: '', midiActivityAt: 0, midiPick: -1, midiHold: false };
   const tunerSent = { on: null, mute: null };
@@ -1921,8 +1954,7 @@ const DK = (() => {
       const vals = Object.assign({}, s.vals || {});
       const on = Object.assign({}, s.on || {});
       const sk = 'a' + (s.slot ?? 1) + '_';
-      if (idx === P.input) vals[sk + 'in')DKUI",
-    R"DKUI(] = inFromEngine(n);
+      if (idx === P.input) vals[sk + 'in'] = inFromEngine(n);
       else if (idx === P.output) vals[sk + 'out'] = outFromEngine(n);
       else if (idx === P.bass) vals[sk + 'bass'] = n;
       else if (idx === P.mid) vals[sk + 'mid'] = n;
@@ -2051,7 +2083,8 @@ const DK = (() => {
     input.value = FACTORY.some((f) => f.name === state.preset) ? '' : state.preset;
     input.placeholder = 'Preset name';
     input.maxLength = 60;
-    input.setAttribute('style', 'flex: 1; min-width: 0; height: 30px; padding: 0 8px; background: #0b0b0c; color: #e9e2d6; border: 1px solid #4a5158; border-radius: 4px; font-size: 13px');
+    input.setAttribute('style', 'flex: 1; min-width: 0; height: 30px; padding: 0 8px; background: #0b0b0c; )DKUI",
+    R"DKUI(color: #e9e2d6; border: 1px solid #4a5158; border-radius: 4px; font-size: 13px');
     const ok = document.createElement('button');
     ok.textContent = 'Save';
     ok.setAttribute('style', 'height: 30px; padding: 0 12px; background: #d9b46a; color: #1b1e21; border: 0; border-radius: 4px; font-weight: 700; cursor: pointer');
@@ -2095,8 +2128,7 @@ const DK = (() => {
     ];
     DKP.forEach(([key, , type], i) => {
       const name = NAME[key] || (type === 1 ? 'On/Off' : (key.split('_')[1] || key));
-      list.push([GROUP(key), name, DK_FIRST + i, type]);)DKUI",
-    R"DKUI(
+      list.push([GROUP(key), name, DK_FIRST + i, type]);
     });
     const ORDER = ['Toll Gate', 'Knell Shift', 'Weeping Widow', 'Bonegrinder', 'Casket', 'Gravedigger', 'Resurrect', 'Phantom', 'Choir', 'Vortex',
       'Amp', 'EQ', 'Cab', 'Doubler', 'Twin Spirits', 'Echo Tomb', 'Catacomb', 'FX', 'Master', 'Other'];
@@ -2236,7 +2268,8 @@ const DK = (() => {
       (msg.params || []).forEach((n, idx) => applyParam(idx, n));
     } else if (msg.type === 'param') {
       applyParam(msg.idx, msg.value);
-    } else if (msg.type === 'files') {
+    } else if (m)DKUI",
+    R"DKUI(sg.type === 'files') {
       state.model = msg.model || '';
       state.ir = msg.ir || '';
       if (typeof msg.modelIdx === 'number') state.modelIdx = msg.modelIdx;
@@ -2258,6 +2291,9 @@ const DK = (() => {
       return;
     } else if (msg.type === 'audio') {
       state.audio = msg;
+    } else if (msg.type === 'presetLoaded') {
+      if (msg.name) state.preset = msg.name;
+      if (instance) instance.forceUpdate();
     } else if (msg.type === 'presetList') {
       state.userPresets = (msg.reset ? [] : state.userPresets).concat(msg.items || []);
     } else if (msg.type === 'tuner') {
@@ -2305,8 +2341,7 @@ const DK = (() => {
       pushFromGui(this.state);
       const st = this.state || {};
       const on = st.view === 'tuner';
-      const mute = ((st.opt )DKUI",
-    R"DKUI(&& st.opt.mute) || 'On') === 'On';
+      const mute = ((st.opt && st.opt.mute) || 'On') === 'On';
       if (on !== tunerSent.on || mute !== tunerSent.mute) {
         tunerSent.on = on;
         tunerSent.mute = mute;
@@ -2360,13 +2395,28 @@ const DK = (() => {
         // each amp channel shows the capture loaded on it
         v.slots = v.slots.map((sl, i) => Object.assign({}, sl, { capture: (state.slots || [])[i] ? baseName(state.slots[i]).replace(/\.nam$/i, '') : 'No capture loaded' }));
       }
-      v.preset = {
-        name: state.preset,
-        prev: () => stepPreset(-1),
-        next: () => stepPreset(1),
-        menu: (e) => presetMenu(e),
-        save: (e) => saveBox(e)
-      };
+      {
+        // Preset drop-down (drawn by the GUI template) + Load button for preset files
+        const comp = this;
+        const open = !!(comp.state || {}).presetOpen;
+        const closeMenu = () => comp.setState({ presetOpen: false });
+        const acc = v.accent || '#d9b46a';
+        const item = (name, on, pick) => ({ name, on, mark: on ? '\u2713' : '', pick: () => { closeMenu(); pick(); },
+          style: 'padding: 6px 14px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;' + (on ? ' background: #23272c; font-weight: 600' : '') });
+        v.preset = {
+          name: state.preset, open, caret: open ? '\u25b4' : '\u25be', border: open ? acc : '#4a5158', accent: acc,
+          prev: () => stepPreset(-1),
+          next: () => stepPreset(1),
+          menu: () => { closePopup(); comp.setState({ presetOpen: !open }); },
+          close: closeMenu,
+          factory: FACTORY.map((f) => item(f.name, f.name === state.preset, () => applyFactory(f))),
+          user: state.userPresets.map((n) => item(n, n === state.preset, () => loadPreset({ name: n, factory: false }))),
+          noUser: !state.userPresets.length,
+          noUserText: plugin ? 'None yet. Click Save to keep your sound.' : 'Saved presets appear here in the plugin.',
+          save: (e) => { closeMenu(); saveBox(e); },
+          load: () => { closeMenu(); send({ type: 'importPreset' }); }
+        };
+      }
       if (state.live) {
         const st = this.state || {};
         const opt = st.opt || {};

@@ -433,6 +433,9 @@ const DK = (() => {
       return;
     } else if (msg.type === 'audio') {
       state.audio = msg;
+    } else if (msg.type === 'presetLoaded') {
+      if (msg.name) state.preset = msg.name;
+      if (instance) instance.forceUpdate();
     } else if (msg.type === 'presetList') {
       state.userPresets = (msg.reset ? [] : state.userPresets).concat(msg.items || []);
     } else if (msg.type === 'tuner') {
@@ -534,13 +537,28 @@ const DK = (() => {
         // each amp channel shows the capture loaded on it
         v.slots = v.slots.map((sl, i) => Object.assign({}, sl, { capture: (state.slots || [])[i] ? baseName(state.slots[i]).replace(/\.nam$/i, '') : 'No capture loaded' }));
       }
-      v.preset = {
-        name: state.preset,
-        prev: () => stepPreset(-1),
-        next: () => stepPreset(1),
-        menu: (e) => presetMenu(e),
-        save: (e) => saveBox(e)
-      };
+      {
+        // Preset drop-down (drawn by the GUI template) + Load button for preset files
+        const comp = this;
+        const open = !!(comp.state || {}).presetOpen;
+        const closeMenu = () => comp.setState({ presetOpen: false });
+        const acc = v.accent || '#d9b46a';
+        const item = (name, on, pick) => ({ name, on, mark: on ? '\u2713' : '', pick: () => { closeMenu(); pick(); },
+          style: 'padding: 6px 14px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;' + (on ? ' background: #23272c; font-weight: 600' : '') });
+        v.preset = {
+          name: state.preset, open, caret: open ? '\u25b4' : '\u25be', border: open ? acc : '#4a5158', accent: acc,
+          prev: () => stepPreset(-1),
+          next: () => stepPreset(1),
+          menu: () => { closePopup(); comp.setState({ presetOpen: !open }); },
+          close: closeMenu,
+          factory: FACTORY.map((f) => item(f.name, f.name === state.preset, () => applyFactory(f))),
+          user: state.userPresets.map((n) => item(n, n === state.preset, () => loadPreset({ name: n, factory: false }))),
+          noUser: !state.userPresets.length,
+          noUserText: plugin ? 'None yet. Click Save to keep your sound.' : 'Saved presets appear here in the plugin.',
+          save: (e) => { closeMenu(); saveBox(e); },
+          load: () => { closeMenu(); send({ type: 'importPreset' }); }
+        };
+      }
       if (state.live) {
         const st = this.state || {};
         const opt = st.opt || {};

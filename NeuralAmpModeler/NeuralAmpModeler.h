@@ -311,6 +311,8 @@ private:
   void _SendPresetListToWeb();
   void _SavePreset(const std::string& name);
   void _LoadPreset(const std::string& name);
+  bool _ApplyPresetFile(const std::string& path, nlohmann::json* pOut);
+  void _ImportPreset();
   void _SendFileListToWeb(bool isModel);
   // MIDI (Settings > MIDI) and audio device info (Settings > Audio device)
   void _MidiInit();
