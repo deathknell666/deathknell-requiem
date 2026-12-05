@@ -1073,10 +1073,18 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
           <g fill="#3d434f" stroke="#0b0b0c" stroke-width="3" stroke-linejoin="round"><path d="M40 360 V318 Q40 298 62 298 Q84 298 84 318 V360 Z"></path><path d="M980 352 V318 H966 V304 H980 V288 H994 V304 H1008 V318 H994 V352 Z"></path></g>
           <path d="M0 520 Q130 504 260 516 T520 512 T780 516 T1050 508 V546 H0 Z" fill="#3a3f4a" opacity="0.85"></path>
         </svg>
-        <div style="display: flex; justify-content: space-between; align-items: center">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px">
           <div style="font-family: 'Cinzel', Georgia, serif; font-size: 24px; font-weight: 700; letter-spacing: 0.14em; color: #e9e2d6; text-shadow: 0 2px 0 #0b0b0c">SETTINGS</div>
+          <div style="display: flex; gap: 0; border: 3px solid #0b0b0c; border-radius: 6px; overflow: hidden; box-shadow: 3px 3px 0 #0b0b0c">
+            <sc-for list="{{setTabs}}" as="t" hint-placeholder-count="3">
+              <button onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button>
+            </sc-for>
+          </div>
+          <div style="flex-grow: 1"></div>
           <button onClick="{{closeSettings}}" style="height: 40px; padding: 0 18px; background: #3d434f; color: #e9e2d6; border: 3px solid #0b0b0c; border-radius: 6px; box-shadow: 3px 3px 0 #0b0b0c; font-family: 'Cinzel', Georgia, serif; font-weight: 700; font-size: 14px">Done</button>
         </div>
+
+        <sc-if value="{{is.setGeneral}}" hint-placeholder-val="{{true}}">
         <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px">
           <sc-for list="{{settings}}" as="g" hint-placeholder-count="6">
             <div style="background: #8a9097; border: 3px solid #0b0b0c; border-radius: 26px 26px 6px 6px; box-shadow: 4px 4px 0 #0b0b0c; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
@@ -1105,6 +1113,107 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
             </div>
           </sc-for>
         </div>
+        </sc-if>
+
+        <!-- AUDIO DEVICE: driver (ASIO / DirectSound), interface, inputs, sample rate, buffer -->
+        <sc-if value="{{is.setAudio}}" hint-placeholder-val="{{false}}">
+          <div style="display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 14px; align-items: start">
+            <div style="background: #8a9097; border: 3px solid #0b0b0c; border-radius: 26px 26px 6px 6px; box-shadow: 4px 4px 0 #0b0b0c; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+              <div style="font-family: 'Cinzel', Georgia, serif; font-size: 13px; font-weight: 700; letter-spacing: 0.16em; color: #15171b; text-align: center">AUDIO DEVICE</div>
+              <div style="display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 14px; align-items: center; background: #15171b; border: 2px solid #0b0b0c; border-radius: 4px; padding: 12px 14px">
+                <sc-for list="{{audio.rows}}" as="r" hint-placeholder-count="6">
+                  <span style="font-size: 12px; font-weight: 600; color: #9aa1a8">{{r.label}}</span>
+                  <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #e9e2d6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.value}}</span>
+                </sc-for>
+              </div>
+              <sc-if value="{{audio.canOpen}}" hint-placeholder-val="{{true}}">
+                <button onClick="{{audio.open}}" style="height: 44px; padding: 0 18px; align-self: flex-start; background: {{accent}}; color: #15171b; border: 3px solid #0b0b0c; border-radius: 6px; box-shadow: 3px 3px 0 #0b0b0c; font-family: 'Cinzel', Georgia, serif; font-weight: 700; font-size: 14px; letter-spacing: 0.06em">Change driver or interface…</button>
+              </sc-if>
+              <span style="font-size: 11.5px; line-height: 1.45; color: #2a2d33">{{audio.note}}</span>
+            </div>
+            <div style="background: #8a9097; border: 3px solid #0b0b0c; border-radius: 26px 26px 6px 6px; box-shadow: 4px 4px 0 #0b0b0c; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+              <div style="font-family: 'Cinzel', Georgia, serif; font-size: 13px; font-weight: 700; letter-spacing: 0.16em; color: #15171b; text-align: center">FOR THE TIGHTEST FEEL</div>
+              <sc-for list="{{audio.tips}}" as="t" hint-placeholder-count="4">
+                <div style="display: flex; gap: 8px; align-items: flex-start">
+                  <svg aria-hidden="true" width="10" height="14" viewBox="0 0 10 14" style="flex-shrink: 0; margin-top: 2px"><path d="M1 13 V5 Q1 1 5 1 Q9 1 9 5 V13 Z" fill="#3d434f" stroke="#0b0b0c" stroke-width="1.5"></path></svg>
+                  <span style="font-size: 12px; line-height: 1.45; color: #15171b">{{t}}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- MIDI: controller input, MIDI learn, program change -> presets -->
+        <sc-if value="{{is.setMidi}}" hint-placeholder-val="{{false}}">
+          <div style="display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 14px; align-items: start">
+            <div style="background: #8a9097; border: 3px solid #0b0b0c; border-radius: 26px 26px 6px 6px; box-shadow: 4px 4px 0 #0b0b0c; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+              <div style="font-family: 'Cinzel', Georgia, serif; font-size: 13px; font-weight: 700; letter-spacing: 0.16em; color: #15171b; text-align: center">MIDI INPUT</div>
+              <sc-if value="{{midi.showDevice}}" hint-placeholder-val="{{true}}">
+                <div style="display: flex; flex-direction: column; gap: 6px">
+                  <span style="font-size: 12px; font-weight: 600; color: #15171b">MIDI controller</span>
+                  <button onClick="{{midi.pickDevice}}" style="height: 34px; padding: 0 10px; background: #15171b; color: #e9e2d6; border: 2px solid #0b0b0c; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{midi.deviceText}} ▾</button>
+                </div>
+              </sc-if>
+              <sc-if value="{{midi.hostNote}}" hint-placeholder-val="{{false}}">
+                <span style="font-size: 11.5px; line-height: 1.45; color: #2a2d33">{{midi.hostNote}}</span>
+              </sc-if>
+              <div style="display: flex; flex-direction: column; gap: 6px">
+                <span style="font-size: 12px; font-weight: 600; color: #15171b">MIDI channel</span>
+                <div style="display: flex; align-items: center; gap: 6px">
+                  <button onClick="{{midi.chPrev}}" aria-label="Previous channel" style="width: 32px; height: 32px; padding: 0 12px; background: #15171b; color: #e9e2d6; border: 2px solid #0b0b0c; border-radius: 4px; font-size: 12px">‹</button>
+                  <span style="min-width: 70px; text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #15171b; font-weight: 500">{{midi.channelText}}</span>
+                  <button onClick="{{midi.chNext}}" aria-label="Next channel" style="width: 32px; height: 32px; padding: 0 12px; background: #15171b; color: #e9e2d6; border: 2px solid #0b0b0c; border-radius: 4px; font-size: 12px">›</button>
+                </div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 6px">
+                <span style="font-size: 12px; font-weight: 600; color: #15171b">Program change picks presets</span>
+                <div style="display: flex; gap: 0; border: 3px solid #0b0b0c; border-radius: 5px; overflow: hidden; align-self: flex-start; box-shadow: 2px 2px 0 #0b0b0c">
+                  <sc-for list="{{midi.pcOptions}}" as="o" hint-placeholder-count="2">
+                    <button onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button>
+                  </sc-for>
+                </div>
+                <span style="font-size: 11px; line-height: 1.4; color: #2a2d33">{{midi.pcHelp}}</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px; background: #15171b; border: 2px solid #0b0b0c; border-radius: 4px; padding: 8px 10px">
+                <svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="{{midi.activityColor}}"></circle></svg>
+                <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #e9e2d6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{midi.activity}}</span>
+              </div>
+            </div>
+            <div style="background: #8a9097; border: 3px solid #0b0b0c; border-radius: 26px 26px 6px 6px; box-shadow: 4px 4px 0 #0b0b0c; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+              <div style="font-family: 'Cinzel', Georgia, serif; font-size: 13px; font-weight: 700; letter-spacing: 0.16em; color: #15171b; text-align: center">MIDI LEARN</div>
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+                <button onClick="{{midi.pickControl}}" style="flex-grow: 1; min-width: 180px; height: 34px; padding: 0 10px; background: #15171b; color: #e9e2d6; border: 2px solid #0b0b0c; border-radius: 4px; font-size: 12.5px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{midi.pickText}} ▾</button>
+                <sc-if value="{{midi.pickIsSwitch}}" hint-placeholder-val="{{true}}">
+                  <div style="display: flex; gap: 0; border: 3px solid #0b0b0c; border-radius: 5px; overflow: hidden; box-shadow: 2px 2px 0 #0b0b0c">
+                    <sc-for list="{{midi.modeOptions}}" as="o" hint-placeholder-count="2">
+                      <button onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button>
+                    </sc-for>
+                  </div>
+                </sc-if>
+                <button onClick="{{midi.learn}}" style="{{midi.learnStyle}}">{{midi.learnText}}</button>
+              </div>
+              <span style="font-size: 11.5px; line-height: 1.4; color: #15171b; font-weight: 600">{{midi.status}}</span>
+              <div style="display: flex; flex-direction: column; gap: 6px; max-height: 250px; overflow-y: auto; padding-right: 2px">
+                <sc-for list="{{midi.rows}}" as="r" hint-placeholder-count="3">
+                  <div style="display: flex; align-items: center; gap: 8px; background: #15171b; border: 2px solid #0b0b0c; border-radius: 4px; padding: 5px 6px 5px 8px">
+                    <span style="min-width: 52px; text-align: center; padding: 3px 6px; border-radius: 3px; background: {{accent}}; color: #15171b; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500">{{r.cc}}</span>
+                    <span style="flex-grow: 1; min-width: 0; font-size: 12.5px; color: #e9e2d6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.name}}</span>
+                    <sc-if value="{{r.isSwitch}}" hint-placeholder-val="{{true}}">
+                      <button onClick="{{r.toggleMode}}" style="height: 26px; padding: 0 8px; background: #3d434f; color: #e9e2d6; border: 1px solid #0b0b0c; border-radius: 3px; font-size: 11px">{{r.mode}}</button>
+                    </sc-if>
+                    <button onClick="{{r.remove}}" aria-label="Remove this mapping" style="width: 28px; height: 26px; padding: 0; background: #3d434f; color: #e9e2d6; border: 1px solid #0b0b0c; border-radius: 3px; font-size: 14px; line-height: 1">×</button>
+                  </div>
+                </sc-for>
+                <sc-if value="{{midi.empty}}" hint-placeholder-val="{{false}}">
+                  <span style="font-size: 12px; line-height: 1.45; color: #2a2d33">No MIDI mappings yet. Pick a knob or switch above, click Learn, then move a knob or press a footswitch on your controller.</span>
+                </sc-if>
+              </div>
+              <sc-if value="{{midi.hasRows}}" hint-placeholder-val="{{true}}">
+                <button onClick="{{midi.clear}}" style="align-self: flex-end; height: 32px; padding: 0 12px; background: #15171b; color: #e9e2d6; border: 2px solid #0b0b0c; border-radius: 4px; font-size: 12px">Clear all mappings</button>
+              </sc-if>
+            </div>
+          </div>
+        </sc-if>
       </div>
     </sc-if>
   </div>
@@ -1185,7 +1294,9 @@ class Component extends DCLogic {
       open: () => this.setState({ view: id })
     });
     const m = { gate: mod('gate'), wraith: mod('wraith'), pedals: mod('pedals'), amp: mod('amp'), cab: mod('cab'), eq: mod('eq'), fx: mod('fx') };
-    const is = { amp: view === 'amp', cab: view === 'cab', eq: view === 'eq', tuner: view === 'tuner', settings: view === 'settings' };
+    const setTab = st.setTab || 'general';
+    const is = { amp: view === 'amp', cab: view === 'cab', eq: view === 'eq', tuner: view === 'tuner', settings: view === 'settings',
+      setGeneral: setTab === 'general', setAudio: setTab === 'audio', setMidi: setTab === 'midi' };
 
     const ledStyle = (lit) => 'width: 10px; height: 10px; border-radius: 50%; border: 2px solid #0b0b0c; ' + (lit ? 'background: #ff4b3e; box-shadow: 0 0 10px 3px rgba(255,75,62,0.7);' : 'background: #3a1c1c;');
     // big chrome stomp switch on a hex-nut ring; sits lower when the effect is on
@@ -1568,8 +1679,43 @@ class Component extends DCLogic {
       { title: 'TUNER', rows: [seg('ref', 'Reference pitch A (Hz)', ['432', '440', '442']), seg('mute', 'Mute output while tuning', ['On', 'Off'])] },
       { title: 'INTERFACE', rows: [seg('ui', 'Window size', ['100%', '125%', '150%']), seg('drag', 'Knob drag mode', ['Vertical', 'Circular'])] },
       { title: 'FILES', rows: [pathRow('NAM captures folder', '~/Music/Deathknell/Captures'), pathRow('Cab IR folder', '~/Music/Deathknell/IRs'), pathRow('Presets folder', '~/Music/Deathknell/Presets')] },
-      { title: 'MIDI & ABOUT', rows: [seg('midi', 'MIDI channel', ['Omni', 'Ch 1', 'Ch 2']), textRow('About', 'Deathknell Requiem v0.1 · Built on Neural Amp Modeler (MIT). Captures from Tone3000 keep their creators’ licences.')] }
+      { title: 'ABOUT', rows: [textRow('Audio device and MIDI', 'See the AUDIO DEVICE and MIDI tabs at the top of this page.'), textRow('About', 'Deathknell Requiem v0.1 · Built on Neural Amp Modeler (MIT). Captures from Tone3000 keep their creators’ licences.')] }
     ];
+    const setTabs = [['general', 'GENERAL'], ['audio', 'AUDIO DEVICE'], ['midi', 'MIDI']].map(([key, label]) => ({ label,
+      pick: () => this.setState({ setTab: key }),
+      style: 'height: 36px; padding: 0 16px; border: 0; font-family: \'Cinzel\', Georgia, serif; font-weight: 700; font-size: 13px; letter-spacing: 0.08em; ' + (setTab === key ? 'background: ' + accent + '; color: #15171b;' : 'background: #3d434f; color: #e9e2d6;') }));
+    const segStyle = (on) => 'height: 30px; padding: 0 11px; border: 0; font-size: 12px; ' + (on ? 'background: #15171b; color: #e9e2d6; font-weight: 700;' : 'background: #c9ced3; color: #2a2d33;');
+    // Audio device page (mockup values; inside the plugin bridge.js shows the real device)
+    const audio = {
+      rows: [{ label: 'Driver', value: 'ASIO' }, { label: 'Interface', value: '[YOUR AUDIO INTERFACE]' }, { label: 'Guitar input', value: 'Input 1' },
+        { label: 'Outputs', value: '1 + 2' }, { label: 'Sample rate', value: '48000 Hz' }, { label: 'Buffer size', value: '256 samples (5.3 ms)' }],
+      canOpen: true, open: () => {},
+      note: 'Opens the audio settings window: pick ASIO (or DirectSound), your interface, the input your guitar is plugged into, the sample rate and the buffer size. With ASIO, the ASIO Control Panel button there opens your interface\u2019s own settings.',
+      tips: ['Use the ASIO driver of your interface. DirectSound adds a lot of delay.', 'Buffer 128 or 256 samples feels instant. If the sound crackles or cuts in and out, raise it to 512.',
+        '48000 Hz is a good sample rate. Higher costs more CPU for no audible gain here.', 'Close other apps that use the interface (browser, DAW) while playing.'] };
+    // MIDI page (mockup; inside the plugin bridge.js shows the live map)
+    const mdOpt = st.mdOpt || { ch: 0, pc: true, pick: 1, hold: false, learning: false, rows: [[4, 'Weeping Widow \u00b7 Treadle', false], [80, 'Gravedigger \u00b7 On/Off', true], [81, 'Echo Tomb \u00b7 On/Off', true]] };
+    const mdSet = (o) => this.setState({ mdOpt: Object.assign({}, mdOpt, o) });
+    const mdControls = [['Toll Gate \u00b7 On/Off', true], ['Weeping Widow \u00b7 Treadle', false], ['Gravedigger \u00b7 On/Off', true], ['Bonegrinder \u00b7 Chop (hold)', true], ['Echo Tomb \u00b7 Mix', false]];
+    const mdPick = mdControls[mdOpt.pick % mdControls.length];
+    const midi = {
+      showDevice: true, hostNote: '', deviceText: '[YOUR MIDI CONTROLLER]', pickDevice: () => {},
+      channelText: mdOpt.ch ? 'Ch ' + mdOpt.ch : 'Omni',
+      chPrev: () => mdSet({ ch: (mdOpt.ch + 16) % 17 }), chNext: () => mdSet({ ch: (mdOpt.ch + 1) % 17 }),
+      pcOptions: [['On', true], ['Off', false]].map(([label, v]) => ({ label, pick: () => mdSet({ pc: v }), style: segStyle(mdOpt.pc === v) })),
+      pcHelp: 'Program change 1 to 13 load the factory presets, 14 and up your own presets.',
+      activity: 'Last received: CC 4 = 87', activityColor: '#6fbf73',
+      pickText: mdPick[0], pickIsSwitch: mdPick[1], pickControl: () => mdSet({ pick: mdOpt.pick + 1 }),
+      modeOptions: [['Toggle', false], ['Hold', true]].map(([label, v]) => ({ label, pick: () => mdSet({ hold: v }), style: segStyle(mdOpt.hold === v) })),
+      learnText: mdOpt.learning ? 'Cancel' : 'Learn', learn: () => mdSet({ learning: !mdOpt.learning }),
+      learnStyle: 'height: 34px; padding: 0 16px; border: 3px solid #0b0b0c; border-radius: 5px; box-shadow: 2px 2px 0 #0b0b0c; font-family: \'Cinzel\', Georgia, serif; font-weight: 700; font-size: 13px; ' + (mdOpt.learning ? 'background: #e5484d; color: #15171b;' : 'background: ' + accent + '; color: #15171b;'),
+      status: mdOpt.learning ? 'Listening\u2026 move a knob or press a footswitch on your controller.' : 'Pick a control, click Learn, then move a knob or press a footswitch on your controller.',
+      rows: mdOpt.rows.map(([cc, name, sw], i) => ({ cc: 'CC ' + cc, name, isSwitch: sw, mode: 'Toggle', toggleMode: () => {},
+        remove: () => mdSet({ rows: mdOpt.rows.filter((r, k) => k !== i) }) })),
+      clear: () => mdSet({ rows: [] })
+    };
+    midi.empty = midi.rows.length === 0;
+    midi.hasRows = !midi.empty;
     const iconBtn = (active) => 'height: 36px; padding: 0 12px; display: flex; align-items: center; gap: 6px; border-radius: 4px; font-size: 13px; ' + (active ? 'background: ' + accent + '; color: #1b1e21; border: 1px solid ' + accent + ';' : 'background: #2e3338; color: #e8e4dc; border: 1px solid #4a5158;');
     const back = st.prev && st.prev !== 'tuner' && st.prev !== 'settings' ? st.prev : 'gate';
 
@@ -1585,7 +1731,7 @@ class Component extends DCLogic {
       modelType: '', modelTypeStyle: '', modelPos: '', modelTypes: [], hasTypes: false };
 
     return {
-      preset, engine,
+      preset, engine, setTabs, audio, midi,
       accent, m, is, isBoard, isGate: view === 'gate', gateMini: gatePedal.knobs[0], gateMiniColor: on.gate && get('gate_Gate') >= 0.01 ? (gateOpen ? '#5ee08a' : '#ff4b3e') : '#6c7379', isFx: view === 'fx', fxVol, masterIn, masterOut, dbl, notGate: view !== 'gate', reaper, board, cables, boardTitle: titles[view] || '', boardHint: hints[view] || '', mixerCh, mixerLeds,
       w, wSwitches, pitchMini, pedals, fxPedals, slots, slot, ampCar, ampPlate, ampMiniFace, cabCar, cabCur, ampKnobs, cabKnobs,
       eqBands, eqMini, eqPath, eqFill, eqDots, cabBox, meters, tuner, settings,

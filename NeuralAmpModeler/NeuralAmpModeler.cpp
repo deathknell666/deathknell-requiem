@@ -30,6 +30,27 @@
 #endif
 #include "dirscan.h"
 
+#if defined(APP_API) && defined(OS_WIN)
+#include <shlobj.h>
+#include "RtMidi.h"
+#include "resources/resource.h" // ID_PREFERENCES: the standalone app's audio settings window
+extern HWND gHWND;
+#endif
+
+namespace
+{
+// MIDI control: which kind of control a parameter is (see the MIDI section at the end)
+enum EMidiKind
+{
+  kMidiNotMappable = 0,
+  kMidiKnob,
+  kMidiSwitch,
+  kMidiThreeWay
+};
+
+EMidiKind _MidiKindOf(int idx);
+} // namespace
+
 using namespace iplug;
 using namespace igraphics;
 
@@ -346,10 +367,13 @@ NeuralAmpModeler::NeuralAmpModeler(const InstanceInfo& info)
       [this](IWebViewControl* pWebView, const char* json) { _OnWebMessage(json); });
     pGraphics->AttachControl(mWebView);
   };
+
+  _MidiInit();
 }
 
 NeuralAmpModeler::~NeuralAmpModeler()
 {
+  mMidiIn.reset(); // stop MIDI input before anything it touches goes away
   _DeallocateIOPointers();
 }
 
@@ -540,6 +564,7 @@ void NeuralAmpModeler::OnIdle()
 {
   mInputSender.TransmitData(*this);
   mOutputSender.TransmitData(*this);
+  _MidiApply();
 
   if (mWebView && mWebReady)
   {
@@ -550,6 +575,7 @@ void NeuralAmpModeler::OnIdle()
       _SendFilesToWeb();
     }
     _RunTuner();
+    _SendAudioInfoToWeb(false);
     const float inPeak = mWebInPeak.exchange(0.0f);
     const float outPeak = mWebOutPeak.exchange(0.0f);
     const float gateGR = mWebGateGR.exchange(0.0f);
@@ -1508,6 +1534,8 @@ void NeuralAmpModeler::_OnWebMessage(const char* jsonStr)
         pGraphics->Resize(PLUG_WIDTH, PLUG_HEIGHT, mDKWindowScale);
     _SendFullStateToWeb();
     _SendPresetListToWeb();
+    _MidiSendToWeb();
+    _SendAudioInfoToWeb(true);
     _RefreshFileLists(false);
     _SendFileListToWeb(true);
     _SendFileListToWeb(false);
@@ -1523,6 +1551,56 @@ void NeuralAmpModeler::_OnWebMessage(const char* jsonStr)
       SendParameterValueFromUI(idx, value);
       EndInformHostOfParamChangeFromUI(idx);
     }
+  }
+  else if (type == "audioSettings")
+  {
+#if defined(APP_API) && defined(OS_WIN)
+    // Opens the standalone app's own audio settings window (driver, interface, channels, buffer)
+    if (gHWND)
+      PostMessage(gHWND, WM_COMMAND, ID_PREFERENCES, 0);
+#endif
+  }
+  else if (type == "midiLearn")
+  {
+    const int idx = j.value("idx", -1);
+    mMidiLearnMode = j.value("hold", false) ? 1 : 0;
+    mMidiLearn = (idx >= 0 && idx < kNumParams && _MidiKindOf(idx) != kMidiNotMappable) ? idx : kMidiOff;
+    _MidiSendToWeb();
+  }
+  else if (type == "midiRemove" || type == "midiMode")
+  {
+    const int cc = j.value("cc", -1);
+    if (cc >= 0 && cc < 128)
+    {
+      if (type == "midiRemove")
+        mMidiParam[cc] = kMidiOff;
+      else
+        mMidiMode[cc] = j.value("hold", false) ? 1 : 0;
+      _MidiSave();
+    }
+    _MidiSendToWeb();
+  }
+  else if (type == "midiClear")
+  {
+    for (int cc = 0; cc < 128; cc++)
+      mMidiParam[cc] = kMidiOff;
+    _MidiSave();
+    _MidiSendToWeb();
+  }
+  else if (type == "midiSettings")
+  {
+    if (j.contains("channel"))
+      mMidiChannel = std::clamp(j.value("channel", 0), 0, 16);
+    if (j.contains("pc"))
+      mMidiProgramChange = j.value("pc", true);
+    if (j.contains("device"))
+      _MidiOpenDevice(j.value("device", std::string("Off")));
+    _MidiSave();
+    _MidiSendToWeb();
+  }
+  else if (type == "midiRefresh")
+  {
+    _MidiSendToWeb();
   }
   else if (type == "tuner")
   {
@@ -1805,4 +1883,431 @@ void NeuralAmpModeler::_LoadPreset(const std::string& rawName)
     EndInformHostOfParamChangeFromUI(i);
   }
   _SendFullStateToWeb();
+}
+
+// MIDI control and audio device info ==========================================================
+//
+// Settings > MIDI in the GUI: "Learn" a knob or switch, then move a control on the MIDI
+// controller, and that CC drives it from then on. Program change messages pick presets.
+// The map is saved in Documents/Deathknell Requiem/midi.json, shared by every copy of the plugin.
+
+namespace
+{
+EMidiKind _MidiKindOf(int idx)
+{
+  if (idx >= kDKFirst && idx < kNumParams)
+  {
+    const auto t = dk::kDKParams[idx - kDKFirst].type;
+    return t == dk::kSwitch ? kMidiSwitch : t == dk::kChoice3 ? kMidiThreeWay : kMidiKnob;
+  }
+  switch (idx)
+  {
+    case kInputLevel:
+    case kNoiseGateThreshold:
+    case kToneBass:
+    case kToneMid:
+    case kToneTreble:
+    case kOutputLevel:
+    case kChopRate: return kMidiKnob;
+    case kNoiseGateActive:
+    case kIRToggle:
+    case kChopActive: return kMidiSwitch;
+    default: return kMidiNotMappable; // settings (calibration, output mode, slim, EQ master)
+  }
+}
+
+// The part of a parameter's range the GUI's knob covers, so a MIDI knob sweeps the same range.
+void _MidiRange(int idx, double& lo, double& hi)
+{
+  lo = 0.0;
+  hi = 1.0;
+  if (idx == kInputLevel) { lo = 0.2; hi = 0.8; } // -12..+12 dB
+  else if (idx == kOutputLevel) { lo = 0.2; hi = 0.65; } // -24..+12 dB
+  else if (idx == kNoiseGateThreshold) { lo = 0.1; hi = 0.8; } // -90..-20 dB
+}
+
+std::string _DKDocsFolder(bool create)
+{
+  std::string docs;
+#ifdef OS_WIN
+  wchar_t* profile = _wgetenv(L"USERPROFILE");
+  if (profile)
+  {
+    WDL_String p;
+    UTF16ToUTF8(p, profile);
+    docs = std::string(p.Get()) + "\\Documents";
+  }
+  const char sep = '\\';
+#else
+  const char* home = getenv("HOME");
+  if (home)
+    docs = std::string(home) + "/Documents";
+  const char sep = '/';
+#endif
+  if (docs.empty())
+    return "";
+  const std::string app = docs + sep + "Deathknell Requiem";
+  if (create)
+  {
+    _DKMakeDir(docs);
+    _DKMakeDir(app);
+  }
+  return app + sep;
+}
+
+#if defined(APP_API) && defined(OS_WIN)
+void _DKMidiCallback(double, std::vector<unsigned char>* message, void* user)
+{
+  if (message && user && !message->empty())
+    static_cast<NeuralAmpModeler*>(user)->DKMidiBytes(message->data(), message->size());
+}
+#endif
+} // namespace
+
+void NeuralAmpModeler::_MidiInit()
+{
+  for (int i = 0; i < 128; i++)
+  {
+    mMidiParam[i] = kMidiOff;
+    mMidiMode[i] = 0;
+    mMidiPending[i] = -1;
+    mMidiPresses[i] = 0;
+    mMidiDown[i] = false;
+  }
+  _MidiLoad();
+#if defined(APP_API) && defined(OS_WIN)
+  _MidiOpenDevice(mMidiDevice);
+#endif
+}
+
+void NeuralAmpModeler::ProcessMidiMsg(const IMidiMsg& msg)
+{
+  unsigned char b[3] = {msg.mStatus, msg.mData1, msg.mData2};
+  DKMidiBytes(b, 3);
+}
+
+void NeuralAmpModeler::DKMidiBytes(const unsigned char* bytes, size_t size)
+{
+  if (size < 2)
+    return;
+  const int status = bytes[0] & 0xF0;
+  const int channel = (bytes[0] & 0x0F) + 1;
+  const int want = mMidiChannel.load();
+  if (want != 0 && want != channel)
+    return;
+  if (status == 0xB0 && size >= 3)
+    _MidiCC(bytes[1] & 0x7F, bytes[2] & 0x7F);
+  else if (status == 0xC0)
+  {
+    const int program = bytes[1] & 0x7F;
+    mMidiLastKind = 2;
+    mMidiLastCC = program;
+    mMidiSeq++;
+    if (mMidiProgramChange.load())
+      mMidiPCPending = program;
+  }
+}
+
+void NeuralAmpModeler::_MidiCC(int cc, int value)
+{
+  mMidiLastKind = 1;
+  mMidiLastCC = cc;
+  mMidiLastValue = value;
+  mMidiSeq++;
+
+  int learn = mMidiLearn.load();
+  if (learn != kMidiOff)
+  {
+    if (mMidiLearn.compare_exchange_strong(learn, kMidiOff))
+    {
+      for (int i = 0; i < 128; i++) // one CC per control
+        if (mMidiParam[i].load() == learn)
+          mMidiParam[i] = kMidiOff;
+      mMidiMode[cc] = mMidiLearnMode.load();
+      mMidiDown[cc] = value >= 64;
+      mMidiParam[cc] = learn;
+      mMidiChanged = true;
+    }
+    return;
+  }
+  const int idx = mMidiParam[cc].load();
+  if (idx == kMidiOff)
+    return;
+  if (_MidiKindOf(idx) == kMidiSwitch && mMidiMode[cc].load() == 0)
+  {
+    // Toggle: each press of a footswitch (value going up past 64) flips the switch
+    const bool down = value >= 64;
+    const bool was = mMidiDown[cc].exchange(down);
+    if (down && !was)
+      mMidiPresses[cc]++;
+  }
+  else
+    mMidiPending[cc] = value;
+}
+
+// On the GUI thread (OnIdle): apply what came in.
+void NeuralAmpModeler::_MidiApply()
+{
+  for (int cc = 0; cc < 128; cc++)
+  {
+    const int idx = mMidiParam[cc].load();
+    if (idx == kMidiOff || idx < 0 || idx >= kNumParams)
+      continue;
+    const EMidiKind kind = _MidiKindOf(idx);
+    double v = -1.0;
+    const int presses = mMidiPresses[cc].exchange(0);
+    const int value = mMidiPending[cc].exchange(-1);
+    if (presses % 2 == 1)
+      v = GetParam(idx)->Value() > 0.5 ? 0.0 : 1.0;
+    else if (value >= 0)
+    {
+      if (kind == kMidiSwitch)
+        v = value >= 64 ? 1.0 : 0.0;
+      else if (kind == kMidiThreeWay)
+        v = std::round(value / 127.0 * 2.0) / 2.0;
+      else
+      {
+        double lo, hi;
+        _MidiRange(idx, lo, hi);
+        v = lo + (hi - lo) * value / 127.0;
+      }
+    }
+    if (v < 0.0 || std::fabs(GetParam(idx)->GetNormalized() - v) < 1e-9)
+      continue;
+    BeginInformHostOfParamChangeFromUI(idx);
+    SendParameterValueFromUI(idx, v);
+    EndInformHostOfParamChangeFromUI(idx);
+    if (mWebView && mWebReady)
+    {
+      std::stringstream ss;
+      ss << "{\"type\":\"param\",\"idx\":" << idx << ",\"value\":" << v << "}";
+      _SendToWeb(ss.str());
+    }
+  }
+
+  if (mMidiChanged.exchange(false))
+  {
+    _MidiSave();
+    _MidiSendToWeb();
+  }
+  if (mWebView && mWebReady)
+  {
+    const int pc = mMidiPCPending.exchange(-1);
+    if (pc >= 0)
+      _SendToWeb("{\"type\":\"midiPC\",\"n\":" + std::to_string(pc) + "}");
+    const int seq = mMidiSeq.load();
+    if (seq != mMidiSeqSent)
+    {
+      mMidiSeqSent = seq;
+      std::string text = mMidiLastKind.load() == 2
+                           ? "Program change " + std::to_string(mMidiLastCC.load() + 1)
+                           : "CC " + std::to_string(mMidiLastCC.load()) + " = " + std::to_string(mMidiLastValue.load());
+      _SendToWeb("{\"type\":\"midiActivity\",\"text\":\"" + text + "\"}");
+    }
+  }
+}
+
+void NeuralAmpModeler::_MidiLoad()
+{
+  const std::string folder = _DKDocsFolder(false);
+  if (folder.empty())
+    return;
+  nlohmann::json j;
+  try
+  {
+    j = nlohmann::json::parse(_DKReadHead(folder + "midi.json", 1 << 20));
+  }
+  catch (...)
+  {
+    return;
+  }
+  if (!j.is_object())
+    return;
+  mMidiChannel = std::clamp(j.value("channel", 0), 0, 16);
+  mMidiProgramChange = j.value("programChange", true);
+  mMidiDevice = j.value("device", std::string("Off"));
+  if (j.contains("map") && j["map"].is_array())
+  {
+    for (const auto& m : j["map"])
+    {
+      if (!m.is_object())
+        continue;
+      const int cc = m.value("cc", -1);
+      const std::string name = m.value("param", std::string());
+      if (cc < 0 || cc > 127)
+        continue;
+      for (int i = 0; i < kNumParams; i++)
+      {
+        if (name == GetParam(i)->GetName() && _MidiKindOf(i) != kMidiNotMappable)
+        {
+          mMidiParam[cc] = i;
+          mMidiMode[cc] = m.value("hold", false) ? 1 : 0;
+          break;
+        }
+      }
+    }
+  }
+}
+
+void NeuralAmpModeler::_MidiSave() const
+{
+  const std::string folder = _DKDocsFolder(true);
+  if (folder.empty())
+    return;
+  nlohmann::json j;
+  j["channel"] = mMidiChannel.load();
+  j["programChange"] = mMidiProgramChange.load();
+  j["device"] = mMidiDevice;
+  j["map"] = nlohmann::json::array();
+  for (int cc = 0; cc < 128; cc++)
+  {
+    const int idx = mMidiParam[cc].load();
+    if (idx == kMidiOff)
+      continue;
+    nlohmann::json m;
+    m["cc"] = cc;
+    m["param"] = GetParam(idx)->GetName();
+    m["hold"] = mMidiMode[cc].load() == 1;
+    j["map"].push_back(m);
+  }
+  _DKWriteFile(folder + "midi.json", j.dump(2));
+}
+
+std::vector<std::string> NeuralAmpModeler::_MidiDeviceNames() const
+{
+  std::vector<std::string> names;
+#if defined(APP_API) && defined(OS_WIN)
+  try
+  {
+    RtMidiIn probe;
+    const unsigned int n = probe.getPortCount();
+    for (unsigned int i = 0; i < n; i++)
+      names.push_back(probe.getPortName(i));
+  }
+  catch (...)
+  {
+  }
+#endif
+  return names;
+}
+
+void NeuralAmpModeler::_MidiOpenDevice(const std::string& name)
+{
+#if defined(APP_API) && defined(OS_WIN)
+  mMidiIn.reset(); // closes the old port
+  mMidiDevice = name.empty() ? "Off" : name;
+  if (mMidiDevice == "Off")
+    return;
+  try
+  {
+    auto* in = new RtMidiIn();
+    std::shared_ptr<void> holder(in, [](void* p) {
+      auto* m = static_cast<RtMidiIn*>(p);
+      try
+      {
+        m->cancelCallback();
+        m->closePort();
+      }
+      catch (...)
+      {
+      }
+      delete m;
+    });
+    const unsigned int n = in->getPortCount();
+    for (unsigned int i = 0; i < n; i++)
+    {
+      if (in->getPortName(i) == mMidiDevice)
+      {
+        in->openPort(i, "Deathknell Requiem");
+        in->setCallback(&_DKMidiCallback, this);
+        in->ignoreTypes(true, true, true);
+        mMidiIn = holder;
+        return;
+      }
+    }
+  }
+  catch (...)
+  {
+  }
+#else
+  (void)name;
+#endif
+}
+
+void NeuralAmpModeler::_MidiSendToWeb()
+{
+  if (!mWebView || !mWebReady)
+    return;
+  nlohmann::json j;
+  j["type"] = "midi";
+#if defined(APP_API) && defined(OS_WIN)
+  j["standalone"] = true;
+  j["device"] = mMidiDevice;
+  j["deviceOpen"] = (bool)mMidiIn;
+  j["devices"] = _MidiDeviceNames();
+#else
+  j["standalone"] = false;
+#endif
+  j["channel"] = mMidiChannel.load();
+  j["pc"] = mMidiProgramChange.load();
+  j["learn"] = mMidiLearn.load();
+  nlohmann::json map = nlohmann::json::array();
+  for (int cc = 0; cc < 128; cc++)
+  {
+    const int idx = mMidiParam[cc].load();
+    if (idx != kMidiOff)
+      map.push_back({cc, idx, mMidiMode[cc].load()});
+  }
+  j["map"] = map;
+  _SendToWeb(j.dump());
+}
+
+// Settings > Audio device: what the standalone app is using (read from its settings file),
+// sent again whenever it changes, e.g. after the audio settings window is closed.
+void NeuralAmpModeler::_SendAudioInfoToWeb(bool force)
+{
+  if (!mWebView || !mWebReady)
+    return;
+  const auto now = std::chrono::steady_clock::now();
+  if (!force && now - mAudioInfoLast < std::chrono::milliseconds(1000))
+    return;
+  mAudioInfoLast = now;
+  nlohmann::json j;
+  j["type"] = "audio";
+  j["sr"] = (int)std::round(GetSampleRate());
+  j["block"] = GetBlockSize();
+#if defined(APP_API) && defined(OS_WIN)
+  j["standalone"] = true;
+  char base[MAX_PATH] = {0};
+  if (SUCCEEDED(SHGetFolderPathA(NULL, CSIDL_LOCAL_APPDATA, NULL, 0, base)))
+  {
+    const std::string ini = std::string(base) + "\\" + BUNDLE_NAME + "\\settings.ini";
+    char buf[256];
+    j["driver"] = GetPrivateProfileIntA("audio", "driver", 0, ini.c_str()) == 1 ? "ASIO" : "DirectSound";
+    GetPrivateProfileStringA("audio", "indev", "", buf, sizeof(buf), ini.c_str());
+    j["inDev"] = std::string(buf);
+    GetPrivateProfileStringA("audio", "outdev", "", buf, sizeof(buf), ini.c_str());
+    j["outDev"] = std::string(buf);
+    j["in1"] = (int)GetPrivateProfileIntA("audio", "in1", 1, ini.c_str());
+    j["out1"] = (int)GetPrivateProfileIntA("audio", "out1", 1, ini.c_str());
+    j["out2"] = (int)GetPrivateProfileIntA("audio", "out2", 2, ini.c_str());
+    j["buffer"] = (int)GetPrivateProfileIntA("audio", "buffer", 512, ini.c_str());
+  }
+#else
+  j["standalone"] = false;
+#endif
+  std::string s;
+  try
+  {
+    s = j.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
+  }
+  catch (...)
+  {
+    return;
+  }
+  if (force || s != mAudioInfoSent)
+  {
+    mAudioInfoSent = s;
+    _SendToWeb(s);
+  }
 }

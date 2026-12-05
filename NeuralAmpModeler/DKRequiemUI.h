@@ -1107,11 +1107,19 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
           <g fill="#3d434f" stroke="#0b0b0c" stroke-width="3" stroke-linejoin="round"><path d="M40 360 V318 Q40 298 62 298 Q84 298 84 318 V360 Z"></path><path d="M980 352 V318 H966 V304 H980 V288 H994 V304 H1008 V318 H994 V352 Z"></path></g>
           <path d="M0 520 Q130 504 260 516 T520 512 T780 516 T1050 508 V546 H0 Z" fill="#3a3f4a" opacity="0.85"></path>
         </svg>
-        <div style="display: flex; justify-content: space-between; align-items: center">
-          <div style="font-family: 'Cinzel', Georgia, serif; font-size: 24px; )DKUI",
-    R"DKUI(font-weight: 700; letter-spacing: 0.14em; color: #e9e2d6; text-shadow: 0 2px 0 #0b0b0c">SETTINGS</div>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px">
+          <div style="font-family: 'Cinzel', Georgia, serif; font-s)DKUI",
+    R"DKUI(ize: 24px; font-weight: 700; letter-spacing: 0.14em; color: #e9e2d6; text-shadow: 0 2px 0 #0b0b0c">SETTINGS</div>
+          <div style="display: flex; gap: 0; border: 3px solid #0b0b0c; border-radius: 6px; overflow: hidden; box-shadow: 3px 3px 0 #0b0b0c">
+            ${(v.setTabs || []).map((t) => html`
+              <button onClick="${t?.pick}" style="${t?.style}">${t?.label}</button>
+            `)}
+          </div>
+          <div style="flex-grow: 1"></div>
           <button onClick="${v.closeSettings}" style="height: 40px; padding: 0 18px; background: #3d434f; color: #e9e2d6; border: 3px solid #0b0b0c; border-radius: 6px; box-shadow: 3px 3px 0 #0b0b0c; font-family: 'Cinzel', Georgia, serif; font-weight: 700; font-size: 14px">Done</button>
         </div>
+
+        ${(v.is?.setGeneral) ? html`
         <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px">
           ${(v.settings || []).map((g) => html`
             <div style="background: #8a9097; border: 3px solid #0b0b0c; border-radius: 26px 26px 6px 6px; box-shadow: 4px 4px 0 #0b0b0c; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
@@ -1140,6 +1148,108 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
             </div>
           `)}
         </div>
+        ` : null}
+
+        
+        ${(v.is?.setAudio) ? html`
+          <div style="display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 14px; align-items: start">
+            <div style="background: #8a9097; border: 3px solid #0b0b0c; border-radius: 26px 26px 6px 6px; box-shadow: 4px 4px 0 #0b0b0c; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+              <div style="font-family: 'Cinzel', Georgia, serif; font-size: 13px; font-weight: 700; letter-spacing: 0.16em; color: #15171b; text-align: center">AUDIO DEVICE</div>
+              <div style="display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 14px; align-items: center; background: #15171b; border: 2px solid #0b0b0c; border-radius: 4px; padding: 12px 14px">
+                ${(v.audio?.rows || []).map((r) => html`
+                  <span style="font-size: 12px; font-weight: 600; color: #9aa1a8">${r?.label}</span>
+                  <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #e9e2d6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">${r?.value}</span>
+                `)}
+              </div>
+              ${(v.audio?.canOpen) ? html`
+                <button onClick="${v.audio?.open}" style="height: 44px; padding: 0 18px; align-self: flex-start; background: ${v.accent}; color: #15171b; border: 3px solid #0b0b0c; border-radius: 6px; box-shadow: 3px 3px 0 #0b0b0c; font-family: 'Cinzel', Georgia, serif; font-weight: 700; font-size: 14px; letter-spacing: 0.06em">Change driver or interface\u2026</button>
+              ` : null}
+              <span style="font-size: 11.5px; line-height: 1.45; color: #2a2d33">${v.audio?.note}</span>
+            </div>
+            <div style="background: #8a9097; border: 3px solid #0b0b0c; border-radius: 26px 26px 6px 6px; box-shadow: 4px 4px 0 #0b0b0c; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+              <div style="font-family: 'Cinzel', Georgia, serif; font-size: 13px; font-weight: 700; letter-spacing: 0.16em; color: #15171b; text-align: center">FOR THE TIGHTEST FEEL</div>
+              ${(v.audio?.tips || []).map((t) => html`
+                <div style="display: flex; gap: 8px; align-items: flex-start">
+                  <svg aria-hidden="true" width="10" height="14" viewBox="0 0 10 14" style="flex-shrink: 0; margin-top: 2px"><path d="M1 13 V5 Q1 1 5 1 Q9 1 9 5 V13 Z" fill="#3d434f" stroke="#0b0b0c" stroke-width="1.5"></path></svg>
+                  <span style="font-size: 12px; line-height: 1.45; color: #15171b">${t}</span>
+                </div>
+              `)}
+            </div>
+          </div>
+        ` : null}
+
+        
+        ${(v.is?.setMidi) ? html`
+          <div style="display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 14px; align-items: start">
+            <div style="background: #8a9097; border: 3px solid #0b0b0c; border-radius: 26px 26px 6px 6px; box-shadow: 4px 4px 0 #0b0b0c; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+              <div style="font-family: 'Cinzel', Georgia, serif; font-size: 13px; font-weight: 700; letter-spacing: 0.16em; color: #15171b; text-align: center">MIDI INPUT</div>
+              ${(v.midi?.showDevice) ? html`
+                <div style="display: flex; flex-direction: column; gap: 6px">
+                  <span style="font-size: 12px; font-weight: 600; color: #15171b">MIDI controller</span>
+                  <button onClick="${v.midi?.pickDevice}" style="height: 34px; padding: 0 10px; background: #15171b; color: #e9e2d6; border: 2px solid #0b0b0c; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">${v.midi?.deviceText} \u25be</button>
+                </div>
+              ` : null}
+              ${(v.midi?.hostNote) ? html`
+                <span style="font-size: 11.5px; line-height: 1.45; color: #2a2d33">${v.midi?.hostNote}</span>
+              ` : null}
+              <div style="display: flex; flex-direction: column; gap: 6px">
+                <span style="font-size: 12px; font-weight: 600; color: #15171b">MIDI channel</span>
+                <div style="display: flex; align-items: center; gap: 6px">
+                  <button onClick="${v.midi?.chPrev}" aria-label="Previous channel" style="width: 32px; height: 32px; padding: 0 12px; background: #15171b; color: #e9e2d6; border: 2px solid #0b0b0c; border-radius: 4px; font-size: 12px">\u2039</button>
+                  <span style="min-width: 70px; text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #15171b; font-weight: 500">${v.midi?.channelText}</span>
+                  <button onClick="${v.midi?.chNext}" aria-label="Next channel" style="width: 32px; height: 32px; padding: 0 12px; background: #15171b; color: #e9e2d6; border: 2px solid #0b0b0c; border-radius: 4px; font-size: 12px">\u203a</button>
+                </div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 6px">
+                <span style="font-size: 12px; font-weight: 600; color: #15171b">Program change picks presets</span>
+                <div style="display: flex; gap: 0; border: 3px solid #0b0b0c; border-radius: 5px; overflow: hidden; align-self: flex-start; box-shadow: 2px 2px 0 #0b0b0c">
+                  ${(v.midi?.pcOptions || []).map((o) => html`
+                    <button onClick="${o?.pick}" style="${o?.style}">${o?.label}</button>
+                  `)}
+                </div>
+                <span style="font-size: 11px; line-height: 1.4; color: #2a2d33">${v.midi?.pcHelp}</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px; background: #15171b; border: 2px solid #0b0b0c; border-radius: 4px; padding: 8px 10px">
+                <svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="${v.midi?.activityColor}"></circle></svg>
+                <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #e9e2d6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">${v.midi?.activity}</span>
+              </div>
+            </div>
+            <div style="background: #8a9097; border: 3px solid #0b0b0c; border-radius: 26px 26px 6px 6px; box-shadow: 4px 4px 0 #0b0b0c; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+              <div style="font-family: 'Cinzel', Georgia, serif; font-size: 13px; font-weight: 700; letter-spacing: 0.16em; color: #15171b; text-align: center">MIDI LEARN</div>
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+                <button onClick="${v.midi?.pickControl}" style="flex-grow: 1; min-width: 180px; height: 34px; padding: 0 10px; background: #15171b; color: #e9e2d6; border: 2px solid #0b0b0c; border-radius: 4px; font-size: 12.5px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">${v.midi?.pickText} \u25be</button>
+                ${(v.midi?.pickIsSwitch) ? html`
+                  <div style="display: flex; gap: 0; border: 3px solid #0b0b0c; border-radius: 5px; overflow: hidden; box-shadow: 2px 2px 0 #0b0b0c">
+                    ${(v.midi?.modeOptions || []).map((o) => html`
+                      <button onClick="${o?.pick}" style="${o?.style}">${o?.label}</button>
+                    `)}
+                  </div>
+                ` : null}
+                <button onClick="${v.midi?.learn}" style="${v.midi?.learnStyle}">${v.midi?.learnText}</button>
+              </div>
+              <span style="font-size: 11.5px; line-height: 1.4; color: #15171b; font-weight: 600">${v.midi?.status}</span>
+              <div style="display: flex; flex-direction: column; gap: 6px; max-height: 250px; overflow-y: auto; padding-right: 2px">
+                ${(v.midi?.rows || []).map((r) => html`
+                  <div style="display: flex; align-items: center; gap: 8px; background: #15171b; border: 2px solid #0b0b0c; border-radius: 4px; padding: 5px 6px 5px 8px">
+                    <span style="min-width: 52px; text-align: center; padding: 3px 6px; border-radius: 3px; background: ${v.accent}; color: #15171b; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500">${r?.cc}</span>
+                    <span style="flex-grow: 1; min-width: 0; font-size: 12.5px; color: #e9e2d6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">${r?.name}</span>
+                    ${(r?.isSwitch) ? html`
+                      <button onClick="${r?.toggleMode}" style="height: 26px; padding: 0 8px; background: #3d434f; color: #e9e2d6; border: 1px solid #0b0b0c; border-radius: 3px; font-size: 11px">${r?.mode}</button>
+                    ` : null}
+                    <button onClick="${r?.remove}" aria-label="Remove this mapping" style="width: 28px; height: 26px; padd)DKUI",
+    R"DKUI(ing: 0; background: #3d434f; color: #e9e2d6; border: 1px solid #0b0b0c; border-radius: 3px; font-size: 14px; line-height: 1">\u00d7</button>
+                  </div>
+                `)}
+                ${(v.midi?.empty) ? html`
+                  <span style="font-size: 12px; line-height: 1.45; color: #2a2d33">No MIDI mappings yet. Pick a knob or switch above, click Learn, then move a knob or press a footswitch on your controller.</span>
+                ` : null}
+              </div>
+              ${(v.midi?.hasRows) ? html`
+                <button onClick="${v.midi?.clear}" style="align-self: flex-end; height: 32px; padding: 0 12px; background: #15171b; color: #e9e2d6; border: 2px solid #0b0b0c; border-radius: 4px; font-size: 12px">Clear all mappings</button>
+              ` : null}
+            </div>
+          </div>
+        ` : null}
       </div>
     ` : null}
   </div>
@@ -1220,7 +1330,9 @@ class Component extends DCLogic {
       open: () => this.setState({ view: id })
     });
     const m = { gate: mod('gate'), wraith: mod('wraith'), pedals: mod('pedals'), amp: mod('amp'), cab: mod('cab'), eq: mod('eq'), fx: mod('fx') };
-    const is = { amp: view === 'amp', cab: view === 'cab', eq: view === 'eq', tuner: view === 'tuner', settings: view === 'settings' };
+    const setTab = st.setTab || 'general';
+    const is = { amp: view === 'amp', cab: view === 'cab', eq: view === 'eq', tuner: view === 'tuner', settings: view === 'settings',
+      setGeneral: setTab === 'general', setAudio: setTab === 'audio', setMidi: setTab === 'midi' };
 
     const ledStyle = (lit) => 'width: 10px; height: 10px; border-radius: 50%; border: 2px solid #0b0b0c; ' + (lit ? 'background: #ff4b3e; box-shadow: 0 0 10px 3px rgba(255,75,62,0.7);' : 'background: #3a1c1c;');
     // big chrome stomp switch on a hex-nut ring; sits lower when the effect is on
@@ -1260,8 +1372,7 @@ class Component extends DCLogic {
     const gateOpen = liveGate ? (!on.gate || (liveGate.gateGR || 0) > -6) : (!on.gate || thrT < 0.008 || sig > thrT * 1.2);
     const reduction = !on.gate ? 0 : liveGate ? Math.min(5, Math.max(0, Math.round(-(liveGate.gateGR || 0) / 12))) : (!gateOpen ? Math.min(5, Math.round((thrT * 1.2 - sig) * 14) + 1) : 0);
     const hard = on.gateHard !== false;
-    Object.assign(gatePedal, { isStd: false, isGateP: true, w: 196, h: 340, cardExtra: ' background: #1a1c24; overflow: hidden; box-shadow: 6px 10px 0 )DKUI",
-    R"DKUI(rgba(0,0,0,0.5);' });
+    Object.assign(gatePedal, { isStd: false, isGateP: true, w: 196, h: 340, cardExtra: ' background: #1a1c24; overflow: hidden; box-shadow: 6px 10px 0 rgba(0,0,0,0.5);' });
     gatePedal.stompCap = 'transform: translateY(' + (on.gate ? 3 : 0) + 'px); transition: transform 80ms;';
     const doorK = gateOpen && on.gate ? 0.18 : on.gate ? 1 : 0.18;
     gatePedal.doorL = 'transform-origin: 24px 60px; transform: scaleX(' + doorK + '); transition: transform ' + (hard ? 70 : 260) + 'ms ease-out;';
@@ -1275,7 +1386,8 @@ class Component extends DCLogic {
     gatePedal.softLbl = 'opacity: ' + (hard ? 0.45 : 1) + ';';
     gatePedal.hardLbl = 'opacity: ' + (hard ? 1 : 0.45) + ';';
     gatePedal.hasMeter = true;
-    gatePedal.mode = on.gate ? (gateOpen ? 'OPEN' : 'SHUT') : 'BYPASS';
+    gatePedal.mode = on.gate ? )DKUI",
+    R"DKUI((gateOpen ? 'OPEN' : 'SHUT') : 'BYPASS';
     gatePedal.ledStyle = 'width: 10px; height: 10px; border-radius: 50%; border: 2px solid #0b0b0c; ' + (on.gate ? (gateOpen ? 'background: #5ee08a; box-shadow: 0 0 10px 3px rgba(94,224,138,0.7);' : 'background: #ff4b3e; box-shadow: 0 0 10px 3px rgba(255,75,62,0.7);') : 'background: #2a2a2a;');
     gatePedal.meter = [0, 1, 2, 3, 4].map((i) => ({ style: 'width: 8px; height: 8px; border-radius: 2px; background: ' + (i < reduction ? (i > 2 ? '#ff4b3e' : '#e0b44a') : '#2a2a2a') + '; border: 1px solid #0b0b0c' + ';' }));
 
@@ -1372,8 +1484,7 @@ class Component extends DCLogic {
       echoL: 'opacity: ' + (wOct !== 1 ? octMix : 0).toFixed(2) + '; transform: translateY(' + Math.round(Math.sin(tick * 0.25 + 1) * 3) + 'px);',
       echoR: 'opacity: ' + (wOct !== 0 ? octMix : 0).toFixed(2) + '; transform: translateY(' + Math.round(Math.sin(tick * 0.25 + 2) * 3) + 'px);',
       eye: 'fill: ' + (trashOn ? '#ff3b30' : '#6c7379') + ';',
-      mouth: 'ry: ' + (trashOn ? (3 + sq * 9).toFixed(1) : 3) + 'px;',)DKUI",
-    R"DKUI(
+      mouth: 'ry: ' + (trashOn ? (3 + sq * 9).toFixed(1) : 3) + 'px;',
       status: chopOn ? 'CHOP \u00b7 ' + notes(get('wr_Speed')) : trashOn ? 'TRASH ON' : 'BYPASS',
       statusColor: chopOn ? '#ff8a3d' : trashOn ? '#ff3b30' : '#6c7379'
     };
@@ -1393,7 +1504,8 @@ class Component extends DCLogic {
     const totalB = board.reduce((a, p) => a + p.w, 0) + (board.length - 1) * gapB;
     const lighten = (hex, a) => { const n = parseInt(hex.slice(1), 16); const f = (c) => Math.round(c + (255 - c) * a); return 'rgb(' + f(n >> 16) + ',' + f((n >> 8) & 255) + ',' + f(n & 255) + ')'; };
     const yOff = [0, -6, 4, -3, 6, -5], rots = [-2.5, 1.5, -1, 2.2, -1.8, 1.2];
-    let cx = Math.round((1050 - totalB) / 2);
+  )DKUI",
+    R"DKUI(  let cx = Math.round((1050 - totalB) / 2);
     board.forEach((p, i) => {
       const lit = p.isBig ? true : on[p.id];
       p.x = cx + (p.dx || 0); p.y = Math.round(258 - p.h / 2) - 4 + (board.length > 1 ? yOff[i % 6] : 0) + (p.dy || 0); cx += p.w + gapB;
@@ -1499,8 +1611,7 @@ class Component extends DCLogic {
       { name: '4x12 Modern', sub: 'Tight, aggressive low end', n: 4, cols: 2, ir: '4x12 modern \u00b7 dynamic mic, cap edge.wav' },
       { name: '4x12 Vintage', sub: 'Warm, woody mids', n: 4, cols: 2, ir: '4x12 vintage \u00b7 ribbon mic, center.wav' },
       { name: '2x12 Open Back', sub: 'Airy, roomy', n: 2, cols: 2, ir: '2x12 open back \u00b7 condenser, 30 cm.wav' },
-      { name: '1x12 Combo', sub: 'Focused, small-room', n: 1, cols: 1, ir: '1x12 combo \u00b7 dynamic mic, off)DKUI",
-    R"DKUI(-axis.wav' },
+      { name: '1x12 Combo', sub: 'Focused, small-room', n: 1, cols: 1, ir: '1x12 combo \u00b7 dynamic mic, off-axis.wav' },
       { name: '4x10 Punch', sub: 'Snappy, bright', n: 4, cols: 2, ir: '4x10 punch \u00b7 dynamic mic, cone.wav' }
     ];
     const cabIdx = st.cab ?? 0;
@@ -1515,7 +1626,8 @@ class Component extends DCLogic {
         grill: 'flex-grow: 1; border-radius: 5px; background: #2a2d33; border: 3px solid #0b0b0c; display: flex; align-items: center; justify-content: center',
         grid: 'display: grid; grid-template-columns: repeat(' + c.cols + ', ' + sz + 'px); gap: ' + (main ? 10 : 6) + 'px',
         spkStyle: 'width: ' + sz + 'px; height: ' + sz + 'px; border-radius: 50%; background: #15171b; border: 3px solid #0b0b0c; box-sizing: border-box; display: flex; align-items: center; justify-content: center',
-        ringStyle: 'width: 72%; height: 72%; border-radius: 50%; background: #3a3f45; border: 2px solid #0b0b0c; box-sizing: border-box; display: flex; align-items: center; justify-content: center',
+        ringStyle: 'width: 72%; height: 72%; border-radius: 50%; background: #3a3f45; border: 2px solid #0b0b)DKUI",
+    R"DKUI(0c; box-sizing: border-box; display: flex; align-items: center; justify-content: center',
         capStyle: 'width: 38%; height: 38%; border-radius: 50%; background: ' + (main && on.cab ? '#8a9097' : '#4a5158') + '; border: 2px solid #0b0b0c; box-sizing: border-box',
         badge: 'position: absolute; left: 50%; bottom: ' + (main ? 2 : 0) + 'px; transform: translateX(-50%); font-family: Cinzel, Georgia, serif; font-size: ' + (main ? 8 : 6) + 'px; font-weight: 700; letter-spacing: 0.2em; color: #e9e2d6; background: #0b0b0c; padding: 1px 6px; border-radius: 3px'
       };
@@ -1606,12 +1718,48 @@ class Component extends DCLogic {
       { title: 'TUNER', rows: [seg('ref', 'Reference pitch A (Hz)', ['432', '440', '442']), seg('mute', 'Mute output while tuning', ['On', 'Off'])] },
       { title: 'INTERFACE', rows: [seg('ui', 'Window size', ['100%', '125%', '150%']), seg('drag', 'Knob drag mode', ['Vertical', 'Circular'])] },
       { title: 'FILES', rows: [pathRow('NAM captures folder', '~/Music/Deathknell/Captures'), pathRow('Cab IR folder', '~/Music/Deathknell/IRs'), pathRow('Presets folder', '~/Music/Deathknell/Presets')] },
-      { title: 'MIDI & ABOUT', rows: [seg('midi', 'MIDI channel', ['Omni', 'Ch 1', 'Ch 2']), textRow('About', 'Deathknell Requiem v0.1 \u00b7 Built on Neural Amp Modeler (MIT). Captures from Tone3000 keep their creators\u2019 licences.')] }
+      { title: 'ABOUT', rows: [textRow('Audio device and MIDI', 'See the AUDIO DEVICE and MIDI tabs at the top of this page.'), textRow('About', 'Deathknell Requiem v0.1 \u00b7 Built on Neural Amp Modeler (MIT). Captures from Tone3000 keep their creators\u2019 licences.')] }
     ];
+    const setTabs = [['general', 'GENERAL'], ['audio', 'AUDIO DEVICE'], ['midi', 'MIDI']].map(([key, label]) => ({ label,
+      pick: () => this.setState({ setTab: key }),
+      style: 'height: 36px; padding: 0 16px; border: 0; font-family: \'Cinzel\', Georgia, serif; font-weight: 700; font-size: 13px; letter-spacing: 0.08em; ' + (setTab === key ? 'background: ' + accent + '; color: #15171b;' : 'background: #3d434f; color: #e9e2d6;') }));
+    const segStyle = (on) => 'height: 30px; padding: 0 11px; border: 0; font-size: 12px; ' + (on ? 'background: #15171b; color: #e9e2d6; font-weight: 700;' : 'background: #c9ced3; color: #2a2d33;');
+    // Audio device page (mockup values; inside the plugin bridge.js shows the real device)
+    const audio = {
+      rows: [{ label: 'Driver', value: 'ASIO' }, { label: 'Interface', value: '[YOUR AUDIO INTERFACE]' }, { label: 'Guitar input', value: 'Input 1' },
+        { label: 'Outputs', value: '1 + 2' }, { label: 'Sample rate', value: '48000 Hz' }, { label: 'Buffer size', value: '256 samples (5.3 ms)' }],
+      canOpen: true, open: () => {},
+      note: 'Opens the audio settings window: pick ASIO (or DirectSound), your interface, the input your guitar is plugged into, the sample rate and the buffer size. With ASIO, the ASIO Control Panel button there opens your interface\u2019s own settings.',
+      tips: ['Use the ASIO driver of your interface. DirectSound adds a lot of delay.', 'Buffer 128 or 256 samples feels instant. If the sound crackles or cuts in and out, raise it to 512.',
+        '48000 Hz is a good sample rate. Higher costs more CPU for no audible gain here.', 'Close other apps that use the interface (browser, DAW) while playing.'] };
+    // MIDI page (mockup; inside the plugin bridge.js shows the live map)
+    const mdOpt = st.mdOpt || { ch: 0, pc: true, pick: 1, hold: false, learning: false, rows: [[4, 'Weeping Widow \u00b7 Treadle', false], [80, 'Gravedigger \u00b7 On/Off', true], [81, 'Echo Tomb \u00b7 On/Off', true]] };
+    const mdSet = (o) => this.setState({ mdOpt: Object.assign({}, mdOpt, o) });
+    const mdControls = [['Toll Gate \u00b7 On/Off', true], ['Weeping Widow \u00b7 Treadle', false], ['Gravedigger \u00b7 On/Off', true], ['Bonegrinder \u00b7 Chop (hold)', true], ['Echo Tomb \u00b7 Mix', false]];
+    const mdPick = mdControls[mdOpt.pick % mdControls.length];
+    const midi = {
+      showDevice: true, hostNote: '', deviceText: '[YOUR MIDI CONTROLLER]', pickDevice: () => {},
+      channelText: mdOpt.ch ? 'Ch ' + mdOpt.ch : 'Omni',
+      chPrev: () => mdSet({ ch: (mdOpt.ch + 16) % 17 }), chNext: () => mdSet({ ch: (mdOpt.ch + 1) % 17 }),
+      pcOptions: [['On', true], ['Off', false]].map(([label, v]) => ({ label, pick: () => mdSet({ pc: v }), style: segStyle(mdOpt.pc === v) })),
+      pcHelp: 'Program change 1 to 13 load the factory presets, 14 and up your own presets.',
+      activity: 'Last received: CC 4 = 87', activityColor: '#6fbf73',
+      pickText: mdPick[0], pickIsSwitch: mdPick[1], pickControl: () => mdSet({ pick: mdOpt.pick + 1 }),
+      modeOptions: [['Toggle', false], ['Hold', true]].map(([label, v]) => ({ label, pick: () => mdSet({ hold: v }), style: segStyle(mdOpt.hold === v) })),
+      learnText: mdOpt.learning ? 'Cancel' : 'Learn', learn: () => mdSet({ learning: !mdOpt.learning }),
+      learnStyle: 'height: 34px; padding: 0 16px; border: 3px solid #0b0b0c; border-radius: 5px; box-shadow: 2px 2px 0 #0b0b0c; font-family: \'Cinzel\', Georgia, serif; font-weight: 700; font-size: 13px; ' + (mdOpt.learning ? 'background: #e5484d; color: #15171b;' : 'background: ' + accent + '; color: #15171b;'),
+      status: mdOpt.learning ? 'Listening\u2026 move a knob or press a footswitch on your controller.' : 'Pick a control, click Learn, then move a knob or press a footswitch on your controller.',
+      rows: mdOpt.rows.map(([cc, name, sw], i) => ({ cc: 'CC ' + cc, name, isSwitch: sw, mode: 'Toggle', toggleMode: () => {},
+        remove: () => mdSet({ rows: mdOpt.rows.filter((r, k) => k !== i) }) })),
+      clear: () => mdSet({ rows: [] })
+    };
+    midi.empty = midi.rows.length === 0;
+    midi.hasRows = !midi.empty;
     const iconBtn = (active) => 'height: 36px; padding: 0 12px; display: flex; align-items: center; gap: 6px; border-radius: 4px; font-size: 13px; ' + (active ? 'background: ' + accent + '; color: #1b1e21; border: 1px solid ' + accent + ';' : 'background: #2e3338; color: #e8e4dc; border: 1px solid #4a5158;');
     const back = st.prev && st.prev !== 'tuner' && st.prev !== 'settings' ? st.prev : 'gate';
 
-    const cabBox = 'width: 72px; height: 72px; box-sizing: border-box; border-radius: 6px; background: #141618; border: 1px solid #4a5158; padding: 7px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 4px 0;' + (on.cab ? '' : ' opacity: 0.45;');
+    const cabBo)DKUI",
+    R"DKUI(x = 'width: 72px; height: 72px; box-sizing: border-box; border-radius: 6px; background: #141618; border: 1px solid #4a5158; padding: 7px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 4px 0;' + (on.cab ? '' : ' opacity: 0.45;');
 
     // Defaults for the design mockup; inside the plugin, bridge.js replaces engine and preset with live ones
     const presetNames = ['Empty Grave', 'Last Rites', 'Funeral March', 'Gravedigger Lead', 'Toll of Doom', 'Whammy from the Crypt', 'Banshee Wail', 'Requiem Clean', 'S\u00e9ance', 'Phantom Phase', 'Vortex of Souls', 'Choir of the Dead', 'Catacomb Drone'];
@@ -1623,7 +1771,7 @@ class Component extends DCLogic {
       modelType: '', modelTypeStyle: '', modelPos: '', modelTypes: [], hasTypes: false };
 
     return {
-      preset, engine,
+      preset, engine, setTabs, audio, midi,
       accent, m, is, isBoard, isGate: view === 'gate', gateMini: gatePedal.knobs[0], gateMiniColor: on.gate && get('gate_Gate') >= 0.01 ? (gateOpen ? '#5ee08a' : '#ff4b3e') : '#6c7379', isFx: view === 'fx', fxVol, masterIn, masterOut, dbl, notGate: view !== 'gate', reaper, board, cables, boardTitle: titles[view] || '', boardHint: hints[view] || '', mixerCh, mixerLeds,
       w, wSwitches, pitchMini, pedals, fxPedals, slots, slot, ampCar, ampPlate, ampMiniFace, cabCar, cabCur, ampKnobs, cabKnobs,
       eqBands, eqMini, eqPath, eqFill, eqDots, cabBox, meters, tuner, settings,
@@ -1635,8 +1783,7 @@ class Component extends DCLogic {
       footerTuner: 'Tuner: E ' + (cents > 0 ? '+' : '') + cents + '\u00a2',
       footerInfo: (opt.sync === 'Host' ? 'Host tempo' : '120 BPM') + ' \u00b7 48 kHz \u00b7 OS ' + opt.os,
       gateLed: on.gate ? '#6fbf73' : '#3a4046',
-      cabLed: on.cab ? '#6fbf73' : '#3a4046', cabState: on.cab ? 'On' : 'Off', cabToggle: toggle)DKUI",
-    R"DKUI(('cab')
+      cabLed: on.cab ? '#6fbf73' : '#3a4046', cabState: on.cab ? 'On' : 'Off', cabToggle: toggle('cab')
     };
   }
 }
@@ -1671,7 +1818,8 @@ const DK = (() => {
   const gateFromEngine = (n) => clamp(((-100 + 100 * n) + 90) / 70);
 
   const state = { model: '', ir: '', inLvl: 0, outLvl: 0, live: false, models: [], modelIdx: -1, irs: [], irIdx: -1,
-    tunerHz: 0, tunerSmooth: 0, userPresets: [], preset: 'Empty Grave' };
+    tunerHz: 0, tunerSmooth: 0, userPresets: [], preset: 'Empty Grave',
+    audio: null, midi: null, midiActivity: '', midiActivityAt: 0, midiPick: -1, midiHold: false };
   const tunerSent = { on: null, mute: null };
 
   // Capture tone types (from the .nam file's metadata), in the order the plugin sorts them
@@ -1774,7 +1922,8 @@ const DK = (() => {
     { name: 'Toll of Doom', p: { gateDb: -55, gateHard: 1, pitch: 1, pitch_Shift: 0, pitch_Mix: 0.5, boost: 1, boost_Gain: 0.4, eq_lc: 0.15, eq_lo: 0.6, eq_hc: 0.75 } },
     { name: 'Whammy from the Crypt', p: { pitch: 1, pitch_Shift: 1, pitch_Mix: 1, drive: 1, drive_Drive: 0.25, drive_Level: 0.85, delay: 1, delay_Time: 0.5, delay_Mix: 0.18, reverb: 1, reverb_Mix: 0.12 } },
     { name: 'Banshee Wail', p: { gateDb: -60, wtrash: 1, wOct: 1, wr_Octave: 0.7, wr_Square: 0.8, wr_Detune: 0.35, wah: 1, wah_Pedal: 0.7, wah_Q: 0.6, delay: 1, delay_Time: 0.5, delay_Fdbk: 0.3, delay_Mix: 0.2 } },
-    { name: 'Requiem Clean', p: { gateDb: -80, comp: 1, comp_Sustain: 0.45, comp_Attack: 0.5, schorus: 1, schorus_Rate: 0.25, schorus_Depth: 0.4, schorus_Mix: 0.35, reverb: 1, reverb_Size: 0.55, reverb_Decay: 0.45, reverb_Mix: 0.2, eq_hi: 0.56 } },
+    { name: 'Requiem Clean', p: { gateDb: -80, comp: 1, comp_Sustain: 0.45, comp_Attack: 0.5, schorus: 1, schorus_Rate: 0.25, schorus_Depth: 0.4, schorus_Mix: 0.35, reverb: 1, reverb_Size: 0.)DKUI",
+    R"DKUI(55, reverb_Decay: 0.45, reverb_Mix: 0.2, eq_hi: 0.56 } },
     { name: 'S\u00e9ance', p: { gateDb: -75, comp: 1, comp_Sustain: 0.5, chorus: 1, chorus_Rate: 0.25, chorus_Depth: 0.5, chorus_Mix: 0.4, schorus: 1, schorus_Mix: 0.35, delay: 1, delay_Time: 2 / 6, delay_Fdbk: 0.45, delay_Mix: 0.3, reverb: 1, reverb_Size: 0.9, reverb_Decay: 0.8, reverb_Mix: 0.35 } },
     { name: 'Phantom Phase', p: { phaser: 1, phaser_Rate: 0.2, phaser_Depth: 0.75, delay: 1, delay_Time: 0.5, delay_Fdbk: 0.25, delay_Mix: 0.15 } },
     { name: 'Vortex of Souls', p: { flanger: 1, flanger_Rate: 0.12, flanger_Depth: 0.8, flanger_Fdbk: 0.6, reverb: 1, reverb_Size: 0.7, reverb_Mix: 0.2 } },
@@ -1813,8 +1962,7 @@ const DK = (() => {
     const list = allPresets();
     let i = list.findIndex((x) => x.name === state.preset);
     i = i < 0 ? 0 : (i + dir + list.length) % list.length;
-    loadPreset)DKUI",
-    R"DKUI((list[i]);
+    loadPreset(list[i]);
   };
 
   // Small pop-up menus and the "save preset" box (plain DOM, on top of the GUI)
@@ -1892,6 +2040,137 @@ const DK = (() => {
   };
   document.addEventListener('mousedown', (e) => { if (popup && !popup.contains(e.target)) closePopup(); });
 
+  // ---- MIDI ----------------------------------------------------------------------------
+  // Every control a MIDI controller can drive, in signal-chain order: [group, name, param index, kind]
+  // (kind: 0 knob, 1 switch, 2 three-way switch)
+  const GROUP = (key) => {
+    const pre = key.split('_')[0];
+    return ({ pitch: 'Knell Shift', wah: 'Weeping Widow', wtrash: 'Bonegrinder', wr: 'Bonegrinder', wOct: 'Bonegrinder', comp: 'Casket',
+      drive: 'Gravedigger', boost: 'Resurrect', phaser: 'Phantom', chorus: 'Choir', flanger: 'Vortex', pres: 'Amp', eq: 'EQ', c: 'Cab',
+      doubler: 'Doubler', dbl: 'Doubler', schorus: 'Twin Spirits', delay: 'Echo Tomb', reverb: 'Catacomb', fx: 'FX', gateHard: 'Toll Gate', m: 'Master' })[pre] || 'Other';
+  };
+  const NAME = { wah_Pedal: 'Treadle', wtrash: 'Trash on/off', wr_Detune: 'Detune', wr_Square: 'Square', wr_Octave: 'Octave', wOct: 'Octave mode',
+    pres: 'Presence', eq_lc: 'Low cut', eq_lo: 'Low', eq_lm: 'Low mid', eq_hm: 'High mid', eq_hi: 'High', eq_hc: 'High cut',
+    c_mix: 'Mix', c_lvl: 'Level', c_room: 'Room', dbl_Delay: 'L/R delay', fx_Volume: 'Volume', gateHard: 'Hard / soft', m_In: 'Input', m_Out: 'Output',
+    drive_Drive: 'Drive', boost_Gain: 'Gain', flanger_Fdbk: 'Feedback', delay_Fdbk: 'Feedback' };
+  const midiControls = () => {
+    const list = [
+      ['Toll Gate', 'On/Off', P.gateActive, 1], ['Toll Gate', 'Gate', P.gateThreshold, 0],
+      ['Bonegrinder', 'Chop footswitch', P.chopActive, 1], ['Bonegrinder', 'Speed', P.chopRate, 0],
+      ['Amp', 'Input', P.input, 0], ['Amp', 'Bass', P.bass, 0], ['Amp', 'Mid', P.mid, 0], ['Amp', 'Treble', P.treble, 0], ['Amp', 'Output', P.output, 0],
+      ['Cab', 'On/Off', P.irOn, 1]
+    ];
+    DKP.forEach(([key, , type], i) => {
+      const name = NAME[key] || (type === 1 ? 'On/Off' : (key.split('_')[1] || key));
+      list.push([GROUP(key), name, DK_FIRST + i, type]);
+    });
+    const ORDER = ['Toll Gate', 'Knell Shift', 'Weeping Widow', 'Bonegrinder', 'Casket', 'Gravedigger', 'Resurrect', 'Phantom', 'Choir', 'Vortex',
+      'Amp', 'EQ', 'Cab', 'Doubler', 'Twin Spirits', 'Echo Tomb', 'Catacomb', 'FX', 'Master', 'Other'];
+    return list.sort((a, b) => ORDER.indexOf(a[0]) - ORDER.indexOf(b[0]));
+  };
+  const controlOf = (idx) => midiControls().find((c) => c[2] === idx);
+  const controlName = (idx) => { const c = controlOf(idx); return c ? c[0] + ' \u00b7 ' + c[1] : 'Control ' + idx; };
+  const zoomOf = () => parseFloat((document.getElementById('app') || {}).style?.zoom || '1') || 1;
+  const controlMenu = (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const zoom = zoomOf();
+    popupBox(r.left * zoom, (r.bottom + 4) * zoom, 300);
+    let group = '';
+    midiControls().forEach(([g, name, idx, kind]) => {
+      if (g !== group) { group = g; popupHead(g.toUpperCase()); }
+      popupItem(name, idx === state.midiPick, () => {
+        state.midiPick = idx;
+        state.midiHold = idx === P.chopActive; // the chop footswitch works while held
+        if (instance) instance.forceUpdate();
+      });
+    });
+  };
+  const deviceMenu = (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const zoom = zoomOf();
+    popupBox(r.left * zoom, (r.bottom + 4) * zoom, 300);
+    const m = state.midi || {};
+    popupHead('MIDI CONTROLLER');
+    popupItem('Off', (m.device || 'Off') === 'Off', () => send({ type: 'midiSettings', device: 'Off' }));
+    (m.devices || []).forEach((d) => popupItem(d, d === m.device, () => send({ type: 'midiSettings', device: d })));
+    if (!(m.devices || []).length) {
+      const none = document.createElement('div');
+      none.textContent = 'No MIDI controller found. Plug it in, then click Refresh.';
+      none.setAttribute('style', 'padding: 4px 14px 8px; color: #6c7379; font-size: 12px; white-space: normal');
+      popup.appendChild(none);
+    }
+    popupItem('\u21bb Refresh list', false, () => send({ type: 'midiRefresh' }));
+  };
+  const segStyle = (on) => 'height: 30px; padding: 0 11px; border: 0; font-size: 12px; ' + (on ? 'background: #15171b; color: #e9e2d6; font-weight: 700;' : 'background: #c9ced3; color: #2a2d33;');
+  const midiVals = (accent) => {
+    const m = state.midi || { standalone: false, channel: 0, pc: true, learn: -1, map: [] };
+    const learning = m.learn >= 0;
+    const pick = state.midiPick >= 0 ? controlOf(state.midiPick) : null;
+    const pickIsSwitch = !!pick && pick[3] === 1;
+    const rows = (m.map || []).map(([cc, idx, hold]) => {
+      const c = controlOf(idx);
+      return {
+        cc: 'CC ' + cc, name: controlName(idx), isSwitch: !!c && c[3] === 1, mode: hold ? 'Hold' : 'Toggle',
+        toggleMode: () => send({ type: 'midiMode', cc, hold: !hold }),
+        remove: () => send({ type: 'midiRemove', cc })
+      };
+    }).sort((a, b) => parseInt(a.cc.slice(3)) - parseInt(b.cc.slice(3)));
+    const recent = Date.now() - state.midiActivityAt < 400;
+    const v = {
+      showDevice: !!m.stand)DKUI",
+    R"DKUI(alone,
+      hostNote: m.standalone ? '' : 'In Reaper, MIDI reaches the plugin from the track: arm the track, set its input to your MIDI controller (or All MIDI inputs) and turn on monitoring. Use MIDI channel 1.',
+      deviceText: m.standalone ? ((m.device || 'Off') === 'Off' ? 'Off (pick your controller)' : m.device + (m.deviceOpen ? '' : ' (not found)')) : '',
+      pickDevice: (e) => deviceMenu(e),
+      channelText: m.channel ? 'Ch ' + m.channel : 'Omni',
+      chPrev: () => send({ type: 'midiSettings', channel: ((m.channel || 0) + 16) % 17 }),
+      chNext: () => send({ type: 'midiSettings', channel: ((m.channel || 0) + 1) % 17 }),
+      pcOptions: [['On', true], ['Off', false]].map(([label, val]) => ({ label, pick: () => send({ type: 'midiSettings', pc: val }), style: segStyle(!!m.pc === val) })),
+      pcHelp: 'Program change 1 to ' + FACTORY.length + ' load the factory presets, ' + (FACTORY.length + 1) + ' and up your own presets.',
+      activity: state.midiActivity ? 'Last received: ' + state.midiActivity : 'Nothing received yet',
+      activityColor: recent ? '#6fbf73' : (state.midiActivity ? '#3d6b40' : '#4a5158'),
+      pickText: pick ? pick[0] + ' \u00b7 ' + pick[1] : 'Pick a knob or switch\u2026',
+      pickIsSwitch,
+      pickControl: (e) => controlMenu(e),
+      modeOptions: [['Toggle', false], ['Hold', true]].map(([label, val]) => ({ label, pick: () => { state.midiHold = val; if (instance) instance.forceUpdate(); }, style: segStyle(state.midiHold === val) })),
+      learnText: learning ? 'Cancel' : 'Learn',
+      learn: () => {
+        if (learning) send({ type: 'midiLearn', idx: -1 });
+        else if (state.midiPick >= 0) send({ type: 'midiLearn', idx: state.midiPick, hold: pickIsSwitch && state.midiHold });
+      },
+      learnStyle: 'height: 34px; padding: 0 16px; border: 3px solid #0b0b0c; border-radius: 5px; box-shadow: 2px 2px 0 #0b0b0c; font-family: \'Cinzel\', Georgia, serif; font-weight: 700; font-size: 13px; '
+        + (learning ? 'background: #e5484d; color: #15171b;' : state.midiPick >= 0 ? 'background: ' + accent + '; color: #15171b;' : 'background: #6c7379; color: #2a2d33;'),
+      status: learning ? 'Listening for ' + controlName(m.learn) + '\u2026 move a knob or press a footswitch on your controller.'
+        : (state.midiPick >= 0 ? 'Click Learn, then move a knob or press a footswitch on your controller.' : 'Pick a control, click Learn, then move a knob or press a footswitch on your controller.'),
+      rows,
+      clear: () => send({ type: 'midiClear' })
+    };
+    v.empty = rows.length === 0;
+    v.hasRows = !v.empty;
+    return v;
+  };
+  const audioVals = (old) => {
+    const a = state.audio;
+    if (!a) return old;
+    const ms = (n) => (a.sr > 0 ? ' (' + (n / a.sr * 1000).toFixed(1) + ' ms)' : '');
+    if (!a.standalone) {
+      return Object.assign({}, old, {
+        rows: [{ label: 'Sample rate', value: a.sr + ' Hz' }, { label: 'Block size', value: a.block + ' samples' + ms(a.block) }],
+        canOpen: false, open: () => {},
+        note: 'Inside Reaper (or any DAW) the audio interface, the ASIO driver and the buffer size are set in the DAW. In Reaper: Options \u203a Preferences \u203a Audio \u203a Device.'
+      });
+    }
+    const asio = a.driver === 'ASIO';
+    const rows = [{ label: 'Driver', value: a.driver || '\u2013' }];
+    if (asio) rows.push({ label: 'Interface', value: a.outDev || '\u2013' });
+    else { rows.push({ label: 'Input device', value: a.inDev || '\u2013' }); rows.push({ label: 'Output device', value: a.outDev || '\u2013' }); }
+    rows.push({ label: 'Guitar input', value: 'Input ' + (a.in1 || 1) });
+    rows.push({ label: 'Outputs', value: (a.out1 || 1) + ' + ' + (a.out2 || 2) });
+    rows.push({ label: 'Sample rate', value: a.sr + ' Hz' });
+    rows.push({ label: 'Buffer size', value: (a.buffer || a.block) + ' samples' + ms(a.buffer || a.block) });
+    return Object.assign({}, old, { rows, canOpen: true, open: () => send({ type: 'audioSettings' }) });
+  };
+
   // ---- Tuner ---------------------------------------------------------------------------
   const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   const tunerFields = (hz, ref, mute, accent) => {
@@ -1932,6 +2211,19 @@ const DK = (() => {
     } else if (msg.type === 'modelList' || msg.type === 'irList') {
       const key = msg.type === 'modelList' ? 'models' : 'irs';
       state[key] = (msg.reset ? [] : state[key]).concat(msg.items || []);
+    } else if (msg.type === 'midi') {
+      state.midi = msg;
+    } else if (msg.type === 'midiActivity') {
+      state.midiActivity = msg.text || '';
+      state.midiActivityAt = Date.now();
+      if (instance && (instance.state || {}).view === 'settings') instance.forceUpdate();
+      return;
+    } else if (msg.type === 'midiPC') {
+      const list = allPresets();
+      if (msg.n >= 0 && msg.n < list.length) loadPreset(list[msg.n]);
+      return;
+    } else if (msg.type === 'audio') {
+      state.audio = msg;
     } else if (msg.type === 'presetList') {
       state.userPresets = (msg.reset ? [] : state.userPresets).concat(msg.items || []);
     } else if (msg.type === 'tuner') {
@@ -2025,6 +2317,10 @@ const DK = (() => {
       if (state.ir && state.irs.length && state.irIdx >= 0) {
         v.engine.irText = state.irs[state.irIdx].n + '  \u00b7 ' + (state.irIdx + 1) + ' / ' + state.irs.length;
       }
+      if (plugin) {
+        v.midi = midiVals(v.accent || '#d9b46a');
+        v.audio = audioVals(v.audio);
+      }
       v.preset = {
         name: state.preset,
         prev: () => stepPreset(-1),
@@ -2035,12 +2331,12 @@ const DK = (() => {
       if (state.live) {
         const st = this.state || {};
         const opt = st.opt || {};
-        const t = tunerFields(state.tunerHz, Number(opt.ref || 440), (opt.mute || 'On') === 'On', v.accent || '#d9b46a');
+        const t = tunerFields(state.tunerHz, Number(opt.ref || 440), ()DKUI",
+    R"DKUI(opt.mute || 'On') === 'On', v.accent || '#d9b46a');
         v.tuner = Object.assign({}, v.tuner, t);
         v.footerTuner = t.footer;
         // Diagnostics: what the sound engine has switched on, and what the pedals before the amp do to the level
-        const NICE = { pitch: 'Pitch', wah: 'Widow', wtrash: 'Trash')DKUI",
-    R"DKUI(, comp: 'Comp', drive: 'Drive', boost: 'Boost', phaser: 'Phaser', chorus: 'Chorus', flanger: 'Flanger', doubler: 'Doubler', schorus: 'St.Chorus', delay: 'Delay', reverb: 'Reverb' };
+        const NICE = { pitch: 'Pitch', wah: 'Widow', wtrash: 'Trash', comp: 'Comp', drive: 'Drive', boost: 'Boost', phaser: 'Phaser', chorus: 'Chorus', flanger: 'Flanger', doubler: 'Doubler', schorus: 'St.Chorus', delay: 'Delay', reverb: 'Reverb' };
         const onNames = (state.engineOn || '').split(',').filter(Boolean).map((k) => NICE[k] || k);
         const pre = typeof state.preDb === 'number' ? ' \u00b7 pre-amp ' + (state.preDb >= 0 ? '+' : '') + state.preDb.toFixed(1) + ' dB' : '';
         v.footerInfo = 'Engine on: ' + (onNames.length ? onNames.join(', ') : 'none') + pre;

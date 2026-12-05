@@ -11,7 +11,9 @@
 #include "Colors.h"
 #include "ToneStack.h"
 #include "DKEffects.h"
+#include <array>
 #include <atomic>
+#include <memory>
 #include <chrono>
 
 #include "IPlug_include_in_plug_hdr.h"
@@ -235,6 +237,10 @@ public:
   void OnParamChange(int paramIdx) override;
   void OnParamChangeUI(int paramIdx, iplug::EParamSource source) override;
   bool OnMessage(int msgTag, int ctrlTag, int dataSize, const void* pData) override;
+  // MIDI control: from the DAW (VST3) through ProcessMidiMsg, or in the standalone app from
+  // the MIDI device picked in the GUI's Settings > MIDI page (raw bytes through DKMidiBytes).
+  void ProcessMidiMsg(const iplug::IMidiMsg& msg) override;
+  void DKMidiBytes(const unsigned char* bytes, size_t size);
 
 private:
   // Allocates mInputPointers and mOutputPointers
@@ -305,6 +311,16 @@ private:
   void _SavePreset(const std::string& name);
   void _LoadPreset(const std::string& name);
   void _SendFileListToWeb(bool isModel);
+  // MIDI (Settings > MIDI) and audio device info (Settings > Audio device)
+  void _MidiInit();
+  void _MidiCC(int cc, int value);
+  void _MidiApply();
+  void _MidiLoad();
+  void _MidiSave() const;
+  void _MidiSendToWeb();
+  void _MidiOpenDevice(const std::string& name);
+  std::vector<std::string> _MidiDeviceNames() const;
+  void _SendAudioInfoToWeb(bool force);
 
   // Update all controls that depend on a model
   void _UpdateControlsFromModel();
@@ -398,5 +414,28 @@ private:
   bool mTunerOdd = false;
   std::chrono::steady_clock::time_point mTunerLast;
   void _ProcessChopper(iplug::sample** buffers, size_t numChannels, size_t numFrames);
+  // MIDI control. The map and the incoming values are atomics: MIDI arrives on the audio thread
+  // (or RtMidi's thread), and OnIdle applies it to the parameters.
+  static constexpr int kMidiOff = -1;
+  std::array<std::atomic<int>, 128> mMidiParam;   // parameter index learned for each CC, or kMidiOff
+  std::array<std::atomic<int>, 128> mMidiMode;    // switches: 0 = toggle on each press, 1 = on while held
+  std::array<std::atomic<int>, 128> mMidiPending; // latest value not yet applied, or -1
+  std::array<std::atomic<int>, 128> mMidiPresses; // toggle presses not yet applied
+  std::array<std::atomic<bool>, 128> mMidiDown;
+  std::atomic<int> mMidiLearn{kMidiOff};          // parameter waiting for a CC (MIDI learn), or kMidiOff
+  std::atomic<int> mMidiLearnMode{0};
+  std::atomic<int> mMidiChannel{0};               // 0 = any channel, else 1..16
+  std::atomic<bool> mMidiProgramChange{true};     // program change messages pick presets
+  std::atomic<int> mMidiPCPending{-1};
+  std::atomic<int> mMidiLastCC{-1};
+  std::atomic<int> mMidiLastValue{0};
+  std::atomic<int> mMidiLastKind{0};              // 1 = CC, 2 = program change
+  std::atomic<int> mMidiSeq{0};
+  int mMidiSeqSent = 0;
+  std::atomic<bool> mMidiChanged{false};          // a CC was learned: save and tell the GUI
+  std::string mMidiDevice = "Off";                // standalone app only
+  std::shared_ptr<void> mMidiIn;                  // standalone app only: the open MIDI input (RtMidiIn)
+  std::string mAudioInfoSent;
+  std::chrono::steady_clock::time_point mAudioInfoLast;
   float mDKWindowScale = 1.0f; // Small / Medium / Large window, picked from the GUI's right-click menu
 };

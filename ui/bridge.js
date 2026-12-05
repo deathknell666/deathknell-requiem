@@ -28,7 +28,8 @@ const DK = (() => {
   const gateFromEngine = (n) => clamp(((-100 + 100 * n) + 90) / 70);
 
   const state = { model: '', ir: '', inLvl: 0, outLvl: 0, live: false, models: [], modelIdx: -1, irs: [], irIdx: -1,
-    tunerHz: 0, tunerSmooth: 0, userPresets: [], preset: 'Empty Grave' };
+    tunerHz: 0, tunerSmooth: 0, userPresets: [], preset: 'Empty Grave',
+    audio: null, midi: null, midiActivity: '', midiActivityAt: 0, midiPick: -1, midiHold: false };
   const tunerSent = { on: null, mute: null };
 
   // Capture tone types (from the .nam file's metadata), in the order the plugin sorts them
@@ -248,6 +249,136 @@ const DK = (() => {
   };
   document.addEventListener('mousedown', (e) => { if (popup && !popup.contains(e.target)) closePopup(); });
 
+  // ---- MIDI ----------------------------------------------------------------------------
+  // Every control a MIDI controller can drive, in signal-chain order: [group, name, param index, kind]
+  // (kind: 0 knob, 1 switch, 2 three-way switch)
+  const GROUP = (key) => {
+    const pre = key.split('_')[0];
+    return ({ pitch: 'Knell Shift', wah: 'Weeping Widow', wtrash: 'Bonegrinder', wr: 'Bonegrinder', wOct: 'Bonegrinder', comp: 'Casket',
+      drive: 'Gravedigger', boost: 'Resurrect', phaser: 'Phantom', chorus: 'Choir', flanger: 'Vortex', pres: 'Amp', eq: 'EQ', c: 'Cab',
+      doubler: 'Doubler', dbl: 'Doubler', schorus: 'Twin Spirits', delay: 'Echo Tomb', reverb: 'Catacomb', fx: 'FX', gateHard: 'Toll Gate', m: 'Master' })[pre] || 'Other';
+  };
+  const NAME = { wah_Pedal: 'Treadle', wtrash: 'Trash on/off', wr_Detune: 'Detune', wr_Square: 'Square', wr_Octave: 'Octave', wOct: 'Octave mode',
+    pres: 'Presence', eq_lc: 'Low cut', eq_lo: 'Low', eq_lm: 'Low mid', eq_hm: 'High mid', eq_hi: 'High', eq_hc: 'High cut',
+    c_mix: 'Mix', c_lvl: 'Level', c_room: 'Room', dbl_Delay: 'L/R delay', fx_Volume: 'Volume', gateHard: 'Hard / soft', m_In: 'Input', m_Out: 'Output',
+    drive_Drive: 'Drive', boost_Gain: 'Gain', flanger_Fdbk: 'Feedback', delay_Fdbk: 'Feedback' };
+  const midiControls = () => {
+    const list = [
+      ['Toll Gate', 'On/Off', P.gateActive, 1], ['Toll Gate', 'Gate', P.gateThreshold, 0],
+      ['Bonegrinder', 'Chop footswitch', P.chopActive, 1], ['Bonegrinder', 'Speed', P.chopRate, 0],
+      ['Amp', 'Input', P.input, 0], ['Amp', 'Bass', P.bass, 0], ['Amp', 'Mid', P.mid, 0], ['Amp', 'Treble', P.treble, 0], ['Amp', 'Output', P.output, 0],
+      ['Cab', 'On/Off', P.irOn, 1]
+    ];
+    DKP.forEach(([key, , type], i) => {
+      const name = NAME[key] || (type === 1 ? 'On/Off' : (key.split('_')[1] || key));
+      list.push([GROUP(key), name, DK_FIRST + i, type]);
+    });
+    const ORDER = ['Toll Gate', 'Knell Shift', 'Weeping Widow', 'Bonegrinder', 'Casket', 'Gravedigger', 'Resurrect', 'Phantom', 'Choir', 'Vortex',
+      'Amp', 'EQ', 'Cab', 'Doubler', 'Twin Spirits', 'Echo Tomb', 'Catacomb', 'FX', 'Master', 'Other'];
+    return list.sort((a, b) => ORDER.indexOf(a[0]) - ORDER.indexOf(b[0]));
+  };
+  const controlOf = (idx) => midiControls().find((c) => c[2] === idx);
+  const controlName = (idx) => { const c = controlOf(idx); return c ? c[0] + ' · ' + c[1] : 'Control ' + idx; };
+  const zoomOf = () => parseFloat((document.getElementById('app') || {}).style?.zoom || '1') || 1;
+  const controlMenu = (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const zoom = zoomOf();
+    popupBox(r.left * zoom, (r.bottom + 4) * zoom, 300);
+    let group = '';
+    midiControls().forEach(([g, name, idx, kind]) => {
+      if (g !== group) { group = g; popupHead(g.toUpperCase()); }
+      popupItem(name, idx === state.midiPick, () => {
+        state.midiPick = idx;
+        state.midiHold = idx === P.chopActive; // the chop footswitch works while held
+        if (instance) instance.forceUpdate();
+      });
+    });
+  };
+  const deviceMenu = (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const zoom = zoomOf();
+    popupBox(r.left * zoom, (r.bottom + 4) * zoom, 300);
+    const m = state.midi || {};
+    popupHead('MIDI CONTROLLER');
+    popupItem('Off', (m.device || 'Off') === 'Off', () => send({ type: 'midiSettings', device: 'Off' }));
+    (m.devices || []).forEach((d) => popupItem(d, d === m.device, () => send({ type: 'midiSettings', device: d })));
+    if (!(m.devices || []).length) {
+      const none = document.createElement('div');
+      none.textContent = 'No MIDI controller found. Plug it in, then click Refresh.';
+      none.setAttribute('style', 'padding: 4px 14px 8px; color: #6c7379; font-size: 12px; white-space: normal');
+      popup.appendChild(none);
+    }
+    popupItem('↻ Refresh list', false, () => send({ type: 'midiRefresh' }));
+  };
+  const segStyle = (on) => 'height: 30px; padding: 0 11px; border: 0; font-size: 12px; ' + (on ? 'background: #15171b; color: #e9e2d6; font-weight: 700;' : 'background: #c9ced3; color: #2a2d33;');
+  const midiVals = (accent) => {
+    const m = state.midi || { standalone: false, channel: 0, pc: true, learn: -1, map: [] };
+    const learning = m.learn >= 0;
+    const pick = state.midiPick >= 0 ? controlOf(state.midiPick) : null;
+    const pickIsSwitch = !!pick && pick[3] === 1;
+    const rows = (m.map || []).map(([cc, idx, hold]) => {
+      const c = controlOf(idx);
+      return {
+        cc: 'CC ' + cc, name: controlName(idx), isSwitch: !!c && c[3] === 1, mode: hold ? 'Hold' : 'Toggle',
+        toggleMode: () => send({ type: 'midiMode', cc, hold: !hold }),
+        remove: () => send({ type: 'midiRemove', cc })
+      };
+    }).sort((a, b) => parseInt(a.cc.slice(3)) - parseInt(b.cc.slice(3)));
+    const recent = Date.now() - state.midiActivityAt < 400;
+    const v = {
+      showDevice: !!m.standalone,
+      hostNote: m.standalone ? '' : 'In Reaper, MIDI reaches the plugin from the track: arm the track, set its input to your MIDI controller (or All MIDI inputs) and turn on monitoring. Use MIDI channel 1.',
+      deviceText: m.standalone ? ((m.device || 'Off') === 'Off' ? 'Off (pick your controller)' : m.device + (m.deviceOpen ? '' : ' (not found)')) : '',
+      pickDevice: (e) => deviceMenu(e),
+      channelText: m.channel ? 'Ch ' + m.channel : 'Omni',
+      chPrev: () => send({ type: 'midiSettings', channel: ((m.channel || 0) + 16) % 17 }),
+      chNext: () => send({ type: 'midiSettings', channel: ((m.channel || 0) + 1) % 17 }),
+      pcOptions: [['On', true], ['Off', false]].map(([label, val]) => ({ label, pick: () => send({ type: 'midiSettings', pc: val }), style: segStyle(!!m.pc === val) })),
+      pcHelp: 'Program change 1 to ' + FACTORY.length + ' load the factory presets, ' + (FACTORY.length + 1) + ' and up your own presets.',
+      activity: state.midiActivity ? 'Last received: ' + state.midiActivity : 'Nothing received yet',
+      activityColor: recent ? '#6fbf73' : (state.midiActivity ? '#3d6b40' : '#4a5158'),
+      pickText: pick ? pick[0] + ' · ' + pick[1] : 'Pick a knob or switch…',
+      pickIsSwitch,
+      pickControl: (e) => controlMenu(e),
+      modeOptions: [['Toggle', false], ['Hold', true]].map(([label, val]) => ({ label, pick: () => { state.midiHold = val; if (instance) instance.forceUpdate(); }, style: segStyle(state.midiHold === val) })),
+      learnText: learning ? 'Cancel' : 'Learn',
+      learn: () => {
+        if (learning) send({ type: 'midiLearn', idx: -1 });
+        else if (state.midiPick >= 0) send({ type: 'midiLearn', idx: state.midiPick, hold: pickIsSwitch && state.midiHold });
+      },
+      learnStyle: 'height: 34px; padding: 0 16px; border: 3px solid #0b0b0c; border-radius: 5px; box-shadow: 2px 2px 0 #0b0b0c; font-family: \'Cinzel\', Georgia, serif; font-weight: 700; font-size: 13px; '
+        + (learning ? 'background: #e5484d; color: #15171b;' : state.midiPick >= 0 ? 'background: ' + accent + '; color: #15171b;' : 'background: #6c7379; color: #2a2d33;'),
+      status: learning ? 'Listening for ' + controlName(m.learn) + '… move a knob or press a footswitch on your controller.'
+        : (state.midiPick >= 0 ? 'Click Learn, then move a knob or press a footswitch on your controller.' : 'Pick a control, click Learn, then move a knob or press a footswitch on your controller.'),
+      rows,
+      clear: () => send({ type: 'midiClear' })
+    };
+    v.empty = rows.length === 0;
+    v.hasRows = !v.empty;
+    return v;
+  };
+  const audioVals = (old) => {
+    const a = state.audio;
+    if (!a) return old;
+    const ms = (n) => (a.sr > 0 ? ' (' + (n / a.sr * 1000).toFixed(1) + ' ms)' : '');
+    if (!a.standalone) {
+      return Object.assign({}, old, {
+        rows: [{ label: 'Sample rate', value: a.sr + ' Hz' }, { label: 'Block size', value: a.block + ' samples' + ms(a.block) }],
+        canOpen: false, open: () => {},
+        note: 'Inside Reaper (or any DAW) the audio interface, the ASIO driver and the buffer size are set in the DAW. In Reaper: Options › Preferences › Audio › Device.'
+      });
+    }
+    const asio = a.driver === 'ASIO';
+    const rows = [{ label: 'Driver', value: a.driver || '–' }];
+    if (asio) rows.push({ label: 'Interface', value: a.outDev || '–' });
+    else { rows.push({ label: 'Input device', value: a.inDev || '–' }); rows.push({ label: 'Output device', value: a.outDev || '–' }); }
+    rows.push({ label: 'Guitar input', value: 'Input ' + (a.in1 || 1) });
+    rows.push({ label: 'Outputs', value: (a.out1 || 1) + ' + ' + (a.out2 || 2) });
+    rows.push({ label: 'Sample rate', value: a.sr + ' Hz' });
+    rows.push({ label: 'Buffer size', value: (a.buffer || a.block) + ' samples' + ms(a.buffer || a.block) });
+    return Object.assign({}, old, { rows, canOpen: true, open: () => send({ type: 'audioSettings' }) });
+  };
+
   // ---- Tuner ---------------------------------------------------------------------------
   const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   const tunerFields = (hz, ref, mute, accent) => {
@@ -288,6 +419,19 @@ const DK = (() => {
     } else if (msg.type === 'modelList' || msg.type === 'irList') {
       const key = msg.type === 'modelList' ? 'models' : 'irs';
       state[key] = (msg.reset ? [] : state[key]).concat(msg.items || []);
+    } else if (msg.type === 'midi') {
+      state.midi = msg;
+    } else if (msg.type === 'midiActivity') {
+      state.midiActivity = msg.text || '';
+      state.midiActivityAt = Date.now();
+      if (instance && (instance.state || {}).view === 'settings') instance.forceUpdate();
+      return;
+    } else if (msg.type === 'midiPC') {
+      const list = allPresets();
+      if (msg.n >= 0 && msg.n < list.length) loadPreset(list[msg.n]);
+      return;
+    } else if (msg.type === 'audio') {
+      state.audio = msg;
     } else if (msg.type === 'presetList') {
       state.userPresets = (msg.reset ? [] : state.userPresets).concat(msg.items || []);
     } else if (msg.type === 'tuner') {
@@ -380,6 +524,10 @@ const DK = (() => {
       }
       if (state.ir && state.irs.length && state.irIdx >= 0) {
         v.engine.irText = state.irs[state.irIdx].n + '  \u00b7 ' + (state.irIdx + 1) + ' / ' + state.irs.length;
+      }
+      if (plugin) {
+        v.midi = midiVals(v.accent || '#d9b46a');
+        v.audio = audioVals(v.audio);
       }
       v.preset = {
         name: state.preset,
