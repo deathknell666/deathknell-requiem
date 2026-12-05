@@ -298,6 +298,7 @@ const DK = (() => {
     } else if (msg.type === 'meters') {
       state.inLvl = msg.in || 0;
       state.outLvl = msg.out || 0;
+      state.gateGR = msg.gate || 0; // gate gain reduction in dB: 0 = open, very negative = shut
       return; // the GUI's animation timer redraws meters
     }
     if (instance) instance.forceUpdate();

@@ -373,6 +373,8 @@ private:
   std::atomic<bool> mWebFilesDirty = false;
   std::atomic<float> mWebInPeak = 0.0f;
   std::atomic<float> mWebOutPeak = 0.0f;
+  // Noise gate state for the GUI: deepest gain reduction (dB, 0 = fully open) since the last send
+  std::atomic<float> mWebGateGR = 0.0f;
   std::vector<DKFile> mModelList, mIRList;
   std::string mModelListDir, mIRListDir;
   bool mWebForceRescan = false;

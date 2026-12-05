@@ -404,6 +404,16 @@ void NeuralAmpModeler::ProcessBlock(iplug::sample** inputs, iplug::sample** outp
     mNoiseGateTrigger.SetParams(triggerParams);
     mNoiseGateTrigger.SetSampleRate(sampleRate);
     triggerOutput = mNoiseGateTrigger.Process(mInputPointers, numChannelsInternal, numFrames);
+    // Tell the GUI how shut the gate really is, so the Toll Gate animation follows it
+    const auto gr = mNoiseGateTrigger.GetGainReductionDB();
+    if (!gr.empty() && !gr[0].empty())
+    {
+      float deepest = 0.0f;
+      for (const auto v : gr[0])
+        deepest = std::min(deepest, (float)v);
+      if (deepest < mWebGateGR.load())
+        mWebGateGR = deepest;
+    }
   }
 
   // Pitch, wah, Wraith fuzz and the pedals, before the amp
@@ -530,8 +540,9 @@ void NeuralAmpModeler::OnIdle()
     _RunTuner();
     const float inPeak = mWebInPeak.exchange(0.0f);
     const float outPeak = mWebOutPeak.exchange(0.0f);
+    const float gateGR = mWebGateGR.exchange(0.0f);
     std::stringstream ss;
-    ss << "{\"type\":\"meters\",\"in\":" << inPeak << ",\"out\":" << outPeak << "}";
+    ss << "{\"type\":\"meters\",\"in\":" << inPeak << ",\"out\":" << outPeak << ",\"gate\":" << gateGR << "}";
     _SendToWeb(ss.str());
   }
 
