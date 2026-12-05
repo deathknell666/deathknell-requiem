@@ -10,10 +10,24 @@
 
 #include "Colors.h"
 #include "ToneStack.h"
+#include "DKEffects.h"
+#include "DKAmp.h"
+#include <array>
+#include <atomic>
+#include <memory>
+#include <chrono>
 
 #include "IPlug_include_in_plug_hdr.h"
 #include "ISender.h"
 
+
+namespace iplug
+{
+namespace igraphics
+{
+class IWebViewControl;
+}
+} // namespace iplug
 
 const int kNumPresets = 1;
 // The plugin is mono inside
@@ -47,7 +61,13 @@ enum EParams
   kInputCalibrationLevel,
   kOutputMode,
   kSlim,
-  kNumParams
+  // Deathknell Requiem: Wraith chopper (rhythmic on/off, synced to the host tempo)
+  kChopActive,
+  kChopRate,
+  // Deathknell Requiem: every other pedal, the EQ and the FX (one parameter per row of
+  // dk::kDKParams in DKEffects.h)
+  kDKFirst,
+  kNumParams = kDKFirst + dk::kNumDKParams
 };
 
 const int numKnobs = 6;
@@ -196,6 +216,12 @@ private:
 class NeuralAmpModeler final : public iplug::Plugin
 {
 public:
+  struct DKFile
+  {
+    std::string path;
+    std::string name;
+    std::string type; // capture tone type (clean, crunch, ...); empty for IRs
+  };
   NeuralAmpModeler(const iplug::InstanceInfo& info);
   ~NeuralAmpModeler();
 
@@ -205,12 +231,18 @@ public:
 
   bool SerializeState(iplug::IByteChunk& chunk) const override;
   int UnserializeState(const iplug::IByteChunk& chunk, int startPos) override;
+  bool _SerializeStateLegacy(iplug::IByteChunk& chunk) const; // the original plugin's format (unused)
   void OnUIOpen() override;
+  void OnUIClose() override;
   bool OnHostRequestingSupportedViewConfiguration(int width, int height) override { return true; }
 
   void OnParamChange(int paramIdx) override;
   void OnParamChangeUI(int paramIdx, iplug::EParamSource source) override;
   bool OnMessage(int msgTag, int ctrlTag, int dataSize, const void* pData) override;
+  // MIDI control: from the DAW (VST3) through ProcessMidiMsg, or in the standalone app from
+  // the MIDI device picked in the GUI's Settings > MIDI page (raw bytes through DKMidiBytes).
+  void ProcessMidiMsg(const iplug::IMidiMsg& msg) override;
+  void DKMidiBytes(const unsigned char* bytes, size_t size);
 
 private:
   // Allocates mInputPointers and mOutputPointers
@@ -263,6 +295,36 @@ private:
   int _UnserializeStateWithKnownVersion(const iplug::IByteChunk& chunk, int startPos);
   // Hopefully 0.7.3-0.7.8, but no gurantees
   int _UnserializeStateWithUnknownVersion(const iplug::IByteChunk& chunk, int startPos);
+
+  // Deathknell Requiem web GUI (see ui/ and DKRequiemUI.h)
+  void _LoadWebUI(iplug::igraphics::IWebViewControl* pWebView);
+  void _OnWebMessage(const char* jsonStr);
+  void _SendToWeb(const std::string& json);
+  void _SendFullStateToWeb();
+  void _SendFilesToWeb();
+  // Folder browsing: the captures / IRs next to the loaded file, so the GUI's arrows can step through them.
+  void _RefreshFileLists(bool force);
+  void _StepFile(bool isModel, int delta);
+  void _PickFile(bool isModel, int index);
+  // Tuner and presets
+  void _RunTuner();
+  std::string _PresetFolder(bool create) const;
+  void _SendPresetListToWeb();
+  void _SavePreset(const std::string& name);
+  void _LoadPreset(const std::string& name);
+  bool _ApplyPresetFile(const std::string& path, nlohmann::json* pOut);
+  void _ImportPreset();
+  void _SendFileListToWeb(bool isModel);
+  // MIDI (Settings > MIDI) and audio device info (Settings > Audio device)
+  void _MidiInit();
+  void _MidiCC(int cc, int value);
+  void _MidiApply();
+  void _MidiLoad();
+  void _MidiSave() const;
+  void _MidiSendToWeb();
+  void _MidiOpenDevice(const std::string& name);
+  std::vector<std::string> _MidiDeviceNames() const;
+  void _SendAudioInfoToWeb(bool force);
 
   // Update all controls that depend on a model
   void _UpdateControlsFromModel();
@@ -324,4 +386,70 @@ private:
   std::unordered_map<std::string, double> mNAMParams = {{"Input", 0.0}, {"Output", 0.0}};
 
   NAMSender mInputSender, mOutputSender;
+
+  // Web GUI state
+  iplug::igraphics::IWebViewControl* mWebView = nullptr;
+  bool mWebReady = false;
+  std::atomic<bool> mWebFilesDirty = false;
+  std::atomic<float> mWebInPeak = 0.0f;
+  std::atomic<float> mWebOutPeak = 0.0f;
+  // Noise gate state for the GUI: deepest gain reduction (dB, 0 = fully open) since the last send
+  std::atomic<float> mWebGateGR = 0.0f;
+  // Diagnostics for the GUI's footer: signal energy going into and coming out of the pre-amp pedals
+  std::atomic<double> mWebPreIn = 0.0, mWebPreOut = 0.0;
+  std::vector<DKFile> mModelList, mIRList;
+  std::string mModelListDir, mIRListDir;
+  bool mWebForceRescan = false;
+  // Chopper state (audio thread only)
+  double mChopPhase = 0.0; // 0..1 through one step
+  double mChopGain = 1.0; // smoothed gain, so the cuts don't click
+  bool mChopWasActive = false;
+  // Pedals, EQ and FX (DKEffects.h)
+  dk::FxChain mDK;
+  // Built-in amps (one per channel), tone controls for a loaded capture, built-in cabinet
+  dk::Amp mAmps[3];
+  dk::CaptureTone mCaptureTone;
+  dk::Cab mCab;
+  int mAmpPlaying = -1;
+  std::vector<iplug::sample> mDKPre, mDKCab, mDKL, mDKR, mDKAmp;
+  iplug::sample* mDKPrePtr[1] = {nullptr};
+  // Tuner: the audio thread writes the input (at half the sample rate) into a ring; OnIdle finds the pitch
+  static constexpr size_t kTunerRingSize = 8192;
+  std::vector<float> mTunerRing = std::vector<float>(kTunerRingSize, 0.0f);
+  std::atomic<size_t> mTunerWrite{0};
+  std::atomic<bool> mTunerOn{false};
+  std::atomic<bool> mTunerMute{true};
+  float mTunerHalf = 0.0f;
+  bool mTunerOdd = false;
+  std::chrono::steady_clock::time_point mTunerLast;
+  void _ProcessChopper(iplug::sample** buffers, size_t numChannels, size_t numFrames);
+  // MIDI control. The map and the incoming values are atomics: MIDI arrives on the audio thread
+  // (or RtMidi's thread), and OnIdle applies it to the parameters.
+  static constexpr int kMidiOff = -1;
+  std::array<std::atomic<int>, 128> mMidiParam;   // parameter index learned for each CC, or kMidiOff
+  std::array<std::atomic<int>, 128> mMidiMode;    // switches: 0 = toggle on each press, 1 = on while held
+  std::array<std::atomic<int>, 128> mMidiPending; // latest value not yet applied, or -1
+  std::array<std::atomic<int>, 128> mMidiPresses; // toggle presses not yet applied
+  std::array<std::atomic<bool>, 128> mMidiDown;
+  std::atomic<int> mMidiLearn{kMidiOff};          // parameter waiting for a CC (MIDI learn), or kMidiOff
+  std::atomic<int> mMidiLearnMode{0};
+  std::atomic<int> mMidiChannel{0};               // 0 = any channel, else 1..16
+  std::atomic<bool> mMidiProgramChange{true};     // program change messages pick presets
+  std::atomic<int> mMidiPCPending{-1};
+  std::atomic<int> mMidiLastCC{-1};
+  std::atomic<int> mMidiLastValue{0};
+  std::atomic<int> mMidiLastKind{0};              // 1 = CC, 2 = program change
+  std::atomic<int> mMidiSeq{0};
+  int mMidiSeqSent = 0;
+  std::atomic<bool> mMidiChanged{false};          // a CC was learned: save and tell the GUI
+  std::string mMidiDevice = "Off";                // standalone app only
+  std::shared_ptr<void> mMidiIn;                  // standalone app only: the open MIDI input (RtMidiIn)
+  std::string mAudioInfoSent;
+  std::chrono::steady_clock::time_point mAudioInfoLast;
+  // Three amp channels (Clean, Heavy Rhythm, Lead), each with its own capture. The one that
+  // plays is the "slot" parameter; switching loads that channel's capture.
+  WDL_String mSlotPaths[3];
+  int mActiveSlot = 1;
+  void _UpdateAmpSlot();
+  float mDKWindowScale = 1.0f; // Small / Medium / Large window, picked from the GUI's right-click menu
 };

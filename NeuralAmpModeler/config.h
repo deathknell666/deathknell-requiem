@@ -22,13 +22,19 @@
 
 #define PLUG_LATENCY 0
 #define PLUG_TYPE 0
+// MIDI control: plugins get MIDI from the DAW; the standalone app opens the MIDI device picked
+// in the GUI (Settings > MIDI) itself, so its own audio settings window doesn't show MIDI.
+#ifdef APP_API
 #define PLUG_DOES_MIDI_IN 0
+#else
+#define PLUG_DOES_MIDI_IN 1
+#endif
 #define PLUG_DOES_MIDI_OUT 0
 #define PLUG_DOES_MPE 0
 #define PLUG_DOES_STATE_CHUNKS 0
 #define PLUG_HAS_UI 1
-#define PLUG_WIDTH 600
-#define PLUG_HEIGHT 400
+#define PLUG_WIDTH 935
+#define PLUG_HEIGHT 731
 #define PLUG_FPS 60
 #define PLUG_SHARED_RESOURCES 0
 #define PLUG_HOST_RESIZE 0
