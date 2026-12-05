@@ -63,11 +63,7 @@ const DK = (() => {
     const on = Object.assign({ gate: true, cab: true }, st.on || {});
     const sk = 'a' + (st.slot ?? 1) + '_';
     const val = (id, def) => (vals[id] ?? def);
-    sendParam(P.input, inToEngine(val(sk + 'in', 0.5)));
-    sendParam(P.output, outToEngine(val(sk + 'out', 0.6)));
-    sendParam(P.bass, val(sk + 'bass', 0.45));
-    sendParam(P.mid, val(sk + 'mid', 0.6));
-    sendParam(P.treble, val(sk + 'treble', 0.55));
+    // (the amp's knobs are their own engine parameters now, one set per channel: a0_gain, a1_gain, ...)
     const g = val('gate_Gate', 0.5);
     sendParam(P.gateActive, on.gate && g >= 0.01 ? 1 : 0);
     if (g >= 0.01) sendParam(P.gateThreshold, gateToEngine(g));
@@ -85,6 +81,7 @@ const DK = (() => {
       else g = st[key] ?? def;
       if (type === 1) g = g ? 1 : 0;
       else if (type === 2) g = Math.max(0, Math.min(2, Math.round(g))) / 2;
+      else if (type === 3) g = Math.max(0, Math.min(5, Math.round(g))) / 5;
       sendParam(DK_FIRST + i, g);
     });
   };
@@ -98,12 +95,7 @@ const DK = (() => {
       const vals = Object.assign({}, s.vals || {});
       const on = Object.assign({}, s.on || {});
       const sk = 'a' + (s.slot ?? 1) + '_';
-      if (idx === P.input) vals[sk + 'in'] = inFromEngine(n);
-      else if (idx === P.output) vals[sk + 'out'] = outFromEngine(n);
-      else if (idx === P.bass) vals[sk + 'bass'] = n;
-      else if (idx === P.mid) vals[sk + 'mid'] = n;
-      else if (idx === P.treble) vals[sk + 'treble'] = n;
-      else if (idx === P.gateThreshold) vals.gate_Gate = Math.max(0.01, gateFromEngine(n));
+      if (idx === P.gateThreshold) vals.gate_Gate = Math.max(0.01, gateFromEngine(n));
       else if (idx === P.gateActive) on.gate = n >= 0.5;
       else if (idx === P.irOn) on.cab = n >= 0.5;
       else if (idx === P.chopRate) vals.wr_Speed = n;
@@ -113,7 +105,7 @@ const DK = (() => {
         if (scope === 0) on[key] = n >= 0.5;
         else if (scope === 1) vals[key] = n;
         else if (scope === 2) vals[sk + key] = n;
-        else return { [key]: type === 2 ? Math.round(n * 2) : n };
+        else return { [key]: type === 2 ? Math.round(n * 2) : type === 3 ? Math.round(n * 5) : n };
       }
       else return null;
       return { vals, on };
@@ -125,19 +117,19 @@ const DK = (() => {
   // Factory presets: only what differs from the defaults. Keys are the GUI keys of the pedals
   // (see DKP), plus gateDb (gate threshold, dB, or null for off), bass/mid/treble (0..10).
   const FACTORY = [
-    { name: 'Empty Grave', p: {} },
-    { name: 'Last Rites', p: { gateDb: -62, drive: 1, drive_Drive: 0.08, drive_Tone: 0.55, drive_Level: 0.9, eq_lc: 0.3, eq_lm: 0.44, eq_hm: 0.56, eq_hc: 0.82, pres: 0.56, doubler: 1, dbl_Delay: 0.3, reverb: 1, reverb_Size: 0.3, reverb_Decay: 0.25, reverb_Mix: 0.1 } },
-    { name: 'Funeral March', p: { gateDb: -65, drive: 1, drive_Drive: 0.45, drive_Tone: 0.45, drive_Level: 0.75, eq_lo: 0.62, eq_hi: 0.44, eq_hc: 0.7, delay: 1, delay_Time: 1 / 6, delay_Fdbk: 0.3, delay_Mix: 0.15, reverb: 1, reverb_Size: 0.85, reverb_Decay: 0.7, reverb_Mix: 0.25 } },
-    { name: 'Gravedigger Lead', p: { gateDb: -70, boost: 1, boost_Gain: 0.6, drive: 1, drive_Drive: 0.35, drive_Tone: 0.6, drive_Level: 0.8, eq_hm: 0.6, delay: 1, delay_Time: 2 / 6, delay_Fdbk: 0.35, delay_Mix: 0.22, reverb: 1, reverb_Size: 0.6, reverb_Mix: 0.15 } },
-    { name: 'Toll of Doom', p: { gateDb: -55, gateHard: 1, pitch: 1, pitch_Shift: 0, pitch_Mix: 0.5, boost: 1, boost_Gain: 0.4, eq_lc: 0.15, eq_lo: 0.6, eq_hc: 0.75 } },
-    { name: 'Whammy from the Crypt', p: { pitch: 1, pitch_Shift: 1, pitch_Mix: 1, drive: 1, drive_Drive: 0.25, drive_Level: 0.85, delay: 1, delay_Time: 0.5, delay_Mix: 0.18, reverb: 1, reverb_Mix: 0.12 } },
-    { name: 'Banshee Wail', p: { gateDb: -60, wtrash: 1, wOct: 1, wr_Octave: 0.7, wr_Square: 0.8, wr_Detune: 0.35, wah: 1, wah_Pedal: 0.7, wah_Q: 0.6, delay: 1, delay_Time: 0.5, delay_Fdbk: 0.3, delay_Mix: 0.2 } },
-    { name: 'Requiem Clean', p: { gateDb: -80, comp: 1, comp_Sustain: 0.45, comp_Attack: 0.5, schorus: 1, schorus_Rate: 0.25, schorus_Depth: 0.4, schorus_Mix: 0.35, reverb: 1, reverb_Size: 0.55, reverb_Decay: 0.45, reverb_Mix: 0.2, eq_hi: 0.56 } },
-    { name: 'Séance', p: { gateDb: -75, comp: 1, comp_Sustain: 0.5, chorus: 1, chorus_Rate: 0.25, chorus_Depth: 0.5, chorus_Mix: 0.4, schorus: 1, schorus_Mix: 0.35, delay: 1, delay_Time: 2 / 6, delay_Fdbk: 0.45, delay_Mix: 0.3, reverb: 1, reverb_Size: 0.9, reverb_Decay: 0.8, reverb_Mix: 0.35 } },
-    { name: 'Phantom Phase', p: { phaser: 1, phaser_Rate: 0.2, phaser_Depth: 0.75, delay: 1, delay_Time: 0.5, delay_Fdbk: 0.25, delay_Mix: 0.15 } },
-    { name: 'Vortex of Souls', p: { flanger: 1, flanger_Rate: 0.12, flanger_Depth: 0.8, flanger_Fdbk: 0.6, reverb: 1, reverb_Size: 0.7, reverb_Mix: 0.2 } },
-    { name: 'Choir of the Dead', p: { chorus: 1, chorus_Rate: 0.3, chorus_Depth: 0.6, chorus_Mix: 0.5, schorus: 1, schorus_Mix: 0.4, delay: 1, delay_Time: 1 / 6, delay_Fdbk: 0.4, delay_Mix: 0.2, reverb: 1, reverb_Size: 0.95, reverb_Decay: 0.9, reverb_Mix: 0.4 } },
-    { name: 'Catacomb Drone', p: { comp: 1, comp_Sustain: 0.8, delay: 1, delay_Time: 0, delay_Fdbk: 0.6, delay_Mix: 0.3, reverb: 1, reverb_Size: 1, reverb_Decay: 1, reverb_Mix: 0.5, eq_hc: 0.6 } }
+    { name: 'Empty Grave', p: { slot: 1 } },
+    { name: 'Last Rites', p: { slot: 1, gateDb: -62, drive: 1, drive_Drive: 0.08, drive_Tone: 0.55, drive_Level: 0.9, eq_lc: 0.3, eq_lm: 0.44, eq_hm: 0.56, eq_hc: 0.82, pres: 0.56, doubler: 1, dbl_Delay: 0.3, reverb: 1, reverb_Size: 0.3, reverb_Decay: 0.25, reverb_Mix: 0.1 } },
+    { name: 'Funeral March', p: { slot: 1, gateDb: -65, drive: 1, drive_Drive: 0.45, drive_Tone: 0.45, drive_Level: 0.75, eq_lo: 0.62, eq_hi: 0.44, eq_hc: 0.7, delay: 1, delay_Time: 1 / 6, delay_Fdbk: 0.3, delay_Mix: 0.15, reverb: 1, reverb_Size: 0.85, reverb_Decay: 0.7, reverb_Mix: 0.25 } },
+    { name: 'Gravedigger Lead', p: { slot: 2, gateDb: -70, boost: 1, boost_Gain: 0.6, drive: 1, drive_Drive: 0.35, drive_Tone: 0.6, drive_Level: 0.8, eq_hm: 0.6, delay: 1, delay_Time: 2 / 6, delay_Fdbk: 0.35, delay_Mix: 0.22, reverb: 1, reverb_Size: 0.6, reverb_Mix: 0.15 } },
+    { name: 'Toll of Doom', p: { slot: 1, gateDb: -55, gateHard: 1, pitch: 1, pitch_Shift: 0, pitch_Mix: 0.5, boost: 1, boost_Gain: 0.4, eq_lc: 0.15, eq_lo: 0.6, eq_hc: 0.75 } },
+    { name: 'Whammy from the Crypt', p: { slot: 2, pitch: 1, pitch_Shift: 1, pitch_Mix: 1, drive: 1, drive_Drive: 0.25, drive_Level: 0.85, delay: 1, delay_Time: 0.5, delay_Mix: 0.18, reverb: 1, reverb_Mix: 0.12 } },
+    { name: 'Banshee Wail', p: { slot: 2, gateDb: -60, wtrash: 1, wOct: 1, wr_Octave: 0.7, wr_Square: 0.8, wr_Detune: 0.35, wah: 1, wah_Pedal: 0.7, wah_Q: 0.6, delay: 1, delay_Time: 0.5, delay_Fdbk: 0.3, delay_Mix: 0.2 } },
+    { name: 'Requiem Clean', p: { slot: 0, gateDb: -80, comp: 1, comp_Sustain: 0.45, comp_Attack: 0.5, schorus: 1, schorus_Rate: 0.25, schorus_Depth: 0.4, schorus_Mix: 0.35, reverb: 1, reverb_Size: 0.55, reverb_Decay: 0.45, reverb_Mix: 0.2, eq_hi: 0.56 } },
+    { name: 'Séance', p: { slot: 0, reverb_Shimmer: 0.35, gateDb: -75, comp: 1, comp_Sustain: 0.5, chorus: 1, chorus_Rate: 0.25, chorus_Depth: 0.5, chorus_Mix: 0.4, schorus: 1, schorus_Mix: 0.35, delay: 1, delay_Time: 2 / 6, delay_Fdbk: 0.45, delay_Mix: 0.3, reverb: 1, reverb_Size: 0.9, reverb_Decay: 0.8, reverb_Mix: 0.35 } },
+    { name: 'Phantom Phase', p: { slot: 0, phaser: 1, phaser_Rate: 0.2, phaser_Depth: 0.75, delay: 1, delay_Time: 0.5, delay_Fdbk: 0.25, delay_Mix: 0.15 } },
+    { name: 'Vortex of Souls', p: { slot: 1, flanger: 1, flanger_Rate: 0.12, flanger_Depth: 0.8, flanger_Fdbk: 0.6, reverb: 1, reverb_Size: 0.7, reverb_Mix: 0.2 } },
+    { name: 'Choir of the Dead', p: { slot: 0, reverb_Shimmer: 0.5, chorus: 1, chorus_Rate: 0.3, chorus_Depth: 0.6, chorus_Mix: 0.5, schorus: 1, schorus_Mix: 0.4, delay: 1, delay_Time: 1 / 6, delay_Fdbk: 0.4, delay_Mix: 0.2, reverb: 1, reverb_Size: 0.95, reverb_Decay: 0.9, reverb_Mix: 0.4 } },
+    { name: 'Catacomb Drone', p: { slot: 0, reverb_Shimmer: 0.7, comp: 1, comp_Sustain: 0.8, delay: 1, delay_Time: 0, delay_Fdbk: 0.6, delay_Mix: 0.3, reverb: 1, reverb_Size: 1, reverb_Decay: 1, reverb_Mix: 0.5, eq_hc: 0.6 } }
   ];
   // Normalized engine values for a factory preset: defaults, then the preset's own settings.
   const presetValues = (p) => {
@@ -152,6 +144,7 @@ const DK = (() => {
       let g = p[key] ?? def;
       if (type === 1) g = g ? 1 : 0;
       else if (type === 2) g = Math.max(0, Math.min(2, Math.round(g))) / 2;
+      else if (type === 3) g = Math.max(0, Math.min(5, Math.round(g))) / 5;
       v[DK_FIRST + i] = g;
     });
     return v;
@@ -254,27 +247,26 @@ const DK = (() => {
   // (kind: 0 knob, 1 switch, 2 three-way switch)
   const GROUP = (key) => {
     const pre = key.split('_')[0];
-    return ({ pitch: 'Knell Shift', wah: 'Weeping Widow', wtrash: 'Bonegrinder', wr: 'Bonegrinder', wOct: 'Bonegrinder', slot: 'Amp', comp: 'Casket',
+    return ({ pitch: 'Knell Shift', wah: 'Weeping Widow', wtrash: 'Bonegrinder', wr: 'Bonegrinder', wOct: 'Bonegrinder', slot: 'Amp', a0: 'Vigil Clean', a1: 'Gravelord Heavy', a2: 'Revenant Lead', cabType: 'Cab', mic: 'Cab', micType: 'Cab', comp: 'Casket',
       drive: 'Gravedigger', boost: 'Resurrect', phaser: 'Phantom', chorus: 'Choir', flanger: 'Vortex', pres: 'Amp', eq: 'EQ', c: 'Cab',
       doubler: 'Doubler', dbl: 'Doubler', schorus: 'Twin Spirits', delay: 'Echo Tomb', reverb: 'Catacomb', fx: 'FX', gateHard: 'Toll Gate', m: 'Master' })[pre] || 'Other';
   };
   const NAME = { wah_Pedal: 'Treadle', wtrash: 'Trash on/off', wr_Detune: 'Detune', wr_Square: 'Square', wr_Octave: 'Octave', wOct: 'Octave mode',
     pres: 'Presence', eq_lc: 'Low cut', eq_lo: 'Low', eq_lm: 'Low mid', eq_hm: 'High mid', eq_hi: 'High', eq_hc: 'High cut',
     c_mix: 'Mix', c_lvl: 'Level', c_room: 'Room', dbl_Delay: 'L/R delay', fx_Volume: 'Volume', gateHard: 'Hard / soft', m_In: 'Input', m_Out: 'Output',
-    drive_Drive: 'Drive', drive_Bright: 'Bright switch', slot: 'Channel (Vigil / Gravelord / Revenant)', boost_Gain: 'Gain', flanger_Fdbk: 'Feedback', delay_Fdbk: 'Feedback' };
+    drive_Drive: 'Drive', cabType: 'Cab model', mic_X: 'Mic left / right', mic_Y: 'Mic up / down', mic_Dist: 'Mic distance', micType: 'Mic type', reverb_Shimmer: 'Shimmer', drive_Bright: 'Bright switch', slot: 'Channel (Vigil / Gravelord / Revenant)', boost_Gain: 'Gain', flanger_Fdbk: 'Feedback', delay_Fdbk: 'Feedback' };
   const midiControls = () => {
     const list = [
       ['Toll Gate', 'On/Off', P.gateActive, 1], ['Toll Gate', 'Gate', P.gateThreshold, 0],
       ['Bonegrinder', 'Chop footswitch', P.chopActive, 1], ['Bonegrinder', 'Speed', P.chopRate, 0],
-      ['Amp', 'Input', P.input, 0], ['Amp', 'Bass', P.bass, 0], ['Amp', 'Mid', P.mid, 0], ['Amp', 'Treble', P.treble, 0], ['Amp', 'Output', P.output, 0],
       ['Cab', 'On/Off', P.irOn, 1]
     ];
     DKP.forEach(([key, , type], i) => {
       const name = NAME[key] || (type === 1 ? 'On/Off' : (key.split('_')[1] || key));
-      list.push([GROUP(key), name, DK_FIRST + i, type]);
+      list.push([GROUP(key), name.charAt(0).toUpperCase() + name.slice(1), DK_FIRST + i, type === 3 ? 0 : type]);
     });
     const ORDER = ['Toll Gate', 'Knell Shift', 'Weeping Widow', 'Bonegrinder', 'Casket', 'Gravedigger', 'Resurrect', 'Phantom', 'Choir', 'Vortex',
-      'Amp', 'EQ', 'Cab', 'Doubler', 'Twin Spirits', 'Echo Tomb', 'Catacomb', 'FX', 'Master', 'Other'];
+      'Amp', 'Vigil Clean', 'Gravelord Heavy', 'Revenant Lead', 'EQ', 'Cab', 'Doubler', 'Twin Spirits', 'Echo Tomb', 'Catacomb', 'FX', 'Master', 'Other'];
     return list.sort((a, b) => ORDER.indexOf(a[0]) - ORDER.indexOf(b[0]));
   };
   const controlOf = (idx) => midiControls().find((c) => c[2] === idx);
@@ -494,10 +486,13 @@ const DK = (() => {
       const v = super.renderVals() || {};
       const plugin = typeof IPlugSendMsg === 'function';
       v.engine = {
-        modelText: state.model ? baseName(state.model) : (plugin ? 'No capture loaded. Click "Load capture…" and pick a .nam file from Tone3000.' : '[capture file].nam · Capture by [CREATOR NAME] on Tone3000 · CC BY'),
-        irText: state.ir ? baseName(state.ir) : (plugin ? 'No IR loaded. Click "Load IR…" and pick a cab .wav file.' : (v.cabCur && v.cabCur.ir) || ''),
+        modelHead: state.model ? 'AMP CAPTURE (.NAM)' : 'BUILT-IN AMP',
+        hasCapture: !!state.model,
+        clearModel: () => send({ type: 'clearModel' }),
+        modelText: state.model ? baseName(state.model) : 'Built-in ' + ((v.slot && v.slot.name) || 'amp') + ' amp. Load a .nam capture to use it on this channel instead.',
+        irText: state.ir ? baseName(state.ir) : (plugin ? 'No IR loaded yet. Click "Load IR file…" and pick a cab .wav file.' : (v.cabCur && v.cabCur.ir) || ''),
         loadModel: () => send({ type: 'loadModel' }),
-        loadIR: () => send({ type: 'loadIR' }),
+        loadIR: () => { this.setState({ cabType: 5 }); send({ type: 'loadIR' }); },
         prevModel: () => send({ type: 'stepModel', dir: -1 }),
         nextModel: () => send({ type: 'stepModel', dir: 1 }),
         prevIR: () => send({ type: 'stepIR', dir: -1 }),
@@ -535,7 +530,7 @@ const DK = (() => {
       }
       if (plugin && Array.isArray(v.slots)) {
         // each amp channel shows the capture loaded on it
-        v.slots = v.slots.map((sl, i) => Object.assign({}, sl, { capture: (state.slots || [])[i] ? baseName(state.slots[i]).replace(/\.nam$/i, '') : 'No capture loaded' }));
+        v.slots = v.slots.map((sl, i) => Object.assign({}, sl, { capture: (state.slots || [])[i] ? 'Capture: ' + baseName(state.slots[i]).replace(/\.nam$/i, '') : 'Built-in amp' }));
       }
       {
         // Preset drop-down (drawn by the GUI template) + Load button for preset files

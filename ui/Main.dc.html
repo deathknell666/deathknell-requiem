@@ -908,11 +908,14 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
         <div style="{{ampPlate}}">
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 14px">
             <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 6px 12px; background: #15171b; border: 3px solid #0b0b0c; border-radius: 5px">
-              <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: #9aa1a8">AMP CAPTURE (.NAM) <span style="{{engine.modelTypeStyle}}">{{engine.modelType}}</span> <span style="color: #6f767e">{{engine.modelPos}}</span></span>
+              <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: #9aa1a8">{{engine.modelHead}} <span style="{{engine.modelTypeStyle}}">{{engine.modelType}}</span> <span style="color: #6f767e">{{engine.modelPos}}</span></span>
               <span style="font-size: 13px; color: #e9e2d6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{engine.modelText}}</span>
             </div>
             <button onClick="{{engine.prevModel}}" aria-label="Previous capture in folder" style="width: 42px; height: 42px; border-radius: 50%; background: #3d434f; color: #e9e2d6; border: 3px solid #0b0b0c; box-shadow: 3px 3px 0 #0b0b0c; font-size: 22px; line-height: 1; flex-shrink: 0">&lsaquo;</button>
             <button onClick="{{engine.nextModel}}" aria-label="Next capture in folder" style="width: 42px; height: 42px; border-radius: 50%; background: #3d434f; color: #e9e2d6; border: 3px solid #0b0b0c; box-shadow: 3px 3px 0 #0b0b0c; font-size: 22px; line-height: 1; flex-shrink: 0">&rsaquo;</button>
+            <sc-if value="{{engine.hasCapture}}" hint-placeholder-val="{{false}}">
+              <button onClick="{{engine.clearModel}}" aria-label="Go back to the built-in amp" style="height: 42px; padding: 0 12px; background: #3d434f; color: #e9e2d6; border: 3px solid #0b0b0c; border-radius: 5px; box-shadow: 3px 3px 0 #0b0b0c; font-family: 'Cinzel', Georgia, serif; font-weight: 700; font-size: 12px; flex-shrink: 0">Built-in amp</button>
+            </sc-if>
             <button onClick="{{engine.loadModel}}" style="height: 42px; padding: 0 16px; background: #15171b; color: #e9e2d6; border: 3px solid #0b0b0c; border-radius: 5px; box-shadow: 3px 3px 0 #0b0b0c; font-family: 'Cinzel', Georgia, serif; font-weight: 700; font-size: 13px; letter-spacing: 0.06em; flex-shrink: 0">Load capture…</button>
           </div>
           <sc-if value="{{engine.hasTypes}}" hint-placeholder-val="{{false}}">
@@ -923,7 +926,7 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
               </sc-for>
             </div>
           </sc-if>
-          <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px">
+          <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px">
             <sc-for list="{{ampKnobs}}" as="k" hint-placeholder-count="6">
               <button onPointerDown="{{k.down}}" onPointerMove="{{k.move}}" onPointerUp="{{k.up}}" onPointerCancel="{{k.up}}" onDoubleClick="{{k.reset}}" onKeyDown="{{k.key}}" onWheel="{{k.wheel}}" aria-label="{{k.aria}}" style="background: none; border: 0; padding: 0; color: #15171b; touch-action: none; cursor: ns-resize; display: flex; flex-direction: column; align-items: center; gap: 3px">
                 <span style="font-family: 'Cinzel', Georgia, serif; font-size: 12px; font-weight: 700; letter-spacing: 0.12em">{{k.label}}</span>
@@ -953,7 +956,7 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px">
           <div style="display: flex; align-items: baseline; gap: 12px">
             <span style="font-family: 'Cinzel', Georgia, serif; font-size: 24px; font-weight: 700; letter-spacing: 0.1em; color: #e9e2d6; text-shadow: 0 2px 0 #0b0b0c">CABINET</span>
-            <span style="font-size: 12px; color: #c9ced3; text-shadow: 0 1px 0 #0b0b0c">Use the arrows to change cab. Turn it off for "full rig" captures that already include one.</span>
+            <span style="font-size: 12px; color: #c9ced3; text-shadow: 0 1px 0 #0b0b0c">Use the arrows to change cab, then move the mic. Turn it off for "full rig" captures that already include one.</span>
           </div>
           <button onClick="{{cabToggle}}" style="height: 40px; min-width: 76px; padding: 0 16px; background: #3d434f; color: #e9e2d6; border: 3px solid #0b0b0c; border-radius: 20px; box-shadow: 3px 3px 0 #0b0b0c; display: flex; align-items: center; gap: 8px; font-family: 'Cinzel', Georgia, serif; font-weight: 700; font-size: 14px"><span style="width: 10px; height: 10px; border-radius: 50%; border: 2px solid #0b0b0c; background: {{cabLed}}"></span>{{cabState}}</button>
         </div>
@@ -982,13 +985,40 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
           <button onClick="{{cabCar.next}}" aria-label="Next cab" style="width: 46px; height: 46px; border-radius: 50%; background: #3d434f; color: #e9e2d6; border: 3px solid #0b0b0c; box-shadow: 3px 3px 0 #0b0b0c; font-size: 24px; line-height: 1; flex-shrink: 0">&rsaquo;</button>
         </div>
         <div style="display: flex; gap: 24px; align-items: center; margin-top: auto; padding: 12px 18px; border-radius: 8px; border: 3px solid #0b0b0c; box-shadow: 5px 5px 0 #0b0b0c; background: #8a9097">
+          <!-- the movable mic: a speaker seen from the front, drag the mic over it -->
+          <div onPointerDown="{{mic.down}}" onPointerMove="{{mic.move}}" onPointerUp="{{mic.up}}" onPointerCancel="{{mic.up}}" onDoubleClick="{{mic.reset}}" aria-label="Mic position: {{mic.where}}" style="{{mic.pad}}">
+            <svg width="132" height="132" viewBox="0 0 132 132" aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none">
+              <circle cx="66" cy="66" r="63" fill="#15171b" stroke="#0b0b0c" stroke-width="4"></circle>
+              <circle cx="66" cy="66" r="54" fill="#2a2d33" stroke="#0b0b0c" stroke-width="2"></circle>
+              <circle cx="66" cy="66" r="42" fill="none" stroke="#3a3f45" stroke-width="2"></circle>
+              <circle cx="66" cy="66" r="30" fill="none" stroke="#3a3f45" stroke-width="2"></circle>
+              <circle cx="66" cy="66" r="18" fill="#4a5158" stroke="#0b0b0c" stroke-width="3"></circle>
+            </svg>
+            <svg viewBox="0 0 26 26" aria-hidden="true" style="{{mic.dot}}">
+              <circle cx="13" cy="13" r="11" fill="{{accent}}" stroke="#0b0b0c" stroke-width="3"></circle>
+              <circle cx="13" cy="13" r="4" fill="#0b0b0c"></circle>
+            </svg>
+          </div>
           <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">
-            <span style="font-family: 'Cinzel', Georgia, serif; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; color: #15171b">IMPULSE RESPONSE</span>
+            <div style="display: flex; align-items: baseline; gap: 10px">
+              <span style="font-family: 'Cinzel', Georgia, serif; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; color: #15171b">MIC</span>
+              <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #15171b">{{mic.where}}</span>
+              <span style="font-size: 11px; color: #2a2d33">{{mic.hint}}</span>
+            </div>
+            <div style="display: flex; gap: 6px">
+              <sc-for list="{{mic.types}}" as="t" hint-placeholder-count="3">
+                <button onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button>
+              </sc-for>
+            </div>
+            <sc-if value="{{mic.showIR}}" hint-placeholder-val="{{false}}">
             <div style="display: flex; gap: 10px; align-items: center">
               <div style="flex-grow: 1; min-width: 0; font-family: 'IBM Plex Mono', monospace; font-size: 12px; padding: 10px 12px; background: #15171b; color: #e9e2d6; border: 3px solid #0b0b0c; border-radius: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{engine.irText}}</div>
               <button onClick="{{engine.prevIR}}" aria-label="Previous IR in folder" style="width: 42px; height: 42px; border-radius: 50%; background: #3d434f; color: #e9e2d6; border: 3px solid #0b0b0c; box-shadow: 3px 3px 0 #0b0b0c; font-size: 22px; line-height: 1; flex-shrink: 0">&lsaquo;</button>
               <button onClick="{{engine.nextIR}}" aria-label="Next IR in folder" style="width: 42px; height: 42px; border-radius: 50%; background: #3d434f; color: #e9e2d6; border: 3px solid #0b0b0c; box-shadow: 3px 3px 0 #0b0b0c; font-size: 22px; line-height: 1; flex-shrink: 0">&rsaquo;</button>
-              <button onClick="{{engine.loadIR}}" style="height: 42px; padding: 0 16px; background: #15171b; color: #e9e2d6; border: 3px solid #0b0b0c; border-radius: 5px; box-shadow: 3px 3px 0 #0b0b0c; font-family: 'Cinzel', Georgia, serif; font-weight: 700; font-size: 13px; flex-shrink: 0">Load IR…</button>
+            </div>
+            </sc-if>
+            <div style="display: flex">
+              <button onClick="{{engine.loadIR}}" style="height: 34px; padding: 0 14px; background: #15171b; color: #e9e2d6; border: 3px solid #0b0b0c; border-radius: 5px; box-shadow: 3px 3px 0 #0b0b0c; font-family: 'Cinzel', Georgia, serif; font-weight: 700; font-size: 12px; flex-shrink: 0">Load IR file…</button>
             </div>
           </div>
           <div style="display: flex; gap: 14px">
@@ -1363,7 +1393,7 @@ class Component extends DCLogic {
     const fxPedals = [
       { id: 'schorus', name: 'Stereo Chorus', mode: 'VINT / SPATIAL', color: '#3e6f8a', edge: '#284b5e', knobs: [['Rate', 0.3, lin(0.1, 5, 1, ' Hz')], ['Depth', 0.45, pct], ['Mix', 0.3, pct]] },
       { id: 'delay', name: 'Delay', mode: 'TAPE / CRYSTAL', color: '#35587a', edge: '#223a52', knobs: [['Time', 0.5, notes], ['Fdbk', 0.35, pct], ['Mix', 0.25, pct]] },
-      { id: 'reverb', name: 'Reverb', color: '#5b4a78', edge: '#3c2f52', knobs: [['Size', 0.6, pct], ['Decay', 0.45, lin(0.3, 6, 1, ' s')], ['Mix', 0.18, pct]] }
+      { id: 'reverb', name: 'Reverb', color: '#5b4a78', edge: '#3c2f52', knobs: [['Size', 0.6, pct], ['Decay', 0.45, lin(0.3, 6, 1, ' s')], ['Mix', 0.18, pct], ['Shimmer', 0, pct]] }
     ].map(mkPedal);
 
     // gate pedal: animated open/shut indicator and reduction meter
@@ -1443,7 +1473,7 @@ class Component extends DCLogic {
       const many = p.knobs.length > 3; // 4 knobs: smaller knobs so they fit in one row
       p.knobSz = many ? 27 : 38;
       p.knobBtn = 'background: none; border: 0; padding: 0; touch-action: none; cursor: ns-resize; display: flex; flex-direction: column; align-items: center; gap: 1px; width: ' + (many ? 30 : 42) + 'px; color: #e9e2d6';
-      if (many) { const SHORT = { Sustain: 'SUST', Attack: 'ATK' }; p.knobs.forEach((k) => { if (SHORT[k.label]) k.label = SHORT[k.label]; }); }
+      if (many) { const SHORT = { Sustain: 'SUST', Attack: 'ATK', Shimmer: 'SHIM' }; p.knobs.forEach((k) => { if (SHORT[k.label]) k.label = SHORT[k.label]; }); }
       p.hasBright = p.id === 'drive';
       if (p.hasBright) {
         const br = !!st.drive_Bright;
@@ -1598,7 +1628,7 @@ class Component extends DCLogic {
     ];
     const slotBase = 'flex: 1; min-height: 52px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 7px 14px; border-radius: 6px; color: #e8e4dc; text-align: left; ';
     const slotNames = ['Vigil Clean', 'Gravelord Heavy', 'Revenant Lead'];
-    const slots = slotNames.map((n, i) => ({ tag: 'AMP ' + (i + 1), name: n, capture: '[capture for ' + n.split(' ')[1].toLowerCase() + '].nam',
+    const slots = slotNames.map((n, i) => ({ tag: 'AMP ' + (i + 1), name: n, capture: 'Built-in amp',
       pick: () => this.setState({ slot: i }),
       style: slotBase + 'border: 3px solid #0b0b0c; border-radius: 26px 26px 4px 4px; padding: 8px 18px 6px; align-items: center; text-align: center; min-width: 0; ' + (i === slotIdx ? 'background: #8a9097; color: #15171b; box-shadow: 4px 4px 0 #0b0b0c, inset 0 -4px 0 ' + accent + ';' : 'background: #3d434f; color: #e9e2d6; box-shadow: 3px 3px 0 #0b0b0c;') }));
     const slot = { name: slotNames[slotIdx] };
@@ -1630,11 +1660,12 @@ class Component extends DCLogic {
       { name: '4x12 Vintage', sub: 'Warm, woody mids', n: 4, cols: 2, ir: '4x12 vintage · ribbon mic, center.wav' },
       { name: '2x12 Open Back', sub: 'Airy, roomy', n: 2, cols: 2, ir: '2x12 open back · condenser, 30 cm.wav' },
       { name: '1x12 Combo', sub: 'Focused, small-room', n: 1, cols: 1, ir: '1x12 combo · dynamic mic, off-axis.wav' },
-      { name: '4x10 Punch', sub: 'Snappy, bright', n: 4, cols: 2, ir: '4x10 punch · dynamic mic, cone.wav' }
+      { name: '4x10 Punch', sub: 'Snappy, bright', n: 4, cols: 2, ir: '4x10 punch · dynamic mic, cone.wav' },
+      { name: 'Your IR', sub: 'The cab .wav file you load', n: 1, cols: 1, ir: 'my-cab.wav' }
     ];
-    const cabIdx = st.cab ?? 0;
-    const cabTolex = ['#22252b', '#3a2a20', '#7a1f22', '#e9e2d6', '#1f4a2c'];
-    const cabCar = carousel(cabs, cabIdx, (i) => this.setState({ cab: (i + cabs.length) % cabs.length }), (c, main) => {
+    const cabIdx = Math.max(0, Math.min(cabs.length - 1, st.cabType ?? 0));
+    const cabTolex = ['#22252b', '#3a2a20', '#7a1f22', '#e9e2d6', '#1f4a2c', '#3d434f'];
+    const cabCar = carousel(cabs, cabIdx, (i) => this.setState({ cabType: (i + cabs.length) % cabs.length }), (c, main) => {
       const sz = main ? (c.n === 1 ? 104 : c.n === 2 ? 84 : 62) : (c.n === 1 ? 64 : c.n === 2 ? 52 : 38);
       const ci = cabs.indexOf(c);
       return {
@@ -1652,11 +1683,39 @@ class Component extends DCLogic {
     const cabCur = cabs[cabIdx];
 
     const sk = 'a' + slotIdx + '_';
+    // each channel has its own knobs (a0_ = Vigil, a1_ = Gravelord, a2_ = Revenant); defaults match DKEffects.h
+    const ak = 'a' + slotIdx + '_';
+    const ad = [[0.45, 0.55, 0.5, 0.6, 0.5, 0.3, 0.6], [0.6, 0.55, 0.45, 0.55, 0.55, 0.5, 0.6], [0.65, 0.5, 0.6, 0.5, 0.5, 0.4, 0.6]][slotIdx];
     const ampKnobs = [
-      K(sk + 'in', 'INPUT', 0.5, sgn(-12, 12, 1, ' dB')), K(sk + 'bass', 'BASS', 0.45, tenth), K(sk + 'mid', 'MID', 0.6, tenth),
-      K(sk + 'treble', 'TREBLE', 0.55, tenth), K(sk + 'pres', 'PRESENCE', 0.5, tenth), K(sk + 'out', 'OUTPUT', 0.6, sgn(-24, 12, 1, ' dB'))
+      K(ak + 'gain', 'GAIN', ad[0], tenth), K(ak + 'bass', 'BASS', ad[1], tenth), K(ak + 'mid', 'MID', ad[2], tenth), K(ak + 'treble', 'TREBLE', ad[3], tenth),
+      K(ak + 'pres', 'PRESENCE', ad[4], tenth), K(ak + 'depth', 'DEPTH', ad[5], tenth), K(ak + 'master', 'MASTER', ad[6], tenth)
     ];
-    const cabKnobs = [K('c_mix', 'MIX', 1, pct), K('c_lvl', 'LEVEL', 0.5, sgn(-12, 12, 1, ' dB')), K('c_room', 'ROOM', 0, pct)];
+    const cabKnobs = [K('mic_Dist', 'DISTANCE', 0.15, lin(1, 60, 0, ' cm')), K('c_mix', 'MIX', 1, pct), K('c_lvl', 'LEVEL', 0.5, sgn(-12, 12, 1, ' dB')), K('c_room', 'ROOM', 0, pct)];
+    // Movable mic: drag it across the speaker. Centre (dust cap) = bright, out to the cone edge = darker and smoother
+    defs.mic_X = 0.62; defs.mic_Y = 0.5;
+    const micX = get('mic_X'), micY = get('mic_Y');
+    const micUsable = cabIdx < 5;
+    const setMic = (e) => {
+      let dx = e.offsetX / 132 - 0.5, dy = e.offsetY / 132 - 0.5;
+      const r = Math.hypot(dx, dy);
+      if (r > 0.5) { dx *= 0.5 / r; dy *= 0.5 / r; }
+      this.setState((s) => ({ vals: Object.assign({}, (s && s.vals) || {}, { mic_X: 0.5 + dx, mic_Y: 0.5 + dy }) }));
+    };
+    const micR = Math.min(1, Math.hypot(micX - 0.5, micY - 0.5) * 2);
+    const micType = st.micType ?? 0;
+    const mic = {
+      down: (e) => { if (!micUsable) return; e.preventDefault(); if (e.currentTarget.setPointerCapture) e.currentTarget.setPointerCapture(e.pointerId); this.micDrag = true; setMic(e); },
+      move: (e) => { if (this.micDrag) setMic(e); },
+      up: () => { this.micDrag = false; },
+      reset: () => this.setState((s) => ({ vals: Object.assign({}, (s && s.vals) || {}, { mic_X: 0.62, mic_Y: 0.5 }) })),
+      pad: 'position: relative; width: 132px; height: 132px; flex-shrink: 0; border-radius: 50%; touch-action: none; cursor: ' + (micUsable ? 'crosshair' : 'default') + '; opacity: ' + (micUsable ? 1 : 0.45) + ';',
+      dot: 'position: absolute; pointer-events: none; width: 26px; height: 26px; margin: -13px 0 0 -13px; left: ' + (micX * 132).toFixed(1) + 'px; top: ' + (micY * 132).toFixed(1) + 'px;',
+      where: micR < 0.15 ? 'Dust cap' : micR < 0.45 ? 'Cap edge' : micR < 0.75 ? 'Cone' : 'Cone edge',
+      hint: micUsable ? 'Drag the mic across the speaker' : 'The mic is part of your IR file',
+      types: ['DYNAMIC', 'RIBBON', 'CONDENSER'].map((label, i) => ({ label, pick: () => this.setState({ micType: i }),
+        style: 'height: 28px; padding: 0 10px; border: 2px solid #0b0b0c; border-radius: 14px; font-family: \'IBM Plex Mono\', monospace; font-size: 10.5px; letter-spacing: 0.08em; cursor: pointer; ' + (i === micType ? 'background: #15171b; color: ' + accent + ';' : 'background: #6c737a; color: #15171b;') })),
+      showIR: cabIdx === 5
+    };
 
     // EQ: 6 bands per amp slot
     const gain = (t) => (t - 0.5) * 24;
@@ -1708,7 +1767,7 @@ class Component extends DCLogic {
     const eqMini = ev.map((t) => ({ dot: 'position: absolute; left: -3px; width: 8px; height: 4px; background: ' + accent + '; top: ' + Math.round((1 - t) * 26) + 'px;' }));
 
     // live meters
-    const inGain = get(sk + 'in'), outGain = get(sk + 'out');
+    const inGain = get(ak + 'gain'), outGain = get(ak + 'master');
     const bar = (lvl) => { const h = Math.round(Math.max(0.04, Math.min(1, lvl)) * 100); return 'width: 7px; height: ' + h + '%; border-radius: 2px; background: ' + (h > 88 ? '#e5484d' : h > 70 ? '#e0b44a' : '#6fbf73') + ';'; };
     const muted = view === 'tuner' && opt.mute === 'On';
     const meters = {
@@ -1791,14 +1850,14 @@ class Component extends DCLogic {
       user: [], noUser: true, noUserText: 'None yet. Click Save to keep your sound.',
       save: () => {}, load: () => this.setState({ presetOpen: false })
     };
-    const engine = { modelText: '[capture file].nam \u00b7 Capture by [CREATOR NAME] on Tone3000 \u00b7 CC BY', irText: (cabCur && cabCur.ir) || '',
-      loadModel: () => {}, loadIR: () => {}, prevModel: () => {}, nextModel: () => {}, prevIR: () => {}, nextIR: () => {},
+    const engine = { modelHead: 'BUILT-IN AMP', hasCapture: false, clearModel: () => {}, modelText: 'Built-in ' + amp.name + ' amp. Load a .nam capture to use it on this channel instead.', irText: (cabCur && cabCur.ir) || '',
+      loadModel: () => {}, loadIR: () => this.setState({ cabType: 5 }), prevModel: () => {}, nextModel: () => {}, prevIR: () => {}, nextIR: () => {},
       modelType: '', modelTypeStyle: '', modelPos: '', modelTypes: [], hasTypes: false };
 
     return {
       preset, engine, setTabs, audio, midi,
       accent, m, is, isBoard, isGate: view === 'gate', gateMini: gatePedal.knobs[0], gateMiniColor: on.gate && get('gate_Gate') >= 0.01 ? (gateOpen ? '#5ee08a' : '#ff4b3e') : '#6c7379', isFx: view === 'fx', fxVol, masterIn, masterOut, dbl, notGate: view !== 'gate', reaper, board, cables, boardTitle: titles[view] || '', boardHint: hints[view] || '', mixerCh, mixerLeds,
-      w, wSwitches, pitchMini, pedals, fxPedals, slots, slot, ampCar, ampPlate, ampMiniFace, cabCar, cabCur, ampKnobs, cabKnobs,
+      w, wSwitches, pitchMini, pedals, fxPedals, slots, slot, ampCar, ampPlate, ampMiniFace, cabCar, cabCur, ampKnobs, cabKnobs, mic,
       eqBands, eqMini, eqPath, eqFill, eqDots, cabBox, meters, tuner, settings,
       tunerBtn: iconBtn(view === 'tuner'), settingsBtn: iconBtn(view === 'settings'),
       openTuner: () => this.setState({ view: view === 'tuner' ? back : 'tuner', prev: view }),

@@ -137,12 +137,21 @@ NeuralAmpModeler::NeuralAmpModeler(const InstanceInfo& info)
       GetParam(kDKFirst + i)->InitBool(d.name, d.def > 0.5);
     else if (d.type == dk::kChoice3)
       GetParam(kDKFirst + i)->InitEnum(d.name, (int)d.def,
-                                       i == dk::pAmpSlot ? std::initializer_list<const char*>{"Vigil Clean", "Gravelord Heavy", "Revenant Lead"}
-                                                         : std::initializer_list<const char*>{"+1", "+2", "Both"});
+                                       i == dk::pAmpSlot   ? std::initializer_list<const char*>{"Vigil Clean", "Gravelord Heavy", "Revenant Lead"}
+                                       : i == dk::pMicType ? std::initializer_list<const char*>{"Dynamic", "Ribbon", "Condenser"}
+                                                           : std::initializer_list<const char*>{"+1", "+2", "Both"});
+    else if (d.type == dk::kChoice6)
+      GetParam(kDKFirst + i)->InitEnum(
+        d.name, (int)d.def, {"4x12 Modern", "4x12 Vintage", "2x12 Open Back", "1x12 Combo", "4x10 Punch", "Loaded IR"});
     else
       GetParam(kDKFirst + i)->InitDouble(d.name, d.def, 0.0, 1.0, 0.001);
   }
   mDK.Reset(48000.0);
+  mAmps[0].Init(48000.0, dk::kVigil);
+  mAmps[1].Init(48000.0, dk::kGravelord);
+  mAmps[2].Init(48000.0, dk::kRevenant);
+  mCaptureTone.Init(48000.0);
+  mCab.Init(48000.0);
 
   mNoiseGateTrigger.AddListener(&mNoiseGateGain);
 
@@ -397,7 +406,7 @@ void NeuralAmpModeler::ProcessBlock(iplug::sample** inputs, iplug::sample** outp
   _ProcessInput(inputs, numFrames, numChannelsExternalIn, numChannelsInternal);
   _ApplyDSPStaging();
   const bool noiseGateActive = GetParam(kNoiseGateActive)->Value();
-  const bool toneStackActive = GetParam(kEQActive)->Value();
+  const bool toneStackActive = false; // the Amp tab's own tone controls replace NAM's tone stack
 
   // Pedals, EQ and FX settings for this block
   {
@@ -412,6 +421,7 @@ void NeuralAmpModeler::ProcessBlock(iplug::sample** inputs, iplug::sample** outp
     mDKCab.resize(numFrames);
     mDKL.resize(numFrames);
     mDKR.resize(numFrames);
+    mDKAmp.resize(numFrames);
   }
 
   // Noise gate trigger
@@ -458,13 +468,34 @@ void NeuralAmpModeler::ProcessBlock(iplug::sample** inputs, iplug::sample** outp
   mDKPrePtr[0] = mDKPre.data();
   sample** ampInput = mDKPrePtr;
 
+  // The amp: the channel's capture if one is loaded, otherwise our built-in amp for that channel
+  const int channel = std::clamp((int)std::lround(GetParam(kDKFirst + dk::pAmpSlot)->Value()), 0, 2);
+  double ampKnobs[7];
+  for (int k = 0; k < 7; k++)
+    ampKnobs[k] = GetParam(kDKFirst + dk::pAmpKnobs + channel * 7 + k)->Value();
   if (mModel != nullptr)
   {
+    // GAIN drives the capture harder or softer (-18..+12 dB); the rest is EQ after it
+    const double drive = DBToAmp(-18.0 + 30.0 * ampKnobs[0]);
+    for (size_t s = 0; s < numFrames; s++)
+      mDKPre[s] *= drive;
     mModel->process(ampInput, mOutputPointers, nFrames);
+    mCaptureTone.SetKnobs(ampKnobs);
+    for (size_t s = 0; s < numFrames; s++)
+      mOutputPointers[0][s] = mCaptureTone.Process(mOutputPointers[0][s]);
+    mAmpPlaying = -1;
   }
   else
   {
-    _FallbackDSP(ampInput, mOutputPointers, numChannelsInternal, numFrames);
+    if (channel != mAmpPlaying)
+    {
+      mAmps[channel].Clear();
+      mAmpPlaying = channel;
+    }
+    mAmps[channel].SetKnobs(ampKnobs);
+    mAmps[channel].Process(mDKPre.data(), mOutputPointers[0], numFrames);
+    for (size_t c = 1; c < numChannelsInternal; c++)
+      std::copy(mOutputPointers[0], mOutputPointers[0] + numFrames, mOutputPointers[c]);
   }
   // Apply the noise gate after the NAM
   sample** gateGainOutput =
@@ -475,10 +506,23 @@ void NeuralAmpModeler::ProcessBlock(iplug::sample** inputs, iplug::sample** outp
                                     ? mToneStack->Process(gateGainOutput, numChannelsInternal, nFrames)
                                     : gateGainOutput;
 
+  // The cab: one of the built-in cabinets with its movable mic, or the loaded IR file
   sample** irPointers = toneStackOutPointers;
-  const bool irOn = mIR != nullptr && GetParam(kIRToggle)->Value();
-  if (irOn)
+  const bool cabOn = GetParam(kIRToggle)->Value();
+  const int cabType = std::clamp((int)std::lround(GetParam(kDKFirst + dk::pCabType)->Value()), 0, 5);
+  const bool useIR = cabOn && cabType == 5 && mIR != nullptr;
+  const bool irOn = cabOn; // for the cab MIX knob
+  if (useIR)
     irPointers = mIR->Process(toneStackOutPointers, numChannelsInternal, numFrames);
+  else if (cabOn)
+  {
+    mCab.Set(cabType == 5 ? 0 : cabType, GetParam(kDKFirst + dk::pMicX)->Value(), GetParam(kDKFirst + dk::pMicY)->Value(),
+             GetParam(kDKFirst + dk::pMicDist)->Value(), (int)std::lround(GetParam(kDKFirst + dk::pMicType)->Value()));
+    for (size_t s = 0; s < numFrames; s++)
+      mDKAmp[s] = mCab.Process(toneStackOutPointers[0][s]);
+    mDKPrePtr[0] = mDKAmp.data();
+    irPointers = mDKPrePtr;
+  }
   // Cab mix (cab vs. straight amp) and cab level
   mDK.ProcessCab(toneStackOutPointers[0], irPointers[0], mDKCab.data(), numFrames, irOn);
   sample* cabPtr[1] = {mDKCab.data()};
@@ -550,6 +594,12 @@ void NeuralAmpModeler::OnReset()
   // The delay and reverb ring on for a few seconds after the input stops.
   SetTailSize(std::max(tailCycles * (int)(sampleRate / kDCBlockerFrequency), (int)(6.0 * sampleRate)));
   mDK.Reset(sampleRate);
+  mAmps[0].Init(sampleRate, dk::kVigil);
+  mAmps[1].Init(sampleRate, dk::kGravelord);
+  mAmps[2].Init(sampleRate, dk::kRevenant);
+  mCaptureTone.Init(sampleRate);
+  mCab.Init(sampleRate);
+  mAmpPlaying = -1;
   mDKPre.assign((size_t)std::max(maxBlockSize, 1), 0.0);
   mDKCab.assign(mDKPre.size(), 0.0);
   mDKL.assign(mDKPre.size(), 0.0);
@@ -936,7 +986,8 @@ void NeuralAmpModeler::_ResetModelAndIR(const double sampleRate, const int maxBl
 
 void NeuralAmpModeler::_SetInputGain()
 {
-  iplug::sample inputGainDB = GetParam(kInputLevel)->Value();
+  // The Amp tab's GAIN and MASTER knobs replace NAM's own input and output knobs
+  iplug::sample inputGainDB = 0.0;
   // Input calibration
   if ((mModel != nullptr) && (mModel->HasInputLevel()) && GetParam(kCalibrateInput)->Bool())
   {
@@ -947,7 +998,7 @@ void NeuralAmpModeler::_SetInputGain()
 
 void NeuralAmpModeler::_SetOutputGain()
 {
-  double gainDB = GetParam(kOutputLevel)->Value();
+  double gainDB = 0.0;
   if (mModel != nullptr)
   {
     const int outputMode = GetParam(kOutputMode)->Int();
@@ -1679,6 +1730,13 @@ void NeuralAmpModeler::_OnWebMessage(const char* jsonStr)
   {
     _LoadPreset(j.value("name", std::string()));
   }
+  else if (type == "clearModel")
+  {
+    // back to the built-in amp on this channel
+    mSlotPaths[mActiveSlot].Set("");
+    mShouldRemoveModel = true;
+    mWebFilesDirty = true;
+  }
   else if (type == "importPreset")
   {
     _ImportPreset();
@@ -2024,7 +2082,7 @@ EMidiKind _MidiKindOf(int idx)
   if (idx >= kDKFirst && idx < kNumParams)
   {
     const auto t = dk::kDKParams[idx - kDKFirst].type;
-    return t == dk::kSwitch ? kMidiSwitch : t == dk::kChoice3 ? kMidiThreeWay : kMidiKnob;
+    return t == dk::kSwitch ? kMidiSwitch : t == dk::kChoice3 ? kMidiThreeWay : kMidiKnob; // kChoice6 (cab model) sweeps like a knob
   }
   switch (idx)
   {

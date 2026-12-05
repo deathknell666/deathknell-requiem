@@ -23,7 +23,8 @@ enum DKParamType
 {
   kKnob = 0, // 0..1
   kSwitch, // off / on
-  kChoice3 // 0, 1, 2
+  kChoice3, // 0, 1, 2
+  kChoice6 // 0..5
 };
 
 // Where the GUI keeps the value: on = st.on[key], val = st.vals[key],
@@ -112,6 +113,33 @@ static const DKParamDef kDKParams[] = {
   {"drive_Bright", "Overdrive bright", 0, kSwitch, kState},
   {"comp_Blend", "Comp blend", 1, kKnob, kVal},
   {"slot", "Amp channel", 1, kChoice3, kState},
+  {"a0_gain", "Vigil gain", 0.45, kKnob, kVal},
+  {"a0_bass", "Vigil bass", 0.55, kKnob, kVal},
+  {"a0_mid", "Vigil mid", 0.5, kKnob, kVal},
+  {"a0_treble", "Vigil treble", 0.6, kKnob, kVal},
+  {"a0_pres", "Vigil presence", 0.5, kKnob, kVal},
+  {"a0_depth", "Vigil depth", 0.3, kKnob, kVal},
+  {"a0_master", "Vigil master", 0.6, kKnob, kVal},
+  {"a1_gain", "Gravelord gain", 0.6, kKnob, kVal},
+  {"a1_bass", "Gravelord bass", 0.55, kKnob, kVal},
+  {"a1_mid", "Gravelord mid", 0.45, kKnob, kVal},
+  {"a1_treble", "Gravelord treble", 0.55, kKnob, kVal},
+  {"a1_pres", "Gravelord presence", 0.55, kKnob, kVal},
+  {"a1_depth", "Gravelord depth", 0.5, kKnob, kVal},
+  {"a1_master", "Gravelord master", 0.6, kKnob, kVal},
+  {"a2_gain", "Revenant gain", 0.65, kKnob, kVal},
+  {"a2_bass", "Revenant bass", 0.5, kKnob, kVal},
+  {"a2_mid", "Revenant mid", 0.6, kKnob, kVal},
+  {"a2_treble", "Revenant treble", 0.5, kKnob, kVal},
+  {"a2_pres", "Revenant presence", 0.5, kKnob, kVal},
+  {"a2_depth", "Revenant depth", 0.4, kKnob, kVal},
+  {"a2_master", "Revenant master", 0.6, kKnob, kVal},
+  {"cabType", "Cab model", 0, kChoice6, kState},
+  {"mic_X", "Mic position X", 0.62, kKnob, kVal},
+  {"mic_Y", "Mic position Y", 0.5, kKnob, kVal},
+  {"mic_Dist", "Mic distance", 0.15, kKnob, kVal},
+  {"micType", "Mic type", 0, kChoice3, kState},
+  {"reverb_Shimmer", "Reverb shimmer", 0, kKnob, kVal},
 };
 // clang-format on
 
@@ -136,7 +164,12 @@ enum DKParam
   pFxVolume, pGateHard,
   pMasterIn, pMasterOut,
   pDriveAttack, pDriveBright, pCompBlend,
-  pAmpSlot, // which amp channel plays: 0 Vigil Clean, 1 Gravelord Heavy, 2 Revenant Lead (each has its own capture)
+  pAmpSlot, // which amp channel plays: 0 Vigil Clean, 1 Gravelord Heavy, 2 Revenant Lead
+  // per channel: gain, bass, mid, treble, presence, depth, master (7 each, channel 0 first)
+  pAmpKnobs, pAmpKnobsEnd = pAmpKnobs + 3 * 7 - 1,
+  pCabType, // 0..4 built-in cabs, 5 = the loaded IR file
+  pMicX, pMicY, pMicDist, pMicType,
+  pReverbShimmer,
   kNumDKParams
 };
 static_assert(sizeof(kDKParams) / sizeof(kDKParams[0]) == kNumDKParams, "kDKParams and DKParam must match");
@@ -649,6 +682,11 @@ struct Reverb
   };
   Comb combL[8], combR[8];
   AllPass apL[4], apR[4];
+  // Shimmer: the tail is pitched up an octave and fed back in, so it blooms upwards
+  PitchShifter shim;
+  OnePoleHP shimHP;
+  OnePoleLP shimLP;
+  double shimFb = 0.0;
   double sr = 48000, lastSize = -1;
   static constexpr int kCombs[8] = {1116, 1188, 1277, 1356, 1422, 1491, 1557, 1617};
   static constexpr int kAps[4] = {556, 441, 341, 225};
@@ -672,6 +710,12 @@ struct Reverb
     }
     lastSize = -1;
     SetSize(0.6);
+    shim.Init(sr);
+    shimHP.Set(sr, 300.0);
+    shimHP.Reset();
+    shimLP.Set(sr, 7000.0);
+    shimLP.Reset();
+    shimFb = 0.0;
   }
   void Clear()
   {
@@ -686,6 +730,10 @@ struct Reverb
       std::fill(apL[a].b.begin(), apL[a].b.end(), 0.0);
       std::fill(apR[a].b.begin(), apR[a].b.end(), 0.0);
     }
+    shim.Clear();
+    shimHP.Reset();
+    shimLP.Reset();
+    shimFb = 0.0;
   }
   void SetSize(double size)
   {
@@ -703,10 +751,10 @@ struct Reverb
         combR[c].i = 0;
     }
   }
-  void Process(double inL, double inR, double decay, double& outL, double& outR)
+  void Process(double inL, double inR, double decay, double shimmer, double& outL, double& outR)
   {
     const double fb = 0.7 + 0.28 * decay, damp = 0.35;
-    const double in = (inL + inR) * 0.015;
+    const double in = (inL + inR) * 0.015 + shimFb;
     double l = 0, r = 0;
     for (int c = 0; c < 8; c++)
     {
@@ -720,6 +768,16 @@ struct Reverb
     }
     outL = l * 3.0;
     outR = r * 3.0;
+    if (shimmer > 0.001)
+    {
+      const double up = shim.Process(shimLP.Process(shimHP.Process(0.5 * (l + r))), 2.0);
+      shimFb = std::clamp(up * 0.03 * shimmer, -0.05, 0.05);
+      // and some of the octave straight into the output so it's heard right away
+      outL += up * 1.2 * shimmer;
+      outR += up * 1.2 * shimmer;
+    }
+    else
+      shimFb = 0.0;
   }
 };
 
@@ -964,7 +1022,7 @@ public:
       if (mFades[fReverb].Active())
       {
         double rl, rr;
-        mReverb.Process(l, r, mV[pReverbDecay], rl, rr);
+        mReverb.Process(l, r, mV[pReverbDecay], mV[pReverbShimmer], rl, rr);
         const double g = mV[pReverbMix] * mFades[fReverb].Next() * fv;
         l += rl * g;
         r += rr * g;

@@ -30,14 +30,14 @@ IDENT = re.compile(r"^[A-Za-z_$][A-Za-z0-9_$]*(\.[A-Za-z_$][A-Za-z0-9_$]*)*$")
 
 
 DK_FX = os.path.join(ROOT, "NeuralAmpModeler", "DKEffects.h")
-DK_ROW = re.compile(r'^\s*\{"([^"]+)", "([^"]+)", ([0-9.]+), (kKnob|kSwitch|kChoice3), (kOn|kVal|kSlot|kState)\},\s*$', re.M)
+DK_ROW = re.compile(r'^\s*\{"([^"]+)", "([^"]+)", ([0-9.]+), (kKnob|kSwitch|kChoice3|kChoice6), (kOn|kVal|kSlot|kState)\},\s*$', re.M)
 
 
 def dk_params():
     # The rows of kDKParams in DKEffects.h: which GUI value drives which engine parameter.
     src = open(DK_FX, encoding="utf-8").read()
     table = src[src.index("kDKParams[] = {"):src.index("};", src.index("kDKParams[] = {"))]
-    types = {"kKnob": 0, "kSwitch": 1, "kChoice3": 2}
+    types = {"kKnob": 0, "kSwitch": 1, "kChoice3": 2, "kChoice6": 3}
     scopes = {"kOn": 0, "kVal": 1, "kSlot": 2, "kState": 3}
     rows = [[m.group(1), float(m.group(3)), types[m.group(4)], scopes[m.group(5)]] for m in DK_ROW.finditer(table)]
     n_rows = table.count("{\"")

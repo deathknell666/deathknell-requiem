@@ -11,6 +11,7 @@
 #include "Colors.h"
 #include "ToneStack.h"
 #include "DKEffects.h"
+#include "DKAmp.h"
 #include <array>
 #include <atomic>
 #include <memory>
@@ -405,7 +406,12 @@ private:
   bool mChopWasActive = false;
   // Pedals, EQ and FX (DKEffects.h)
   dk::FxChain mDK;
-  std::vector<iplug::sample> mDKPre, mDKCab, mDKL, mDKR;
+  // Built-in amps (one per channel), tone controls for a loaded capture, built-in cabinet
+  dk::Amp mAmps[3];
+  dk::CaptureTone mCaptureTone;
+  dk::Cab mCab;
+  int mAmpPlaying = -1;
+  std::vector<iplug::sample> mDKPre, mDKCab, mDKL, mDKR, mDKAmp;
   iplug::sample* mDKPrePtr[1] = {nullptr};
   // Tuner: the audio thread writes the input (at half the sample rate) into a ring; OnIdle finds the pitch
   static constexpr size_t kTunerRingSize = 8192;
