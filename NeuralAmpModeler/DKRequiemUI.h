@@ -138,15 +138,6 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
       <div style="height: 80px; display: flex; align-items: center; gap: 4px">
         <div style="${v.pitchMini}"><span style="width: 9px; height: 9px; border-radius: 50%; background: #1b1e21; border: 2px solid #e8e4dc; box-sizing: border-box"></span><span style="width: 11px; height: 11px; border-radius: 50%; background: #c9ced3; border: 2px solid #8a9097; box-sizing: border-box; margin-top: auto; margin-bottom: 5px"></span></div>
         <div style="width: 26px; height: 50px; box-sizing: border-box; border-radius: 4px; background: #1a1c24; border: 2px solid #0b0b0c; display: flex; align-items: center; justify-content: center"><span style="width: 18px; height: 34px; background: #3d434f; border: 1.5px solid #0b0b0c; clip-path: polygon(28% 0, 72% 0, 100% 24%, 82% 100%, 18% 100%, 0 24%)"></span></div>
-        <div style="width: 60px; height: 50px; box-sizing: border-box; border-radius: 5px; background: #1a1c24; border: 2px solid #0b0b0c; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 4px">
-          <div style="display: flex; gap: 4px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #4a5158; border: 1.5px solid #0b0b0c; box-sizing: border-box"></span><span style="width: 8px; height: 8px; border-radius: 50%; background: #4a5158; border: 1.5px solid #0b0b0c; box-sizing: border-box"></span><span style="width: 8px; height: 8px; border-radius: 50%; background: #4a5158; border: 1.5px solid #0b0b0c; box-sizing: border-box"></span><span style="width: 8px; height: 8px; border-radius: 50%; background: #4a5158; border: 1.5px solid #0b0b0c; box-sizing: border-box"></span></div>
-          <span style="font-family: 'Cinzel', Georgia, serif; font-size: 5px; font-weight: 700; letter-spacing: 0.02em; color: #e9e2d6; line-height: 1">BONEGRINDER</span>
-          <div style="display: flex; gap: 18px; margin-top: auto">
-            ${(v.wSwitches || []).map((w) => html`
-              <span style="display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="width: 4px; height: 4px; border-radius: 50%; background: ${w?.led}"></span><span style="width: 8px; height: 8px; border-radius: 50%; background: #c9ced3"></span></span>
-            `)}
-          </div>
-        </div>
       </div>
       <span style="font-size: 12px; line-height: 14px; font-weight: 600">Wraith</span>
     </button>
@@ -191,6 +182,23 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
         <span style="border-radius: 50%; background: radial-gradient(circle, #4a5158 0%, #4a5158 18%, #23272b 22%, #23272b 100%); border: 1px solid #3a4046"></span>
       </div>
       <span style="font-size: 12px; line-height: 14px; font-weight: 600">Cab</span>
+    </button>
+    <div style="flex-grow: 1; min-width: 6px; height: 3px; background: #4a5158; border-radius: 2px; margin-bottom: 22px"></div>
+
+    
+    <button aria-label="Open Bonegrinder" onClick="${v.m?.grinder?.open}" style="${v.m?.grinder?.style}">
+      <div style="height: 80px; display: flex; align-items: center">
+        <div style="width: 60px; height: 50px; box-sizing: border-box; border-radius: 5px; background: #1a1c24; border: 2px solid #0b0b0c; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 4px">
+            <div style="display: flex; gap: 4px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #4a5158; border: 1.5px solid #0b0b0c; box-sizing: border-box"></span><span style="width: 8px; height: 8px; border-radius: 50%; background: #4a5158; border: 1.5px solid #0b0b0c; box-sizing: border-box"></span><span style="width: 8px; height: 8px; border-radius: 50%; background: #4a5158; border: 1.5px solid #0b0b0c; box-sizing: border-box"></span><span style="width: 8px; height: 8px; border-radius: 50%; background: #4a5158; border: 1.5px solid #0b0b0c; box-sizing: border-box"></span></div>
+            <span style="font-family: 'Cinzel', Georgia, serif; font-size: 5px; font-weight: 700; letter-spacing: 0.02em; color: #e9e2d6; line-height: 1">BONEGRINDER</span>
+            <div style="display: flex; gap: 18px; margin-top: auto">
+              ${(v.wSwitches || []).map((w) => html`
+                <span style="display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="width: 4px; height: 4px; border-radius: 50%; background: ${w?.led}"></span><span style="width: 8px; height: 8px; border-radius: 50%; background: #c9ced3"></span></span>
+              `)}
+            </div>
+          </div>
+      </div>
+      <span style="font-size: 12px; line-height: 14px; font-weight: 600">Bonegrinder</span>
     </button>
     <div style="flex-grow: 1; min-width: 6px; height: 3px; background: #4a5158; border-radius: 2px; margin-bottom: 22px"></div>
 
@@ -243,11 +251,11 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
     ${(v.isBoard) ? html`
       <div style="display: flex; flex-direction: column; gap: 10px; flex-grow: 1; min-height: 0">
         <div style="display: flex; align-items: baseline; gap: 12px">
-          <div style="font-family: 'Saira Condensed', 'Arial Narrow', sans-serif; font-size: 26px; font-weight: 700">${v.boardTitle}</div>
+ )DKUI",
+    R"DKUI(         <div style="font-family: 'Saira Condensed', 'Arial Narrow', sans-serif; font-size: 26px; font-weight: 700">${v.boardTitle}</div>
           <div style="font-size: 13px; color: #9aa1a8; flex: 1; min-width: 0">${v.boardHint}</div>
           ${(v.isFx) ? html`
-            <button onPointerDown="${v.fxVol?.down}" onPointerMove="${v.fxVol?.move}" onPointerUp="${v.fxVol?.up}" onPointerCancel="${v.fxVol?.up}" onDblClick="${v.fxVol?.reset}")DKUI",
-    R"DKUI( onKeyDown="${v.fxVol?.key}" onWheel="${v.fxVol?.wheel}" aria-label="${v.fxVol?.aria}" style="align-self: center; display: flex; align-items: center; gap: 10px; padding: 4px 14px 4px 6px; background: #1b1e21; border: 1px solid #5a6269; border-radius: 30px; color: #e8e4dc; touch-action: none; cursor: ns-resize">
+            <button onPointerDown="${v.fxVol?.down}" onPointerMove="${v.fxVol?.move}" onPointerUp="${v.fxVol?.up}" onPointerCancel="${v.fxVol?.up}" onDblClick="${v.fxVol?.reset}" onKeyDown="${v.fxVol?.key}" onWheel="${v.fxVol?.wheel}" aria-label="${v.fxVol?.aria}" style="align-self: center; display: flex; align-items: center; gap: 10px; padding: 4px 14px 4px 6px; background: #1b1e21; border: 1px solid #5a6269; border-radius: 30px; color: #e8e4dc; touch-action: none; cursor: ns-resize">
               <svg width="48" height="48" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="34" fill="#0b0b0c" stroke="#4a5158" stroke-width="3"></circle><path d="${v.fxVol?.arc}" fill="none" stroke="${v.accent}" stroke-width="5" stroke-linecap="round"></path><circle cx="38" cy="38" r="25" fill="#3b4147" stroke="#5a6269" stroke-width="1"></circle><line x1="38" y1="38" x2="38" y2="16" stroke="${v.accent}" stroke-width="5" stroke-linecap="round" transform="${v.fxVol?.rot}"></line></svg>
               <span style="display: flex; flex-direction: column; align-items: flex-start">
                 <span style="font-family: 'Saira Condensed', 'Arial Narrow', sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 0.1em">FX VOLUME</span>
@@ -325,11 +333,11 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
                 <g fill="#e9e2d6" stroke="#0b0b0c" stroke-width="2"><circle cx="224" cy="116" r="4.5"></circle><circle cx="238" cy="110" r="4.5"></circle><circle cx="232" cy="124" r="4"></circle></g>
                 <line x1="158" y1="284" x2="232" y2="110" stroke="#0b0b0c" stroke-width="18" stroke-linecap="round"></line>
                 <line x1="158" y1="284" x2="232" y2="110" stroke="#3a2a20" stroke-width="12" stroke-linecap="round"></line>
-                <line x1="166" y1="264" x2="228" y2="120" stroke="#c9ced3" stroke-width="12" stroke-dasharray="1.6 12"></line>
+                <line x1="166" y1="264" x2="228" y2=)DKUI",
+    R"DKUI("120" stroke="#c9ced3" stroke-width="12" stroke-dasharray="1.6 12"></line>
                 <path d="M164 268 L178 232 M182 222 L196 190 M200 180 L212 152" stroke="#e9e2d6" stroke-width="0" ></path>
                 <path d="M58 250 L120 222 L182 258 L172 302 L124 314 L94 344 L82 312 Z" fill="#7a1f22" stroke="#0b0b0c" stroke-width="5" stroke-linejoin="round"></path>
-                <path d="M68 254 L120 230 L172 262 L164 296 L122 306 L98 330 )DKUI",
-    R"DKUI(L90 308 Z" fill="none" stroke="#e9e2d6" stroke-width="2.2" stroke-linejoin="round" opacity="0.85"></path>
+                <path d="M68 254 L120 230 L172 262 L164 296 L122 306 L98 330 L90 308 Z" fill="none" stroke="#e9e2d6" stroke-width="2.2" stroke-linejoin="round" opacity="0.85"></path>
                 <rect x="110" y="258" width="30" height="12" rx="3" fill="#15171b" stroke="#0b0b0c" stroke-width="2.5" transform="rotate(-22 125 264)"></rect>
                 <rect x="124" y="282" width="24" height="9" rx="2" fill="#8a9097" stroke="#0b0b0c" stroke-width="2.5" transform="rotate(-22 136 286)"></rect>
                 <path d="M133 294 L226 112 M137 296 L230 114 M141 298 L234 116" stroke="#e9e2d6" stroke-width="0.9"></path>
@@ -434,11 +442,11 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
                   </div>
                 ` : null}
                 <span style="${p?.ledStyle}"></span>
-                <div style="background: #0f0f10; border: 2px solid #0b0b0c; border-radius: 6px; padding: 4px 7px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.14); max-width: 96px; box-sizing: border-box; text-align: center">
+                )DKUI",
+    R"DKUI(<div style="background: #0f0f10; border: 2px solid #0b0b0c; border-radius: 6px; padding: 4px 7px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.14); max-width: 96px; box-sizing: border-box; text-align: center">
                   <span style="font-family: 'Cinzel', Georgia, serif; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: #e9e2d6; line-height: 1.15; text-transform: uppercase">${p?.name}</span>
                 </div>
-   )DKUI",
-    R"DKUI(             <span style="font-family: 'IBM Plex Mono', monospace; font-size: 8px; color: #f6f2ea; opacity: 0.85; min-height: 10px; text-shadow: 0 1px 0 #0b0b0c">${p?.mode}</span>
+                <span style="font-family: 'IBM Plex Mono', monospace; font-size: 8px; color: #f6f2ea; opacity: 0.85; min-height: 10px; text-shadow: 0 1px 0 #0b0b0c">${p?.mode}</span>
                 <button onClick="${p?.toggle}" aria-label="${p?.switchLabel}" style="${p?.stomp}"></button>
               ` : null}
 
@@ -524,12 +532,12 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
                 </div>
                 <div style="background: #8a9097; border: 3px solid #0b0b0c; border-radius: 30px 30px 3px 3px; padding: 6px 12px 3px; display: flex; flex-direction: column; align-items: center; box-shadow: 3px 3px 0 #0b0b0c">
                   <span style="font-family: 'Cinzel', Georgia, serif; font-size: 14px; font-weight: 700; letter-spacing: 0.16em; color: #15171b; line-height: 1.1">TOLL GATE</span>
-                  <span style="font-family: 'IBM Plex Mono', monospace; font-size: 7px; letter-spacing: 0.22em; color: #2a2d33">NOISE GATE</span>
+                  <span style="font-fami)DKUI",
+    R"DKUI(ly: 'IBM Plex Mono', monospace; font-size: 7px; letter-spacing: 0.22em; color: #2a2d33">NOISE GATE</span>
                 </div>
                 <button onClick="${p?.toggle}" aria-label="${p?.switchLabel}" style="width: 64px; height: 64px; margin-top: auto; background: none; border: 0; padding: 0; flex-shrink: 0">
                   <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
-                    <polygon points="32,3)DKUI",
-    R"DKUI( 57,17.5 57,46.5 32,61 7,46.5 7,17.5" fill="#6c7379" stroke="#0b0b0c" stroke-width="3" stroke-linejoin="round"></polygon>
+                    <polygon points="32,3 57,17.5 57,46.5 32,61 7,46.5 7,17.5" fill="#6c7379" stroke="#0b0b0c" stroke-width="3" stroke-linejoin="round"></polygon>
                     <circle cx="32" cy="35" r="20" fill="#0b0b0c"></circle>
                     <g style="${p?.stompCap}">
                       <circle cx="32" cy="32" r="19" fill="#c9ced3" stroke="#0b0b0c" stroke-width="3.5"></circle>
@@ -577,6 +585,10 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
                   <svg width="120" height="70" viewBox="0 0 120 70" aria-hidden="true">
                     <rect x="0" y="0" width="120" height="70" style="${p?.winBg}"></rect>
                     <rect x="0" y="62" width="120" height="8" fill="#1d1f22"></rect>
+                    ${(p?.k_wtrash) ? html`
+                      <g style="${p?.a3}"><path d="M18 64 C16 40 22 26 30 26 C38 26 42 40 40 64 Z M80 64 C78 40 84 26 92 26 C100 26 104 40 102 64 Z" fill="#7a2a2e" opacity="0.8"></path></g>
+                      <g style="${p?.a1}"><path d="M42 62 C40 30 46 12 60 12 C74 12 80 30 78 62 L72 56 L66 64 L60 56 L54 64 L48 56 Z" fill="#e9e2d6" stroke="#0b0b0c" stroke-width="2.5" stroke-linejoin="round"></path><ellipse cx="53" cy="30" rx="4" ry="5" style="${p?.a2}"></ellipse><ellipse cx="67" cy="30" rx="4" ry="5" style="${p?.a2}"></ellipse><ellipse cx="60" cy="44" rx="5" ry="7" fill="#0b0b0c"></ellipse></g>
+                    ` : null}
                     ${(p?.k_comp) ? html`
                       <path d="M18 52 A44 44 0 0 1 102 52" fill="none" stroke="#4a5158" stroke-width="3"></path><path d="M24 44 l-5 -3 M38 30 l-3 -4 M60 24 v-5 M82 30 l3 -4 M96 44 l5 -3" stroke="#e9e2d6" stroke-width="2"></path><path d="M88 34 A44 44 0 0 1 102 52" fill="none" stroke="#c0393b" stroke-width="4"></path>
                       <g style="${p?.a1}"><line x1="60" y1="56" x2="60" y2="18" stroke="#e9e2d6" stroke-width="3" stroke-linecap="round"></line></g>
@@ -585,7 +597,8 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
                     ${(p?.k_drive) ? html`
                       <g style="${p?.a1}"><path d="M60 62 C40 50 46 30 54 20 C54 32 62 30 60 14 C74 26 82 44 60 62 Z" fill="#e07a3f" stroke="#0b0b0c" stroke-width="2.5" stroke-linejoin="round"></path><path d="M60 62 C52 54 54 44 58 38 C60 46 66 46 64 36 C70 46 70 56 60 62 Z" fill="#f1d58a"></path></g>
                       <g style="${p?.a2}"><path d="M34 62 C26 54 30 44 34 38 C36 46 40 44 40 36 C46 46 44 56 34 62 Z" fill="#e07a3f" stroke="#0b0b0c" stroke-width="2"></path></g>
-                      <g style="${p?.a3}"><path d="M86 62 C78 54 82 44 86 38 C88 46 92 44 92 36 C98 46 96 56 86 62 Z" fill="#e07a3f" stroke="#0b0b0c" stroke-width="2"></path></g>
+                      <g style="${p?.a3}"><path d="M86 62 C78 54 82 44 86)DKUI",
+    R"DKUI( 38 C88 46 92 44 92 36 C98 46 96 56 86 62 Z" fill="#e07a3f" stroke="#0b0b0c" stroke-width="2"></path></g>
                       <path d="M10 66 Q60 54 110 66 Z" fill="#3a2a20" stroke="#0b0b0c" stroke-width="2"></path><path d="M100 18 L104 60 M96 60 H112" stroke="#8a9097" stroke-width="3" stroke-linecap="round"></path><path d="M98 14 h12 l-2 8 h-8 Z" fill="#8a9097" stroke="#0b0b0c" stroke-width="1.5"></path>
                     ` : null}
                     ${(p?.k_boost) ? html`
@@ -594,8 +607,7 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
                       <path d="M66 62 Q84 54 104 62 L104 70 L66 70 Z" fill="#3a2a20" stroke="#0b0b0c" stroke-width="2"></path>
                     ` : null}
                     ${(p?.k_phaser) ? html`
-       )DKUI",
-    R"DKUI(               <circle cx="60" cy="34" r="22" fill="#e9e2d6" stroke="#0b0b0c" stroke-width="2.5"></circle><g style="${p?.a1}"><circle cx="60" cy="34" r="22" fill="#121216"></circle></g><circle cx="60" cy="34" r="22" fill="none" stroke="#0b0b0c" stroke-width="2.5"></circle><circle cx="18" cy="14" r="1.5" fill="#e9e2d6"></circle><circle cx="100" cy="20" r="1.5" fill="#e9e2d6"></circle>
+                      <circle cx="60" cy="34" r="22" fill="#e9e2d6" stroke="#0b0b0c" stroke-width="2.5"></circle><g style="${p?.a1}"><circle cx="60" cy="34" r="22" fill="#121216"></circle></g><circle cx="60" cy="34" r="22" fill="none" stroke="#0b0b0c" stroke-width="2.5"></circle><circle cx="18" cy="14" r="1.5" fill="#e9e2d6"></circle><circle cx="100" cy="20" r="1.5" fill="#e9e2d6"></circle>
                     ` : null}
                     ${(p?.k_chorus) ? html`
                       <g style="${p?.a1}"><path d="M20 30 C20 18 40 18 40 30 L42 58 L36 54 L32 60 L28 54 L18 58 Z" fill="#e9e2d6" stroke="#0b0b0c" stroke-width="2"></path><ellipse cx="30" cy="34" rx="3" ry="4" fill="#0b0b0c"></ellipse></g>
@@ -662,7 +674,8 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
                   <svg width="132" height="92" viewBox="0 0 132 92" aria-hidden="true">
                     <rect x="0" y="0" width="132" height="92" fill="#121216"></rect>
                     <path d="M0 92 V58 L18 58 L18 40 L28 30 L38 40 L38 58 L94 58 L94 36 L104 24 L114 36 L114 58 L132 58 V92 Z" fill="#1d1f22"></path>
-                    <path d="M44 6 V86 M88 6 V86" stroke="#2f3440" stroke-width="3"></path>
+                    <path d="M44 6 V86 M88 6 V86" stroke="#2f3440" stroke-w)DKUI",
+    R"DKUI(idth="3"></path>
                     <path d="M46 10 H86" stroke="#4a5158" stroke-width="2" stroke-dasharray="3 5"></path>
                     <g fill="#6c7379" font-family="IBM Plex Mono, monospace" font-size="7"><text x="92" y="13">+12</text><text x="92" y="49">0</text><text x="92" y="85">-12</text></g>
                     <g style="${p?.bellGhost}"><path d="M56 22 Q56 10 66 10 Q76 10 76 22 L80 34 H52 Z" fill="#e9e2d6" opacity="0.25"></path></g>
@@ -673,8 +686,7 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
                       <circle cx="66" cy="37" r="3.5" fill="#0b0b0c"></circle>
                     </g>
                   </svg>
-                  <div style="position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%); paddi)DKUI",
-    R"DKUI(ng: 2px 8px; border-radius: 8px; background: rgba(11,11,12,0.8); font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; letter-spacing: 0.1em; white-space: nowrap; color: ${p?.readColor}">${p?.readout}</div>
+                  <div style="position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%); padding: 2px 8px; border-radius: 8px; background: rgba(11,11,12,0.8); font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; letter-spacing: 0.1em; white-space: nowrap; color: ${p?.readColor}">${p?.readout}</div>
                 </div>
                 <div style="background: #8a9097; border: 3px solid #0b0b0c; border-radius: 30px 30px 3px 3px; padding: 6px 12px 3px; display: flex; flex-direction: column; align-items: center; box-shadow: 3px 3px 0 #0b0b0c">
                   <span style="font-family: 'Cinzel', Georgia, serif; font-size: 12px; font-weight: 700; letter-spacing: 0.16em; color: #15171b; line-height: 1.1; white-space: nowrap">KNELL SHIFT</span>
@@ -745,9 +757,9 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
               ${(p?.isBig) ? html`
                 <svg aria-hidden="true" width="394" height="314" viewBox="0 0 394 314" preserveAspectRatio="none" style="position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none">
                   <rect x="0" y="0" width="394" height="314" fill="#1a1c24"></rect>
-                  <g fill="#e9e2d6" opacity="0.55"><circle cx="237" cy="149" r="1.0"></circle><circle cx="237" cy="136" r="1.3"></circle><circle cx="103" cy="53" r="1.3"></circle><circle cx="249" cy="167" r="1.3"></circle><circle cx="101" cy="30" r="1.0"></circle><circle cx="161" cy="42" r="0.8"></circle><circle cx="281" cy="183" r="1.3"></circle><circle cx="27" cy="158" r="1.0"></circle><circle cx="237" cy="173" r="1.3"></circle><circle cx="321" cy="172" r="0.8"></circle><circle cx="325" cy="9" r="1.3"></circle><circle cx="38" cy="21" r="0.8"></circle><circle cx="103" cy="67" r="1.3"></circle><circle cx="21" cy="124" r="1.0"></circle><circle cx="231" cy="157" r="0.8"></circle><circle cx="271" cy="65" r="1.3"></circle><circle cx="156" cy="133" r="0.8"></circle><circle cx="345" cy="27" r="1.0"></circle><circle cx="341" cy="77" r="1.0"></circle><circle cx="288" cy="27" r="1.3"></circle><circle cx="136" cy="86" r="0.8"></circle><circle cx="268" cy="79" r="0.8"></circle><circle cx="41" cy="150" r="0.8"></circle><circle cx="211" cy="33" r="1.0"></circle><circle cx="203" cy="23" r="0.8"></circle><circle cx="356" cy="6" r="0.8"></circle><circle cx="113" cy="19" r="1.0"></circle><circle cx="198" cy="187" r="1.0"></circle><circle cx="220" cy="24" r="1.3"></circle><circle cx="328" cy="56" r="1.3"></circle><circle cx="144" cy="92" r="0.8"></circle><circle cx="165" cy="91" r="0.8"></circle><circle cx="215" cy="36" r="0.8"></circle><circle cx="132" cy="186" r="0.8"></circle><circle cx="11" cy="21" r="1.0"></circle><circle cx="255" cy="51" r="1.3"></circle><circle cx="292" cy="54" r="1.0"></circle><circle cx="266" cy="54" r="1.3"></circle><circle cx="73" cy="113" r="1.3"></circle><circle cx="202" cy="35" r="1.0"></circle></g>
-                  <path d="M0 0 V80 Q7 54 0 36 Z M3)DKUI",
-    R"DKUI(94 0 V90 Q386 62 394 44 Z" fill="#0b0b0c"></path>
+                  <g fill="#e9e2d6" opacity="0.55"><circle cx="237" cy="149" r="1.0"></circle><circle cx="237" cy="136" r="1.3"></circle><circle cx="103" cy="53" r="1.3"></circle><circle cx="249" cy="167" r="1.3"></circle><circle cx="101" cy="30" r="1.0"></circle><circle cx="161" cy="42" r="0.8"></circle><circle cx="281" cy="183" r="1.3"></circle><circle cx="27" cy="158" r="1.0"></circle><circle cx="237" cy="173" r="1.3"></circle><circle cx="321" cy="172" r="0.8"></circle><circle cx="325" cy="9" r="1.3"></circle><circle cx="38" cy="21" r="0.8"></circle><circle cx="103" cy="67" r="1.3"></circle><circle cx="21" cy="124" r="1.0"></circle><circle cx="231" cy="157")DKUI",
+    R"DKUI( r="0.8"></circle><circle cx="271" cy="65" r="1.3"></circle><circle cx="156" cy="133" r="0.8"></circle><circle cx="345" cy="27" r="1.0"></circle><circle cx="341" cy="77" r="1.0"></circle><circle cx="288" cy="27" r="1.3"></circle><circle cx="136" cy="86" r="0.8"></circle><circle cx="268" cy="79" r="0.8"></circle><circle cx="41" cy="150" r="0.8"></circle><circle cx="211" cy="33" r="1.0"></circle><circle cx="203" cy="23" r="0.8"></circle><circle cx="356" cy="6" r="0.8"></circle><circle cx="113" cy="19" r="1.0"></circle><circle cx="198" cy="187" r="1.0"></circle><circle cx="220" cy="24" r="1.3"></circle><circle cx="328" cy="56" r="1.3"></circle><circle cx="144" cy="92" r="0.8"></circle><circle cx="165" cy="91" r="0.8"></circle><circle cx="215" cy="36" r="0.8"></circle><circle cx="132" cy="186" r="0.8"></circle><circle cx="11" cy="21" r="1.0"></circle><circle cx="255" cy="51" r="1.3"></circle><circle cx="292" cy="54" r="1.0"></circle><circle cx="266" cy="54" r="1.3"></circle><circle cx="73" cy="113" r="1.3"></circle><circle cx="202" cy="35" r="1.0"></circle></g>
+                  <path d="M0 0 V80 Q7 54 0 36 Z M394 0 V90 Q386 62 394 44 Z" fill="#0b0b0c"></path>
                   <path d="M0 38 Q14 40 21 26 M7 38 Q3 24 9 14 M21 26 Q28 22 31 10 M21 26 Q32 32 40 28 M394 44 Q380 40 373 28 M380 38 Q384 24 381 12 M373 28 Q364 26 359 16 M373 28 Q364 36 354 36" fill="none" stroke="#0b0b0c" stroke-width="4" stroke-linecap="round"></path>
                   <path d="M0 236 Q60 222 130 232 T260 228 T394 224 V314 H0 Z" fill="#262a33"></path>
                   <path d="M0 262 Q80 250 170 260 T394 254 V314 H0 Z" fill="#2f3440" stroke="#0b0b0c" stroke-width="2"></path>
@@ -817,7 +829,8 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
                         <g style="${v.w?.trash?.cap}">
                           <circle cx="32" cy="32" r="19" fill="#c9ced3" stroke="#0b0b0c" stroke-width="3.5"></circle>
                           <circle cx="32" cy="32" r="12" fill="none" stroke="#8a9097" stroke-width="2.5"></circle>
-                          <path d="M20 26 A13 13 0 0 1 30 18" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"></path>
+      )DKUI",
+    R"DKUI(                    <path d="M20 26 A13 13 0 0 1 30 18" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"></path>
                         </g>
                       </svg>
                     </button>
@@ -826,8 +839,7 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
                   <div style="background: #8a9097; border: 3px solid #0b0b0c; border-radius: 34px 34px 3px 3px; padding: 7px 18px 4px; display: flex; flex-direction: column; align-items: center; box-shadow: 3px 3px 0 #0b0b0c; margin-bottom: 18px">
                     <span style="font-family: 'Cinzel', Georgia, serif; font-size: 17px; font-weight: 700; letter-spacing: 0.12em; color: #15171b; line-height: 1.1">BONEGRINDER</span>
                     <span style="font-family: 'IBM Plex Mono', monospace; font-size: 7px; letter-spacing: 0.2em; color: #2a2d33">OCTAVE FUZZ \u00b7 CHOPPER</span>
-      )DKUI",
-    R"DKUI(            </div>
+                  </div>
                   <div style="display: flex; flex-direction: column; align-items: center; gap: 2px">
                     <button onPointerDown="${v.w?.chop?.down}" onPointerUp="${v.w?.chop?.up}" onPointerLeave="${v.w?.chop?.leave}" aria-label="${v.w?.chop?.aria}" style="width: 64px; height: 64px; background: none; border: 0; padding: 0; touch-action: none">
                       <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
@@ -901,14 +913,14 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 14px">
             <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 6px 12px; background: #15171b; border: 3px solid #0b0b0c; border-radius: 5px">
               <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: #9aa1a8">AMP CAPTURE (.NAM) <span style="${v.engine?.modelTypeStyle}">${v.engine?.modelType}</span> <span style="color: #6f767e">${v.engine?.modelPos}</span></span>
-              <span style="font-size: 13px; color: #e9e2d6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">${v.engine?.modelText}</span>
+              <span style="font-size: 13px; color: #e9e2)DKUI",
+    R"DKUI(d6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">${v.engine?.modelText}</span>
             </div>
             <button onClick="${v.engine?.prevModel}" aria-label="Previous capture in folder" style="width: 42px; height: 42px; border-radius: 50%; background: #3d434f; color: #e9e2d6; border: 3px solid #0b0b0c; box-shadow: 3px 3px 0 #0b0b0c; font-size: 22px; line-height: 1; flex-shrink: 0">\u2039</button>
             <button onClick="${v.engine?.nextModel}" aria-label="Next capture in folder" style="width: 42px; height: 42px; border-radius: 50%; background: #3d434f; color: #e9e2d6; border: 3px solid #0b0b0c; box-shadow: 3px 3px 0 #0b0b0c; font-size: 22px; line-height: 1; flex-shrink: 0">\u203a</button>
             <button onClick="${v.engine?.loadModel}" style="height: 42px; padding: 0 16px; background: #15171b; color: #e9e2d6; border: 3px solid #0b0b0c; border-radius: 5px; box-shadow: 3px 3px 0 #0b0b0c; font-family: 'Cinzel', Georgia, serif; font-weight: 700; font-size: 13px; letter-spacing: 0.06em; flex-shrink: 0">Load capture\u2026</button>
           </div>
-          ${(v.engine?.hasTypes) )DKUI",
-    R"DKUI(? html`
+          ${(v.engine?.hasTypes) ? html`
             <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center">
               <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: #15171b">JUMP TO</span>
               ${(v.engine?.modelTypes || []).map((t) => html`
@@ -976,13 +988,13 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
         </div>
         <div style="display: flex; gap: 24px; align-items: center; margin-top: auto; padding: 12px 18px; border-radius: 8px; border: 3px solid #0b0b0c; box-shadow: 5px 5px 0 #0b0b0c; background: #8a9097">
           <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">
-            <span style="font-family: 'Cinzel', Georgia, serif; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; color: #15171b">IMPULSE RESPONSE</span>
+            <span style="font-family: 'Cinzel', Georgia, serif; font-size: 12px; font-weight: 700; letter-s)DKUI",
+    R"DKUI(pacing: 0.14em; color: #15171b">IMPULSE RESPONSE</span>
             <div style="display: flex; gap: 10px; align-items: center">
               <div style="flex-grow: 1; min-width: 0; font-family: 'IBM Plex Mono', monospace; font-size: 12px; padding: 10px 12px; background: #15171b; color: #e9e2d6; border: 3px solid #0b0b0c; border-radius: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">${v.engine?.irText}</div>
               <button onClick="${v.engine?.prevIR}" aria-label="Previous IR in folder" style="width: 42px; height: 42px; border-radius: 50%; background: #3d434f; color: #e9e2d6; border: 3px solid #0b0b0c; box-shadow: 3px 3px 0 #0b0b0c; font-size: 22px; line-height: 1; flex-shrink: 0">\u2039</button>
               <button onClick="${v.engine?.nextIR}" aria-label="Next IR in folder" style="width: 42px; height: 42px; border-radius: 50%; background: #3d434f; color: #e9e2d6; border: 3px solid #0b0b0c; box-shadow: 3px 3px 0 #0b0b0c; font-size: 22px; line-height: 1; flex-shrink: 0">\u203a</button>
-              <button onClick="${v.engine?.loadIR}" style="height: 42px; padding: 0 16px; bac)DKUI",
-    R"DKUI(kground: #15171b; color: #e9e2d6; border: 3px solid #0b0b0c; border-radius: 5px; box-shadow: 3px 3px 0 #0b0b0c; font-family: 'Cinzel', Georgia, serif; font-weight: 700; font-size: 13px; flex-shrink: 0">Load IR\u2026</button>
+              <button onClick="${v.engine?.loadIR}" style="height: 42px; padding: 0 16px; background: #15171b; color: #e9e2d6; border: 3px solid #0b0b0c; border-radius: 5px; box-shadow: 3px 3px 0 #0b0b0c; font-family: 'Cinzel', Georgia, serif; font-weight: 700; font-size: 13px; flex-shrink: 0">Load IR\u2026</button>
             </div>
           </div>
           <div style="display: flex; gap: 14px">
@@ -1040,15 +1052,15 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
             <circle cx="${v.eqDots?.d2?.x}" cy="${v.eqDots?.d2?.y}" r="9" fill="#e9e2d6" stroke="#0b0b0c" stroke-width="3" style="cursor: ns-resize" onPointerDown="${v.eqDots?.d2?.down}" onPointerMove="${v.eqDots?.d2?.move}" onPointerUp="${v.eqDots?.d2?.up}"></circle>
             <circle cx="${v.eqDots?.d3?.x}" cy="${v.eqDots?.d3?.y}" r="9" fill="#e9e2d6" stroke="#0b0b0c" stroke-width="3" style="cursor: ns-resize" onPointerDown="${v.eqDots?.d3?.down}" onPointerMove="${v.eqDots?.d3?.move}" onPointerUp="${v.eqDots?.d3?.up}"></circle>
             <circle cx="${v.eqDots?.d4?.x}" cy="${v.eqDots?.d4?.y}" r="9" fill="#e9e2d6" stroke="#0b0b0c" stroke-width="3" style="cursor: ns-resize" onPointerDown="${v.eqDots?.d4?.down}" onPointerMove="${v.eqDots?.d4?.move}" onPointerUp="${v.eqDots?.d4?.up}"></circle>
-            <circle cx="${v.eqDots?.d5?.x}" cy="${v.eqDots?.d5?.y}" r="9" fill="#e9e2d6" stroke="#0b0b0c" stroke-width="3" style="cursor: ew-resize" onPointerDown="${v.eqDots?.d5?.down}" onPointerMove="${v.eqDots?.d5?.move}" onPointerUp="${v.eqDots?.d5?.up}"></circle>
+            <circle cx="${v.eqDots?.d5?.x}" cy="${v.eqDots?.d5?.y}" r="9" fill="#e9e2d6" stroke="#0b0b0c" str)DKUI",
+    R"DKUI(oke-width="3" style="cursor: ew-resize" onPointerDown="${v.eqDots?.d5?.down}" onPointerMove="${v.eqDots?.d5?.move}" onPointerUp="${v.eqDots?.d5?.up}"></circle>
           </svg>
           <div style="display: flex; gap: 10px; padding: 12px 12px 10px; background: #8a9097; border: 3px solid #0b0b0c; border-radius: 8px; box-shadow: 5px 5px 0 #0b0b0c">
             ${(v.eqBands || []).map((e) => html`
               <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; width: 46px">
                 <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #e9e2d6; background: #15171b; border-radius: 3px; padding: 1px 3px; white-space: nowrap">${e?.value}</div>
                 <button onPointerDown="${e?.down}" onPointerMove="${e?.move}" onPointerUp="${e?.up}" onPointerCancel="${e?.up}" onDblClick="${e?.reset}" onKeyDown="${e?.key}" aria-label="${e?.aria}" style="width: 28px; height: 160px; padding: 0; background: none; border: 0; position: relative; touch-action: none; cursor: ns-resize">
-                  <span style="position: absolute; left: 10px; top: 0; bottom: 0;)DKUI",
-    R"DKUI( width: 8px; background: #15171b; border: 2px solid #0b0b0c; box-sizing: border-box; border-radius: 4px"></span>
+                  <span style="position: absolute; left: 10px; top: 0; bottom: 0; width: 8px; background: #15171b; border: 2px solid #0b0b0c; box-sizing: border-box; border-radius: 4px"></span>
                   <span style="position: absolute; left: 6px; right: 6px; top: 79px; height: 2px; background: #4a5158"></span>
                   <span style="${e?.handle}"></span>
                 </button>
@@ -1099,7 +1111,8 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
         <svg aria-hidden="true" width="100%" height="100%" viewBox="0 0 1050 546" preserveAspectRatio="none" style="position: absolute; inset: 0; z-index: -1">
           <rect x="0" y="0" width="1050" height="546" fill="#1a1c24"></rect>
           <g fill="#e9e2d6" opacity="0.5"><circle cx="958" cy="164" r="1.2"></circle><circle cx="557" cy="43" r="0.9"></circle><circle cx="23" cy="94" r="1.6"></circle><circle cx="959" cy="237" r="1.6"></circle><circle cx="175" cy="93" r="1.6"></circle><circle cx="93" cy="194" r="1.2"></circle><circle cx="356" cy="188" r="1.2"></circle><circle cx="875" cy="48" r="0.9"></circle><circle cx="497" cy="21" r="0.9"></circle><circle cx="281" cy="137" r="1.6"></circle><circle cx="139" cy="206" r="1.6"></circle><circle cx="795" cy="210" r="1.6"></circle><circle cx="218" cy="243" r="1.2"></circle><circle cx="429" cy="180" r="0.9"></circle><circle cx="873" cy="235" r="0.9"></circle><circle cx="556" cy="241" r="0.9"></circle><circle cx="822" cy="79" r="1.2"></circle><circle cx="98" cy="59" r="1.6"></circle><circle cx="20" cy="233" r="1.2"></circle><circle cx="122" cy="237" r="1.2"></circle><circle cx="1017" cy="43" r="0.9"></circle><circle cx="494" cy="116" r="1.6"></circle><circle cx="239" cy="254" r="1.6"></circle><circle cx="17" cy="39" r="1.6"></circle><circle cx="414" cy="237" r="0.9"></circle><circle cx="686" cy="10" r="0.9"></circle><circle cx="282" cy="146" r="0.9"></circle><circle cx="1035" cy="29" r="1.6"></circle><circle cx="1027" cy="145" r="0.9"></circle><circle cx="870" cy="25" r="1.2"></circle><circle cx="403" cy="171" r="0.9"></circle><circle cx="307" cy="52" r="1.6"></circle><circle cx="94" cy="21" r="1.2"></circle><circle cx="315" cy="198" r="1.2"></circle><circle cx="80" cy="39" r="1.6"></circle><circle cx="834" cy="251" r="0.9"></circle><circle cx="341" cy="164" r="1.6"></circle><circle cx="98" cy="196" r="1.2"></circle><circle cx="187" cy="230" r="1.2"></circle><circle cx="235" cy="229" r="1.6"></circle><circle cx="758" cy="123" r="0.9"></circle><circle cx="833" cy="58" r="1.6"></circle><circle cx="47" cy="105" r="1.6"></circle><circle cx="683" cy="8" r="1.2"></circle><circle cx="238" cy="62" r="0.9"></circle><circle cx="919" cy="77" r="1.2"></circle><circle cx="191" cy="86" r="1.6"></circle><circle cx="593" cy="34" r="1.6"></circle><circle cx="122" cy="14" r="1.2"></circle><circle cx="887" cy="135" r="1.2"></circle><circle cx="518" cy="152" r="1.6"></circle><circle cx="145" cy="116" r="1.6"></circle><circle cx="482" cy="32" r="1.2"></circle><circle cx="773" cy="252" r="1.6"></circle><circle cx="766" cy="43" r="1.6"></circle><circle cx="604" cy="51" r="1.6"></circle><circle cx="540" cy="15" r="0.9"></circle><circle cx="363" cy="75" r="0.9"></circle><circle cx="256" cy="163" r="0.9"></circle><circle cx="34" cy="20" r="0.9"></circle><circle cx="932" cy="61" r="1.2"></circle><circle cx="612" cy="164" r="0.9"></circle><circle cx="736" cy="80" r="0.9"></circle><circle cx="994" cy="151" r="1.2"></circle><circle cx="291" cy="254" r="0.9"></circle><circle cx="616" cy="186" r="0.9"></circle><circle cx="144" cy="115" r="1.2"></circle><circle cx="301" cy="188" r="1.6"></circle><circle cx="794" cy="158" r="0.9"></circle><circle cx="571" cy="205" r="1.6"></circle></g>
-          <circle cx="930" cy="70" r="30" fill="#e9e2d6" opacity="0.9"></circle><circle cx="944" cy="60" r="27" fill="#1a1c24"></circle>
+          <circle cx="930" cy="70" r="30" fill="#e9e2d6" opacity="0.9"></circle><)DKUI",
+    R"DKUI(circle cx="944" cy="60" r="27" fill="#1a1c24"></circle>
           <path d="M0 0 V170 Q14 110 0 70 Z M1050 0 V150 Q1036 100 1050 60 Z" fill="#0b0b0c"></path>
           <path d="M0 74 Q30 78 44 50 M14 76 Q6 46 20 26 M44 50 Q60 40 66 18 M1050 64 Q1020 60 1006 34 M1022 60 Q1030 34 1024 14" fill="none" stroke="#0b0b0c" stroke-width="6" stroke-linecap="round"></path>
           <path d="M0 330 Q200 300 420 322 T840 312 T1050 306 V546 H0 Z" fill="#262a33"></path>
@@ -1108,8 +1121,7 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
           <path d="M0 520 Q130 504 260 516 T520 512 T780 516 T1050 508 V546 H0 Z" fill="#3a3f4a" opacity="0.85"></path>
         </svg>
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px">
-          <div style="font-family: 'Cinzel', Georgia, serif; font-s)DKUI",
-    R"DKUI(ize: 24px; font-weight: 700; letter-spacing: 0.14em; color: #e9e2d6; text-shadow: 0 2px 0 #0b0b0c">SETTINGS</div>
+          <div style="font-family: 'Cinzel', Georgia, serif; font-size: 24px; font-weight: 700; letter-spacing: 0.14em; color: #e9e2d6; text-shadow: 0 2px 0 #0b0b0c">SETTINGS</div>
           <div style="display: flex; gap: 0; border: 3px solid #0b0b0c; border-radius: 6px; overflow: hidden; box-shadow: 3px 3px 0 #0b0b0c">
             ${(v.setTabs || []).map((t) => html`
               <button onClick="${t?.pick}" style="${t?.style}">${t?.label}</button>
@@ -1228,7 +1240,8 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
                 <button onClick="${v.midi?.learn}" style="${v.midi?.learnStyle}">${v.midi?.learnText}</button>
               </div>
               <span style="font-size: 11.5px; line-height: 1.4; color: #15171b; font-weight: 600">${v.midi?.status}</span>
-              <div style="display: flex; flex-direction: column; gap: 6px; max-height: 250px; overflow-y: auto; padding-right: 2px">
+              <div style="display: flex; flex-direction: column; )DKUI",
+    R"DKUI(gap: 6px; max-height: 250px; overflow-y: auto; padding-right: 2px">
                 ${(v.midi?.rows || []).map((r) => html`
                   <div style="display: flex; align-items: center; gap: 8px; background: #15171b; border: 2px solid #0b0b0c; border-radius: 4px; padding: 5px 6px 5px 8px">
                     <span style="min-width: 52px; text-align: center; padding: 3px 6px; border-radius: 3px; background: ${v.accent}; color: #15171b; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500">${r?.cc}</span>
@@ -1236,8 +1249,7 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
                     ${(r?.isSwitch) ? html`
                       <button onClick="${r?.toggleMode}" style="height: 26px; padding: 0 8px; background: #3d434f; color: #e9e2d6; border: 1px solid #0b0b0c; border-radius: 3px; font-size: 11px">${r?.mode}</button>
                     ` : null}
-                    <button onClick="${r?.remove}" aria-label="Remove this mapping" style="width: 28px; height: 26px; padd)DKUI",
-    R"DKUI(ing: 0; background: #3d434f; color: #e9e2d6; border: 1px solid #0b0b0c; border-radius: 3px; font-size: 14px; line-height: 1">\u00d7</button>
+                    <button onClick="${r?.remove}" aria-label="Remove this mapping" style="width: 28px; height: 26px; padding: 0; background: #3d434f; color: #e9e2d6; border: 1px solid #0b0b0c; border-radius: 3px; font-size: 14px; line-height: 1">\u00d7</button>
                   </div>
                 `)}
                 ${(v.midi?.empty) ? html`
@@ -1329,7 +1341,7 @@ class Component extends DCLogic {
       style: modBase + (view === id ? 'border-color: ' + accent + '; background: #2e3338;' : 'border-color: transparent;'),
       open: () => this.setState({ view: id })
     });
-    const m = { gate: mod('gate'), wraith: mod('wraith'), pedals: mod('pedals'), amp: mod('amp'), cab: mod('cab'), eq: mod('eq'), fx: mod('fx') };
+    const m = { gate: mod('gate'), wraith: mod('wraith'), pedals: mod('pedals'), amp: mod('amp'), cab: mod('cab'), grinder: mod('grinder'), eq: mod('eq'), fx: mod('fx') };
     const setTab = st.setTab || 'general';
     const is = { amp: view === 'amp', cab: view === 'cab', eq: view === 'eq', tuner: view === 'tuner', settings: view === 'settings',
       setGeneral: setTab === 'general', setAudio: setTab === 'audio', setMidi: setTab === 'midi' };
@@ -1376,7 +1388,8 @@ class Component extends DCLogic {
     gatePedal.stompCap = 'transform: translateY(' + (on.gate ? 3 : 0) + 'px); transition: transform 80ms;';
     const doorK = gateOpen && on.gate ? 0.18 : on.gate ? 1 : 0.18;
     gatePedal.doorL = 'transform-origin: 24px 60px; transform: scaleX(' + doorK + '); transition: transform ' + (hard ? 70 : 260) + 'ms ease-out;';
-    gatePedal.doorR = 'transform-origin: 100px 60px; transform: scaleX(' + doorK + '); transition: transform ' + (hard ? 70 : 260) + 'ms ease-out;';
+    gatePedal.doorR = 'transform-origin: 100px 60px; transform: scaleX(' + door)DKUI",
+    R"DKUI(K + '); transition: transform ' + (hard ? 70 : 260) + 'ms ease-out;';
     gatePedal.glow = 'fill: ' + (!on.gate ? '#1a1c1f' : gateOpen ? '#5ee08a' : '#3a0d0d') + '; opacity: ' + (!on.gate ? 1 : gateOpen ? 0.35 + 0.25 * sig : 0.8) + '; transition: fill 120ms, opacity 120ms;';
     gatePedal.modeStyle = "font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; letter-spacing: 0.14em; min-width: 46px; color: " + (!on.gate ? '#6c7379' : gateOpen ? '#5ee08a' : '#ff4b3e') + ';';
     gatePedal.hardToggle = toggle('gateHard');
@@ -1386,8 +1399,7 @@ class Component extends DCLogic {
     gatePedal.softLbl = 'opacity: ' + (hard ? 0.45 : 1) + ';';
     gatePedal.hardLbl = 'opacity: ' + (hard ? 1 : 0.45) + ';';
     gatePedal.hasMeter = true;
-    gatePedal.mode = on.gate ? )DKUI",
-    R"DKUI((gateOpen ? 'OPEN' : 'SHUT') : 'BYPASS';
+    gatePedal.mode = on.gate ? (gateOpen ? 'OPEN' : 'SHUT') : 'BYPASS';
     gatePedal.ledStyle = 'width: 10px; height: 10px; border-radius: 50%; border: 2px solid #0b0b0c; ' + (on.gate ? (gateOpen ? 'background: #5ee08a; box-shadow: 0 0 10px 3px rgba(94,224,138,0.7);' : 'background: #ff4b3e; box-shadow: 0 0 10px 3px rgba(255,75,62,0.7);') : 'background: #2a2a2a;');
     gatePedal.meter = [0, 1, 2, 3, 4].map((i) => ({ style: 'width: 8px; height: 8px; border-radius: 2px; background: ' + (i < reduction ? (i > 2 ? '#ff4b3e' : '#e0b44a') : '#2a2a2a') + '; border: 1px solid #0b0b0c' + ';' }));
 
@@ -1409,12 +1421,18 @@ class Component extends DCLogic {
       readout: (shiftSt > 0 ? '+' : '') + shiftSt + ' ST' + (on.pitch ? '' : ' \u00b7 OFF'), readColor: on.pitch ? '#f1d58a' : '#6c7379' });
     const pitchMini = pitch.mini;
 
-    // the 9 stompboxes in Pedals and FX: flat graveyard body + an animated window each
-    const plates = { comp: ['CASKET', 'COMPRESSOR'], drive: ['GRAVEDIGGER', 'OVERDRIVE'], boost: ['RESURRECT', 'BOOST'], phaser: ['PHANTOM', 'PHASER'],
+    // TRASH on the Wraith floor: the same switch and knobs as on Bonegrinder (the fuzz feeds the amp)
+    const trashMini = mkPedal({ id: 'wtrash', name: 'Trash', color: '#5a1418', edge: '#3a0c10', knobs: [] });
+    trashMini.knobs = [['Square', 0.7, pct], ['Octave', 0.5, pct]].map((k) => K('wr_' + k[0], k[0], k[1], k[2], '#f0eee8'));
+    trashMini.switchLabel = (on.wtrash ? 'Turn off' : 'Turn on') + ' Trash (same switch as on Bonegrinder)';
+
+    // the flat stompboxes in Pedals, FX and the Trash on the Wraith floor: flat graveyard body + an animated window each
+    const plates = { wtrash: ['TRASH', 'BONEGRINDER'], comp: ['CASKET', 'COMPRESSOR'], drive: ['GRAVEDIGGER', 'OVERDRIVE'], boost: ['RESURRECT', 'BOOST'], phaser: ['PHANTOM', 'PHASER'],
       chorus: ['CHOIR', 'CHORUS'], flanger: ['VORTEX', 'FLANGER'], schorus: ['TWIN SPIRITS', 'STEREO CHORUS'], delay: ['ECHO TOMB', 'DELAY'], reverb: ['CATACOMB', 'REVERB'] };
     const kv = (p, n) => get(p.id + '_' + n);
     // per-pedal flat palette: sky, two hills, fog, stones, glow; plus a scenery motif
     const pals = {
+      wtrash: [['#2a0e12', '#3e1418', '#561c20', '#7a2a2e', '#8a4a4e', '#ff3b30'], 'bats'],
       comp: [['#15301e', '#1f4a2c', '#2b643b', '#3f8653', '#5c9e6e', '#f1d58a'], 'candles'],
       drive: [['#3a1414', '#5a1f1a', '#7a2c20', '#a8492e', '#9e5a3e', '#ff8a3d'], 'crows'],
       boost: [['#33300f', '#554f16', '#786f1e', '#a89a36', '#bcb060', '#f1d58a'], 'spire'],
@@ -1425,7 +1443,7 @@ class Component extends DCLogic {
       delay: [['#3a1630', '#5a1f4a', '#7a2a62', '#a84a8a', '#b86a9e', '#ffc2e8'], 'hourglass'],
       reverb: [['#2a1840', '#3e2460', '#543282', '#7a54b0', '#9a7cc8', '#d9c2ff'], 'organ']
     };
-    pedals.concat(fxPedals).forEach((p) => {
+    pedals.concat(fxPedals, [trashMini]).forEach((p) => {
       const lit = on[p.id], acc = p.color, sp = (n) => lit ? n : 0;
       Object.assign(p, { isStd: false, isFlat: true, w: 144, h: 290, jy: 60, cardExtra: flatCard, stompCap: cap(lit),
         plate: plates[p.id][0], plateSub: plates[p.id][1], plateFs: plates[p.id][0].length > 9 ? '10px' : '13px',
@@ -1438,6 +1456,8 @@ class Component extends DCLogic {
       p.cardExtra = flatCard.replace('#1a1c24', pc[0]);
       p.mini = p.mini.replace('background: #1a1c24;', 'background: ' + pc[2] + ';');
       const tr = (x, y, extra) => 'transform: translate(' + x + 'px, ' + y + 'px)' + (extra || '') + '; transition: transform 110ms;';
+      if (p.id === 'wtrash') { const sq = get('wr_Square'); p.a1 = 'transform-origin: 60px 40px; transform: translateY(' + Math.round(Math.sin(tick * 0.3) * 3) + 'px) scale(' + (lit ? 1 + sq * 0.12 * noise(13) : 0.92).toFixed(2) + '); transition: transform 90ms;';
+        p.a2 = 'fill: ' + (lit ? '#ff3b30' : '#4a5158') + ';'; p.a3 = 'opacity: ' + (lit ? (0.35 + 0.6 * get('wr_Octave')) : 0).toFixed(2) + ';'; }
       if (p.id === 'comp') p.a1 = 'transform-origin: 60px 56px; transform: rotate(' + Math.round(-50 + 100 * kv(p, 'Sustain') * (0.4 + 0.6 * noise(11)) * (lit ? 1 : 0)) + 'deg); transition: transform 110ms;';
       if (p.id === 'drive') { const d = lit ? kv(p, 'Drive') : 0; ['a1', 'a2', 'a3'].forEach((k, i) => { p[k] = 'transform-origin: ' + [60, 34, 86][i] + 'px 62px; transform: scaleY(' + (0.15 + d * (0.7 + 0.3 * noise(i + 20))).toFixed(2) + '); transition: transform 110ms;'; }); }
       if (p.id === 'boost') p.a1 = tr(0, Math.round(26 - (lit ? kv(p, 'Gain') : 0) * 26));
@@ -1479,7 +1499,8 @@ class Component extends DCLogic {
       oct: tri('OCTAVE', ['+1', '+2', 'BOTH'], wOct, 'wOct'), mode: tri('TRASH', ['LATCH', 'MOM', 'TAP'], wMode, 'wMode'),
       trash: trashSw, chop: chopSw,
       glow: 'fill: ' + (trashOn ? '#5a0f12' : '#121216') + '; transition: fill 100ms;',
-      ghost: 'opacity: ' + (showGhost ? 1 : 0.08) + '; transform: translateY(' + Math.round(Math.sin(tick * 0.25) * 3) + 'px);',
+      ghost: 'opacity: ' + (showGhost ? 1 : 0.08) + '; transform: translateY(' + Math.round(Math.si)DKUI",
+    R"DKUI(n(tick * 0.25) * 3) + 'px);',
       ghostDet: 'opacity: ' + (det * (showGhost ? 1 : 0)).toFixed(2) + '; transform: translateX(' + Math.round(Math.sin(tick * 0.9) * det * 7) + 'px);',
       echoL: 'opacity: ' + (wOct !== 1 ? octMix : 0).toFixed(2) + '; transform: translateY(' + Math.round(Math.sin(tick * 0.25 + 1) * 3) + 'px);',
       echoR: 'opacity: ' + (wOct !== 0 ? octMix : 0).toFixed(2) + '; transform: translateY(' + Math.round(Math.sin(tick * 0.25 + 2) * 3) + 'px);',
@@ -1498,14 +1519,13 @@ class Component extends DCLogic {
       strum: 'translate(' + (tick % 4 < 2 ? 0 : 4) + ' ' + (tick % 4 < 2 ? 0 : -5) + ')',
       fret: 'translate(' + Math.round(Math.sin(tick * 0.3) * 6) + ' ' + Math.round(-Math.sin(tick * 0.3) * 14) + ')'
     };
-    const isBoard = view === 'gate' || view === 'wraith' || view === 'pedals' || view === 'fx';
-    const board = view === 'gate' ? [gatePedal] : view === 'wraith' ? [pitch, wah, wraithBig] : view === 'fx' ? fxPedals : view === 'pedals' ? pedals : [];
+    const isBoard = view === 'gate' || view === 'wraith' || view === 'grinder' || view === 'pedals' || view === 'fx';
+    const board = view === 'gate' ? [gatePedal] : view === 'wraith' ? [pitch, wah, trashMini] : view === 'grinder' ? [wraithBig] : view === 'fx' ? fxPedals : view === 'pedals' ? pedals : [];
     const gapB = board.length > 4 ? 26 : board.length > 1 ? 46 : 0;
     const totalB = board.reduce((a, p) => a + p.w, 0) + (board.length - 1) * gapB;
     const lighten = (hex, a) => { const n = parseInt(hex.slice(1), 16); const f = (c) => Math.round(c + (255 - c) * a); return 'rgb(' + f(n >> 16) + ',' + f((n >> 8) & 255) + ',' + f(n & 255) + ')'; };
     const yOff = [0, -6, 4, -3, 6, -5], rots = [-2.5, 1.5, -1, 2.2, -1.8, 1.2];
-  )DKUI",
-    R"DKUI(  let cx = Math.round((1050 - totalB) / 2);
+    let cx = Math.round((1050 - totalB) / 2);
     board.forEach((p, i) => {
       const lit = p.isBig ? true : on[p.id];
       p.x = cx + (p.dx || 0); p.y = Math.round(258 - p.h / 2) - 4 + (board.length > 1 ? yOff[i % 6] : 0) + (p.dy || 0); cx += p.w + gapB;
@@ -1542,10 +1562,11 @@ class Component extends DCLogic {
         cables.push({ d: 'M' + (lx + 14) + ' ' + ly + ' C' + (lx + 70) + ' ' + (ly + 40) + ' 1010 ' + (ly + 10) + ' 1080 ' + (ly - 20), p1: plugH(lx, ly, 1), p2: 'M2000 0' });
       }
     }
-    const titles = { gate: 'Noise gate', wraith: 'Wraith', pedals: 'Pedals', fx: 'FX' };
+    const titles = { gate: 'Noise gate', wraith: 'Wraith', grinder: 'Bonegrinder', pedals: 'Pedals', fx: 'FX' };
     const hints = {
       gate: 'First in the chain, straight from your guitar. Green light: gate open. Red: it is cutting the noise.',
-      wraith: 'Pitch \u2192 Weeping Widow \u2192 Bonegrinder, before the other pedals. Drag the coffin treadle up and down to sweep the wah.',
+      wraith: 'Knell Shift \u2192 Weeping Widow \u2192 Trash, before the other pedals. Trash is the same fuzz as on Bonegrinder. Drag the coffin treadle to sweep the wah.',
+      grinder: 'After the amp and cab. CHOP cuts the sound in time with the tempo. TRASH, the octave fuzz, still feeds the amp so it keeps its full sound.',
       pedals: 'Before the amp. Drag a knob up/down or scroll on it (Shift for fine), double-click to reset, stomp the footswitch.',
       fx: 'After the cab, then out to the mixer. Drag a knob to turn it, stomp the footswitch to switch it.'
     };
@@ -1603,7 +1624,8 @@ class Component extends DCLogic {
       pic: 'width: 100%; height: ' + (main ? 160 : 104) + 'px; box-sizing: border-box; border-radius: 6px; background: #141618; border: 2px solid #0b0b0c; padding: 6px; display: flex; flex-direction: column; gap: 5px',
       face: 'height: ' + (main ? 30 : 22) + 'px; border-radius: 4px; background: ' + a.face + '; border: 2px solid #0b0b0c; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; box-sizing: border-box'
     }));
-    const ampPlate = 'display: flex; flex-direction: column; gap: 10px; margin-top: auto; padding: 12px 18px 10px; border-radius: 8px; border: 3px solid #0b0b0c; box-shadow: 5px 5px 0 #0b0b0c; background: ' + ampModels[ampSel[slotIdx]].face + ';';
+    const ampPlate = 'display: flex; flex-direction: column; gap: 10px; margin-top: auto; )DKUI",
+    R"DKUI(padding: 12px 18px 10px; border-radius: 8px; border: 3px solid #0b0b0c; box-shadow: 5px 5px 0 #0b0b0c; background: ' + ampModels[ampSel[slotIdx]].face + ';';
     const ampMiniFace = 'height: 24px; border-radius: 3px; background: ' + ampModels[ampSel[slotIdx]].face + '; display: flex; align-items: center; justify-content: space-between; padding: 0 6px';
 
     // cab carousel
@@ -1626,8 +1648,7 @@ class Component extends DCLogic {
         grill: 'flex-grow: 1; border-radius: 5px; background: #2a2d33; border: 3px solid #0b0b0c; display: flex; align-items: center; justify-content: center',
         grid: 'display: grid; grid-template-columns: repeat(' + c.cols + ', ' + sz + 'px); gap: ' + (main ? 10 : 6) + 'px',
         spkStyle: 'width: ' + sz + 'px; height: ' + sz + 'px; border-radius: 50%; background: #15171b; border: 3px solid #0b0b0c; box-sizing: border-box; display: flex; align-items: center; justify-content: center',
-        ringStyle: 'width: 72%; height: 72%; border-radius: 50%; background: #3a3f45; border: 2px solid #0b0b)DKUI",
-    R"DKUI(0c; box-sizing: border-box; display: flex; align-items: center; justify-content: center',
+        ringStyle: 'width: 72%; height: 72%; border-radius: 50%; background: #3a3f45; border: 2px solid #0b0b0c; box-sizing: border-box; display: flex; align-items: center; justify-content: center',
         capStyle: 'width: 38%; height: 38%; border-radius: 50%; background: ' + (main && on.cab ? '#8a9097' : '#4a5158') + '; border: 2px solid #0b0b0c; box-sizing: border-box',
         badge: 'position: absolute; left: 50%; bottom: ' + (main ? 2 : 0) + 'px; transform: translateX(-50%); font-family: Cinzel, Georgia, serif; font-size: ' + (main ? 8 : 6) + 'px; font-weight: 700; letter-spacing: 0.2em; color: #e9e2d6; background: #0b0b0c; padding: 1px 6px; border-radius: 3px'
       };
@@ -1735,7 +1756,8 @@ class Component extends DCLogic {
     // MIDI page (mockup; inside the plugin bridge.js shows the live map)
     const mdOpt = st.mdOpt || { ch: 0, pc: true, pick: 1, hold: false, learning: false, rows: [[4, 'Weeping Widow \u00b7 Treadle', false], [80, 'Gravedigger \u00b7 On/Off', true], [81, 'Echo Tomb \u00b7 On/Off', true]] };
     const mdSet = (o) => this.setState({ mdOpt: Object.assign({}, mdOpt, o) });
-    const mdControls = [['Toll Gate \u00b7 On/Off', true], ['Weeping Widow \u00b7 Treadle', false], ['Gravedigger \u00b7 On/Off', true], ['Bonegrinder \u00b7 Chop (hold)', true], ['Echo Tomb \u00b7 Mix', false]];
+    const mdControls = [['Toll Gate \u)DKUI",
+    R"DKUI(00b7 On/Off', true], ['Weeping Widow \u00b7 Treadle', false], ['Gravedigger \u00b7 On/Off', true], ['Bonegrinder \u00b7 Chop (hold)', true], ['Echo Tomb \u00b7 Mix', false]];
     const mdPick = mdControls[mdOpt.pick % mdControls.length];
     const midi = {
       showDevice: true, hostNote: '', deviceText: '[YOUR MIDI CONTROLLER]', pickDevice: () => {},
@@ -1758,8 +1780,7 @@ class Component extends DCLogic {
     const iconBtn = (active) => 'height: 36px; padding: 0 12px; display: flex; align-items: center; gap: 6px; border-radius: 4px; font-size: 13px; ' + (active ? 'background: ' + accent + '; color: #1b1e21; border: 1px solid ' + accent + ';' : 'background: #2e3338; color: #e8e4dc; border: 1px solid #4a5158;');
     const back = st.prev && st.prev !== 'tuner' && st.prev !== 'settings' ? st.prev : 'gate';
 
-    const cabBo)DKUI",
-    R"DKUI(x = 'width: 72px; height: 72px; box-sizing: border-box; border-radius: 6px; background: #141618; border: 1px solid #4a5158; padding: 7px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 4px 0;' + (on.cab ? '' : ' opacity: 0.45;');
+    const cabBox = 'width: 72px; height: 72px; box-sizing: border-box; border-radius: 6px; background: #141618; border: 1px solid #4a5158; padding: 7px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 4px 0;' + (on.cab ? '' : ' opacity: 0.45;');
 
     // Defaults for the design mockup; inside the plugin, bridge.js replaces engine and preset with live ones
     const presetNames = ['Empty Grave', 'Last Rites', 'Funeral March', 'Gravedigger Lead', 'Toll of Doom', 'Whammy from the Crypt', 'Banshee Wail', 'Requiem Clean', 'S\u00e9ance', 'Phantom Phase', 'Vortex of Souls', 'Choir of the Dead', 'Catacomb Drone'];
@@ -1897,7 +1918,8 @@ const DK = (() => {
       else if (idx === P.gateActive) on.gate = n >= 0.5;
       else if (idx === P.irOn) on.cab = n >= 0.5;
       else if (idx === P.chopRate) vals.wr_Speed = n;
-      else if (idx === P.chopActive) return { wHeld: Object.assign({}, s.wHeld || {}, { chop: n >= 0.5 }) };
+  )DKUI",
+    R"DKUI(    else if (idx === P.chopActive) return { wHeld: Object.assign({}, s.wHeld || {}, { chop: n >= 0.5 }) };
       else if (idx >= DK_FIRST && idx < DK_FIRST + DKP.length) {
         const [key, , type, scope] = DKP[idx - DK_FIRST];
         if (scope === 0) on[key] = n >= 0.5;
@@ -1922,8 +1944,7 @@ const DK = (() => {
     { name: 'Toll of Doom', p: { gateDb: -55, gateHard: 1, pitch: 1, pitch_Shift: 0, pitch_Mix: 0.5, boost: 1, boost_Gain: 0.4, eq_lc: 0.15, eq_lo: 0.6, eq_hc: 0.75 } },
     { name: 'Whammy from the Crypt', p: { pitch: 1, pitch_Shift: 1, pitch_Mix: 1, drive: 1, drive_Drive: 0.25, drive_Level: 0.85, delay: 1, delay_Time: 0.5, delay_Mix: 0.18, reverb: 1, reverb_Mix: 0.12 } },
     { name: 'Banshee Wail', p: { gateDb: -60, wtrash: 1, wOct: 1, wr_Octave: 0.7, wr_Square: 0.8, wr_Detune: 0.35, wah: 1, wah_Pedal: 0.7, wah_Q: 0.6, delay: 1, delay_Time: 0.5, delay_Fdbk: 0.3, delay_Mix: 0.2 } },
-    { name: 'Requiem Clean', p: { gateDb: -80, comp: 1, comp_Sustain: 0.45, comp_Attack: 0.5, schorus: 1, schorus_Rate: 0.25, schorus_Depth: 0.4, schorus_Mix: 0.35, reverb: 1, reverb_Size: 0.)DKUI",
-    R"DKUI(55, reverb_Decay: 0.45, reverb_Mix: 0.2, eq_hi: 0.56 } },
+    { name: 'Requiem Clean', p: { gateDb: -80, comp: 1, comp_Sustain: 0.45, comp_Attack: 0.5, schorus: 1, schorus_Rate: 0.25, schorus_Depth: 0.4, schorus_Mix: 0.35, reverb: 1, reverb_Size: 0.55, reverb_Decay: 0.45, reverb_Mix: 0.2, eq_hi: 0.56 } },
     { name: 'S\u00e9ance', p: { gateDb: -75, comp: 1, comp_Sustain: 0.5, chorus: 1, chorus_Rate: 0.25, chorus_Depth: 0.5, chorus_Mix: 0.4, schorus: 1, schorus_Mix: 0.35, delay: 1, delay_Time: 2 / 6, delay_Fdbk: 0.45, delay_Mix: 0.3, reverb: 1, reverb_Size: 0.9, reverb_Decay: 0.8, reverb_Mix: 0.35 } },
     { name: 'Phantom Phase', p: { phaser: 1, phaser_Rate: 0.2, phaser_Depth: 0.75, delay: 1, delay_Time: 0.5, delay_Fdbk: 0.25, delay_Mix: 0.15 } },
     { name: 'Vortex of Souls', p: { flanger: 1, flanger_Rate: 0.12, flanger_Depth: 0.8, flanger_Fdbk: 0.6, reverb: 1, reverb_Size: 0.7, reverb_Mix: 0.2 } },
@@ -2070,7 +2091,8 @@ const DK = (() => {
   };
   const controlOf = (idx) => midiControls().find((c) => c[2] === idx);
   const controlName = (idx) => { const c = controlOf(idx); return c ? c[0] + ' \u00b7 ' + c[1] : 'Control ' + idx; };
-  const zoomOf = () => parseFloat((document.getElementById('app') || {}).style?.zoom || '1') || 1;
+  const zoomOf = () => parseFloat((document.getElementById('app') || {}).)DKUI",
+    R"DKUI(style?.zoom || '1') || 1;
   const controlMenu = (e) => {
     const r = e.currentTarget.getBoundingClientRect();
     const zoom = zoomOf();
@@ -2117,8 +2139,7 @@ const DK = (() => {
     }).sort((a, b) => parseInt(a.cc.slice(3)) - parseInt(b.cc.slice(3)));
     const recent = Date.now() - state.midiActivityAt < 400;
     const v = {
-      showDevice: !!m.stand)DKUI",
-    R"DKUI(alone,
+      showDevice: !!m.standalone,
       hostNote: m.standalone ? '' : 'In Reaper, MIDI reaches the plugin from the track: arm the track, set its input to your MIDI controller (or All MIDI inputs) and turn on monitoring. Use MIDI channel 1.',
       deviceText: m.standalone ? ((m.device || 'Off') === 'Off' ? 'Off (pick your controller)' : m.device + (m.deviceOpen ? '' : ' (not found)')) : '',
       pickDevice: (e) => deviceMenu(e),
@@ -2283,7 +2304,8 @@ const DK = (() => {
       const plugin = typeof IPlugSendMsg === 'function';
       v.engine = {
         modelText: state.model ? baseName(state.model) : (plugin ? 'No capture loaded. Click "Load capture\u2026" and pick a .nam file from Tone3000.' : '[capture file].nam \u00b7 Capture by [CREATOR NAME] on Tone3000 \u00b7 CC BY'),
-        irText: state.ir ? baseName(state.ir) : (plugin ? 'No IR loaded. Click "Load IR\u2026" and pick a cab .wav file.' : (v.cabCur && v.cabCur.ir) || ''),
+        irText: state.ir ? baseName(state.ir) : (plugin ? 'No IR loaded. Click "Lo)DKUI",
+    R"DKUI(ad IR\u2026" and pick a cab .wav file.' : (v.cabCur && v.cabCur.ir) || ''),
         loadModel: () => send({ type: 'loadModel' }),
         loadIR: () => send({ type: 'loadIR' }),
         prevModel: () => send({ type: 'stepModel', dir: -1 }),
@@ -2331,8 +2353,7 @@ const DK = (() => {
       if (state.live) {
         const st = this.state || {};
         const opt = st.opt || {};
-        const t = tunerFields(state.tunerHz, Number(opt.ref || 440), ()DKUI",
-    R"DKUI(opt.mute || 'On') === 'On', v.accent || '#d9b46a');
+        const t = tunerFields(state.tunerHz, Number(opt.ref || 440), (opt.mute || 'On') === 'On', v.accent || '#d9b46a');
         v.tuner = Object.assign({}, v.tuner, t);
         v.footerTuner = t.footer;
         // Diagnostics: what the sound engine has switched on, and what the pedals before the amp do to the level

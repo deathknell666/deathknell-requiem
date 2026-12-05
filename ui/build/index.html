@@ -129,15 +129,6 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
       <div style="height: 80px; display: flex; align-items: center; gap: 4px">
         <div style="${v.pitchMini}"><span style="width: 9px; height: 9px; border-radius: 50%; background: #1b1e21; border: 2px solid #e8e4dc; box-sizing: border-box"></span><span style="width: 11px; height: 11px; border-radius: 50%; background: #c9ced3; border: 2px solid #8a9097; box-sizing: border-box; margin-top: auto; margin-bottom: 5px"></span></div>
         <div style="width: 26px; height: 50px; box-sizing: border-box; border-radius: 4px; background: #1a1c24; border: 2px solid #0b0b0c; display: flex; align-items: center; justify-content: center"><span style="width: 18px; height: 34px; background: #3d434f; border: 1.5px solid #0b0b0c; clip-path: polygon(28% 0, 72% 0, 100% 24%, 82% 100%, 18% 100%, 0 24%)"></span></div>
-        <div style="width: 60px; height: 50px; box-sizing: border-box; border-radius: 5px; background: #1a1c24; border: 2px solid #0b0b0c; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 4px">
-          <div style="display: flex; gap: 4px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #4a5158; border: 1.5px solid #0b0b0c; box-sizing: border-box"></span><span style="width: 8px; height: 8px; border-radius: 50%; background: #4a5158; border: 1.5px solid #0b0b0c; box-sizing: border-box"></span><span style="width: 8px; height: 8px; border-radius: 50%; background: #4a5158; border: 1.5px solid #0b0b0c; box-sizing: border-box"></span><span style="width: 8px; height: 8px; border-radius: 50%; background: #4a5158; border: 1.5px solid #0b0b0c; box-sizing: border-box"></span></div>
-          <span style="font-family: 'Cinzel', Georgia, serif; font-size: 5px; font-weight: 700; letter-spacing: 0.02em; color: #e9e2d6; line-height: 1">BONEGRINDER</span>
-          <div style="display: flex; gap: 18px; margin-top: auto">
-            ${(v.wSwitches || []).map((w) => html`
-              <span style="display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="width: 4px; height: 4px; border-radius: 50%; background: ${w?.led}"></span><span style="width: 8px; height: 8px; border-radius: 50%; background: #c9ced3"></span></span>
-            `)}
-          </div>
-        </div>
       </div>
       <span style="font-size: 12px; line-height: 14px; font-weight: 600">Wraith</span>
     </button>
@@ -182,6 +173,23 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
         <span style="border-radius: 50%; background: radial-gradient(circle, #4a5158 0%, #4a5158 18%, #23272b 22%, #23272b 100%); border: 1px solid #3a4046"></span>
       </div>
       <span style="font-size: 12px; line-height: 14px; font-weight: 600">Cab</span>
+    </button>
+    <div style="flex-grow: 1; min-width: 6px; height: 3px; background: #4a5158; border-radius: 2px; margin-bottom: 22px"></div>
+
+    
+    <button aria-label="Open Bonegrinder" onClick="${v.m?.grinder?.open}" style="${v.m?.grinder?.style}">
+      <div style="height: 80px; display: flex; align-items: center">
+        <div style="width: 60px; height: 50px; box-sizing: border-box; border-radius: 5px; background: #1a1c24; border: 2px solid #0b0b0c; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 4px">
+            <div style="display: flex; gap: 4px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #4a5158; border: 1.5px solid #0b0b0c; box-sizing: border-box"></span><span style="width: 8px; height: 8px; border-radius: 50%; background: #4a5158; border: 1.5px solid #0b0b0c; box-sizing: border-box"></span><span style="width: 8px; height: 8px; border-radius: 50%; background: #4a5158; border: 1.5px solid #0b0b0c; box-sizing: border-box"></span><span style="width: 8px; height: 8px; border-radius: 50%; background: #4a5158; border: 1.5px solid #0b0b0c; box-sizing: border-box"></span></div>
+            <span style="font-family: 'Cinzel', Georgia, serif; font-size: 5px; font-weight: 700; letter-spacing: 0.02em; color: #e9e2d6; line-height: 1">BONEGRINDER</span>
+            <div style="display: flex; gap: 18px; margin-top: auto">
+              ${(v.wSwitches || []).map((w) => html`
+                <span style="display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="width: 4px; height: 4px; border-radius: 50%; background: ${w?.led}"></span><span style="width: 8px; height: 8px; border-radius: 50%; background: #c9ced3"></span></span>
+              `)}
+            </div>
+          </div>
+      </div>
+      <span style="font-size: 12px; line-height: 14px; font-weight: 600">Bonegrinder</span>
     </button>
     <div style="flex-grow: 1; min-width: 6px; height: 3px; background: #4a5158; border-radius: 2px; margin-bottom: 22px"></div>
 
@@ -564,6 +572,10 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
                   <svg width="120" height="70" viewBox="0 0 120 70" aria-hidden="true">
                     <rect x="0" y="0" width="120" height="70" style="${p?.winBg}"></rect>
                     <rect x="0" y="62" width="120" height="8" fill="#1d1f22"></rect>
+                    ${(p?.k_wtrash) ? html`
+                      <g style="${p?.a3}"><path d="M18 64 C16 40 22 26 30 26 C38 26 42 40 40 64 Z M80 64 C78 40 84 26 92 26 C100 26 104 40 102 64 Z" fill="#7a2a2e" opacity="0.8"></path></g>
+                      <g style="${p?.a1}"><path d="M42 62 C40 30 46 12 60 12 C74 12 80 30 78 62 L72 56 L66 64 L60 56 L54 64 L48 56 Z" fill="#e9e2d6" stroke="#0b0b0c" stroke-width="2.5" stroke-linejoin="round"></path><ellipse cx="53" cy="30" rx="4" ry="5" style="${p?.a2}"></ellipse><ellipse cx="67" cy="30" rx="4" ry="5" style="${p?.a2}"></ellipse><ellipse cx="60" cy="44" rx="5" ry="7" fill="#0b0b0c"></ellipse></g>
+                    ` : null}
                     ${(p?.k_comp) ? html`
                       <path d="M18 52 A44 44 0 0 1 102 52" fill="none" stroke="#4a5158" stroke-width="3"></path><path d="M24 44 l-5 -3 M38 30 l-3 -4 M60 24 v-5 M82 30 l3 -4 M96 44 l5 -3" stroke="#e9e2d6" stroke-width="2"></path><path d="M88 34 A44 44 0 0 1 102 52" fill="none" stroke="#c0393b" stroke-width="4"></path>
                       <g style="${p?.a1}"><line x1="60" y1="56" x2="60" y2="18" stroke="#e9e2d6" stroke-width="3" stroke-linecap="round"></line></g>
@@ -1307,7 +1319,7 @@ class Component extends DCLogic {
       style: modBase + (view === id ? 'border-color: ' + accent + '; background: #2e3338;' : 'border-color: transparent;'),
       open: () => this.setState({ view: id })
     });
-    const m = { gate: mod('gate'), wraith: mod('wraith'), pedals: mod('pedals'), amp: mod('amp'), cab: mod('cab'), eq: mod('eq'), fx: mod('fx') };
+    const m = { gate: mod('gate'), wraith: mod('wraith'), pedals: mod('pedals'), amp: mod('amp'), cab: mod('cab'), grinder: mod('grinder'), eq: mod('eq'), fx: mod('fx') };
     const setTab = st.setTab || 'general';
     const is = { amp: view === 'amp', cab: view === 'cab', eq: view === 'eq', tuner: view === 'tuner', settings: view === 'settings',
       setGeneral: setTab === 'general', setAudio: setTab === 'audio', setMidi: setTab === 'midi' };
@@ -1386,12 +1398,18 @@ class Component extends DCLogic {
       readout: (shiftSt > 0 ? '+' : '') + shiftSt + ' ST' + (on.pitch ? '' : ' · OFF'), readColor: on.pitch ? '#f1d58a' : '#6c7379' });
     const pitchMini = pitch.mini;
 
-    // the 9 stompboxes in Pedals and FX: flat graveyard body + an animated window each
-    const plates = { comp: ['CASKET', 'COMPRESSOR'], drive: ['GRAVEDIGGER', 'OVERDRIVE'], boost: ['RESURRECT', 'BOOST'], phaser: ['PHANTOM', 'PHASER'],
+    // TRASH on the Wraith floor: the same switch and knobs as on Bonegrinder (the fuzz feeds the amp)
+    const trashMini = mkPedal({ id: 'wtrash', name: 'Trash', color: '#5a1418', edge: '#3a0c10', knobs: [] });
+    trashMini.knobs = [['Square', 0.7, pct], ['Octave', 0.5, pct]].map((k) => K('wr_' + k[0], k[0], k[1], k[2], '#f0eee8'));
+    trashMini.switchLabel = (on.wtrash ? 'Turn off' : 'Turn on') + ' Trash (same switch as on Bonegrinder)';
+
+    // the flat stompboxes in Pedals, FX and the Trash on the Wraith floor: flat graveyard body + an animated window each
+    const plates = { wtrash: ['TRASH', 'BONEGRINDER'], comp: ['CASKET', 'COMPRESSOR'], drive: ['GRAVEDIGGER', 'OVERDRIVE'], boost: ['RESURRECT', 'BOOST'], phaser: ['PHANTOM', 'PHASER'],
       chorus: ['CHOIR', 'CHORUS'], flanger: ['VORTEX', 'FLANGER'], schorus: ['TWIN SPIRITS', 'STEREO CHORUS'], delay: ['ECHO TOMB', 'DELAY'], reverb: ['CATACOMB', 'REVERB'] };
     const kv = (p, n) => get(p.id + '_' + n);
     // per-pedal flat palette: sky, two hills, fog, stones, glow; plus a scenery motif
     const pals = {
+      wtrash: [['#2a0e12', '#3e1418', '#561c20', '#7a2a2e', '#8a4a4e', '#ff3b30'], 'bats'],
       comp: [['#15301e', '#1f4a2c', '#2b643b', '#3f8653', '#5c9e6e', '#f1d58a'], 'candles'],
       drive: [['#3a1414', '#5a1f1a', '#7a2c20', '#a8492e', '#9e5a3e', '#ff8a3d'], 'crows'],
       boost: [['#33300f', '#554f16', '#786f1e', '#a89a36', '#bcb060', '#f1d58a'], 'spire'],
@@ -1402,7 +1420,7 @@ class Component extends DCLogic {
       delay: [['#3a1630', '#5a1f4a', '#7a2a62', '#a84a8a', '#b86a9e', '#ffc2e8'], 'hourglass'],
       reverb: [['#2a1840', '#3e2460', '#543282', '#7a54b0', '#9a7cc8', '#d9c2ff'], 'organ']
     };
-    pedals.concat(fxPedals).forEach((p) => {
+    pedals.concat(fxPedals, [trashMini]).forEach((p) => {
       const lit = on[p.id], acc = p.color, sp = (n) => lit ? n : 0;
       Object.assign(p, { isStd: false, isFlat: true, w: 144, h: 290, jy: 60, cardExtra: flatCard, stompCap: cap(lit),
         plate: plates[p.id][0], plateSub: plates[p.id][1], plateFs: plates[p.id][0].length > 9 ? '10px' : '13px',
@@ -1415,6 +1433,8 @@ class Component extends DCLogic {
       p.cardExtra = flatCard.replace('#1a1c24', pc[0]);
       p.mini = p.mini.replace('background: #1a1c24;', 'background: ' + pc[2] + ';');
       const tr = (x, y, extra) => 'transform: translate(' + x + 'px, ' + y + 'px)' + (extra || '') + '; transition: transform 110ms;';
+      if (p.id === 'wtrash') { const sq = get('wr_Square'); p.a1 = 'transform-origin: 60px 40px; transform: translateY(' + Math.round(Math.sin(tick * 0.3) * 3) + 'px) scale(' + (lit ? 1 + sq * 0.12 * noise(13) : 0.92).toFixed(2) + '); transition: transform 90ms;';
+        p.a2 = 'fill: ' + (lit ? '#ff3b30' : '#4a5158') + ';'; p.a3 = 'opacity: ' + (lit ? (0.35 + 0.6 * get('wr_Octave')) : 0).toFixed(2) + ';'; }
       if (p.id === 'comp') p.a1 = 'transform-origin: 60px 56px; transform: rotate(' + Math.round(-50 + 100 * kv(p, 'Sustain') * (0.4 + 0.6 * noise(11)) * (lit ? 1 : 0)) + 'deg); transition: transform 110ms;';
       if (p.id === 'drive') { const d = lit ? kv(p, 'Drive') : 0; ['a1', 'a2', 'a3'].forEach((k, i) => { p[k] = 'transform-origin: ' + [60, 34, 86][i] + 'px 62px; transform: scaleY(' + (0.15 + d * (0.7 + 0.3 * noise(i + 20))).toFixed(2) + '); transition: transform 110ms;'; }); }
       if (p.id === 'boost') p.a1 = tr(0, Math.round(26 - (lit ? kv(p, 'Gain') : 0) * 26));
@@ -1475,8 +1495,8 @@ class Component extends DCLogic {
       strum: 'translate(' + (tick % 4 < 2 ? 0 : 4) + ' ' + (tick % 4 < 2 ? 0 : -5) + ')',
       fret: 'translate(' + Math.round(Math.sin(tick * 0.3) * 6) + ' ' + Math.round(-Math.sin(tick * 0.3) * 14) + ')'
     };
-    const isBoard = view === 'gate' || view === 'wraith' || view === 'pedals' || view === 'fx';
-    const board = view === 'gate' ? [gatePedal] : view === 'wraith' ? [pitch, wah, wraithBig] : view === 'fx' ? fxPedals : view === 'pedals' ? pedals : [];
+    const isBoard = view === 'gate' || view === 'wraith' || view === 'grinder' || view === 'pedals' || view === 'fx';
+    const board = view === 'gate' ? [gatePedal] : view === 'wraith' ? [pitch, wah, trashMini] : view === 'grinder' ? [wraithBig] : view === 'fx' ? fxPedals : view === 'pedals' ? pedals : [];
     const gapB = board.length > 4 ? 26 : board.length > 1 ? 46 : 0;
     const totalB = board.reduce((a, p) => a + p.w, 0) + (board.length - 1) * gapB;
     const lighten = (hex, a) => { const n = parseInt(hex.slice(1), 16); const f = (c) => Math.round(c + (255 - c) * a); return 'rgb(' + f(n >> 16) + ',' + f((n >> 8) & 255) + ',' + f(n & 255) + ')'; };
@@ -1518,10 +1538,11 @@ class Component extends DCLogic {
         cables.push({ d: 'M' + (lx + 14) + ' ' + ly + ' C' + (lx + 70) + ' ' + (ly + 40) + ' 1010 ' + (ly + 10) + ' 1080 ' + (ly - 20), p1: plugH(lx, ly, 1), p2: 'M2000 0' });
       }
     }
-    const titles = { gate: 'Noise gate', wraith: 'Wraith', pedals: 'Pedals', fx: 'FX' };
+    const titles = { gate: 'Noise gate', wraith: 'Wraith', grinder: 'Bonegrinder', pedals: 'Pedals', fx: 'FX' };
     const hints = {
       gate: 'First in the chain, straight from your guitar. Green light: gate open. Red: it is cutting the noise.',
-      wraith: 'Pitch → Weeping Widow → Bonegrinder, before the other pedals. Drag the coffin treadle up and down to sweep the wah.',
+      wraith: 'Knell Shift → Weeping Widow → Trash, before the other pedals. Trash is the same fuzz as on Bonegrinder. Drag the coffin treadle to sweep the wah.',
+      grinder: 'After the amp and cab. CHOP cuts the sound in time with the tempo. TRASH, the octave fuzz, still feeds the amp so it keeps its full sound.',
       pedals: 'Before the amp. Drag a knob up/down or scroll on it (Shift for fine), double-click to reset, stomp the footswitch.',
       fx: 'After the cab, then out to the mixer. Drag a knob to turn it, stomp the footswitch to switch it.'
     };
