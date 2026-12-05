@@ -434,8 +434,6 @@ void NeuralAmpModeler::ProcessBlock(iplug::sample** inputs, iplug::sample** outp
   sample** gateGainOutput =
     noiseGateActive ? mNoiseGateGain.Process(mOutputPointers, numChannelsInternal, numFrames) : mOutputPointers;
 
-  // Wraith chopper
-  _ProcessChopper(gateGainOutput, numChannelsInternal, numFrames);
 
   sample** toneStackOutPointers = (toneStackActive && mToneStack != nullptr)
                                     ? mToneStack->Process(gateGainOutput, numChannelsInternal, nFrames)
@@ -448,6 +446,10 @@ void NeuralAmpModeler::ProcessBlock(iplug::sample** inputs, iplug::sample** outp
   // Cab mix (cab vs. straight amp) and cab level
   mDK.ProcessCab(toneStackOutPointers[0], irPointers[0], mDKCab.data(), numFrames, irOn);
   sample* cabPtr[1] = {mDKCab.data()};
+
+  // Wraith chopper: after the amp and cab, so the cuts stay sharp, and before the delay and
+  // reverb, so their tails ring on through the gaps
+  _ProcessChopper(cabPtr, numChannelsInternal, numFrames);
 
   // And the HPF for DC offset (Issue 271)
   const double highPassCutoffFreq = kDCBlockerFrequency;

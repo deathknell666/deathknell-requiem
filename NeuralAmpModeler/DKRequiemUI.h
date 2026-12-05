@@ -1288,7 +1288,7 @@ class Component extends DCLogic {
     const wt = get('wah_Pedal');
     wah.lid = 'transform: translateY(' + (wt * 14).toFixed(1) + 'px) scaleY(' + (1 - wt * 0.06).toFixed(3) + '); transform-origin: 58px 164px; transition: transform 60ms;';
     wah.inside = 'fill: ' + (on.wah ? '#5ee08a' : '#2f3440') + '; opacity: ' + (on.wah ? (0.25 + wt * 0.75).toFixed(2) : 1) + ';';
-    const pitch = mkPedal({ id: 'pitch', name: 'Pitch', mode: '\u00b112 ST', color: '#1a1c24', edge: '#0b0b0c', knobs: [['Shift', 0.5, semis], ['Mix', 1, pct]] });
+    const pitch = mkPedal({ id: 'pitch', name: 'Pitch', mode: '\u00b112 ST', color: '#1a1c24', edge: '#0b0b0c', knobs: [['Shift', 1, semis], ['Mix', 1, pct]] });
     const shiftSt = Math.round(-12 + 24 * get('pitch_Shift'));
     const bellY = Math.round(-shiftSt * 3.1 + 14);
     Object.assign(pitch, { isStd: false, isPitchP: true, w: 160, h: 320, jy: 66, cardExtra: flatCard, stompCap: cap(on.pitch), tilt: -13, dx: -40, dy: 46,
@@ -1373,8 +1373,8 @@ class Component extends DCLogic {
       echoR: 'opacity: ' + (wOct !== 0 ? octMix : 0).toFixed(2) + '; transform: translateY(' + Math.round(Math.sin(tick * 0.25 + 2) * 3) + 'px);',
       eye: 'fill: ' + (trashOn ? '#ff3b30' : '#6c7379') + ';',
       mouth: 'ry: ' + (trashOn ? (3 + sq * 9).toFixed(1) : 3) + 'px;',
-      status: chopOn ? )DKUI",
-    R"DKUI('CHOP \u00b7 ' + notes(get('wr_Speed')) : trashOn ? 'TRASH ON' : 'BYPASS',
+      status: chopOn ? 'C)DKUI",
+    R"DKUI(HOP \u00b7 ' + notes(get('wr_Speed')) : trashOn ? 'TRASH ON' : 'BYPASS',
       statusColor: chopOn ? '#ff8a3d' : trashOn ? '#ff3b30' : '#6c7379'
     };
     const wSwitches = [['TRASH', trashOn], ['CHOP', chopPulse]].map((x) => ({ label: x[0], led: x[1] ? '#ff3b3b' : '#3a2020' }));
@@ -1500,8 +1500,8 @@ class Component extends DCLogic {
       { name: '4x12 Vintage', sub: 'Warm, woody mids', n: 4, cols: 2, ir: '4x12 vintage \u00b7 ribbon mic, center.wav' },
       { name: '2x12 Open Back', sub: 'Airy, roomy', n: 2, cols: 2, ir: '2x12 open back \u00b7 condenser, 30 cm.wav' },
       { name: '1x12 Combo', sub: 'Focused, small-room', n: 1, cols: 1, ir: '1x12 combo \u00b7 dynamic mic, off-axis.wav' },
-      { name: '4x10 Punch', sub: )DKUI",
-    R"DKUI('Snappy, bright', n: 4, cols: 2, ir: '4x10 punch \u00b7 dynamic mic, cone.wav' }
+      { name: '4x10 Punch', sub: 'S)DKUI",
+    R"DKUI(nappy, bright', n: 4, cols: 2, ir: '4x10 punch \u00b7 dynamic mic, cone.wav' }
     ];
     const cabIdx = st.cab ?? 0;
     const cabTolex = ['#22252b', '#3a2a20', '#7a1f22', '#e9e2d6', '#1f4a2c'];
@@ -1642,8 +1642,8 @@ const DK = (() => {
 
   // Pedals, EQ and FX: [gui key, default, type (0 knob, 1 switch, 2 three-way), scope (0 on, 1 vals, 2 per amp slot, 3 state)].
   // Filled in by tools/build_ui.py from kDKParams in NeuralAmpModeler/DKEffects.h; engine index = DK_FIRST + row.
-  const DKP = [["pitch", 0.0, 1, 0], ["pitch_Shift", 0.5, 0, 1], ["pitch_Mix", 1.0, 0, 1], ["wah", 0.0, 1, 0], ["wah_Pedal", 0.45, 0, 1], ["wah_Q", 0.5, 0, 1], ["wtrash", 0.0, 1, 0], ["wr_Detune", 0.3, 0, 1], ["wr_Square", 0.7, 0, 1], ["wr_Octav)DKUI",
-    R"DKUI(e", 0.5, 0, 1], ["wOct", 0.0, 2, 3], ["comp", 0.0, 1, 0], ["comp_Sustain", 0.55, 0, 1], ["comp_Attack", 0.4, 0, 1], ["comp_Level", 0.6, 0, 1], ["drive", 0.0, 1, 0], ["drive_Drive", 0.2, 0, 1], ["drive_Tone", 0.6, 0, 1], ["drive_Level", 0.8, 0, 1], ["boost", 0.0, 1, 0], ["boost_Gain", 0.5, 0, 1], ["phaser", 0.0, 1, 0], ["phaser_Rate", 0.3, 0, 1], ["phaser_Depth", 0.6, 0, 1], ["chorus", 0.0, 1, 0], ["chorus_Rate", 0.35, 0, 1], ["chorus_Depth", 0.5, 0, 1], ["chorus_Mix", 0.5, 0, 1], ["flanger", 0.0, 1, 0], ["flanger_Rate", 0.2, 0, 1], ["flanger_Depth", 0.7, 0, 1], ["flanger_Fdbk", 0.4, 0, 1], ["pres", 0.5, 0, 2], ["eq_lc", 0.0, 0, 2], ["eq_lo", 0.5, 0, 2], ["eq_lm", 0.5, 0, 2], ["eq_hm", 0.5, 0, 2], ["eq_hi", 0.5, 0, 2], ["eq_hc", 1.0, 0, 2], ["c_mix", 1.0, 0, 1], ["c_lvl", 0.5, 0, 1], ["c_room", 0.0, 0, 1], ["doubler", 0.0, 1, 0], ["dbl_Delay", 0.35, 0, 1], ["schorus", 0.0, 1, 0], ["schorus_Rate", 0.3, 0, 1], ["schorus_Depth", 0.45, 0, 1], ["schorus_Mix", 0.3, 0, 1], ["delay", 0.0, 1, 0], ["delay_Time", 0.5, 0, 1], ["delay_Fdbk", 0.35, 0, 1], ["delay_Mix", 0.25, 0, 1], ["reverb", 0.0, 1, 0], ["reverb_Size", 0.6, 0, 1], ["reverb_Decay", 0.45, 0, 1], ["reverb_Mix", 0.18, 0, 1], ["fx_Volume", 0.857, 0, 1], ["gateHard", 1.0, 1, 0], ["m_In", 0.6667, 0, 1], ["m_Out", 0.6667, 0, 1]];
+  const DKP = [["pitch", 0.0, 1, 0], ["pitch_Shift", 1.0, 0, 1], ["pitch_Mix", 1.0, 0, 1], ["wah", 0.0, 1, 0], ["wah_Pedal", 0.45, 0, 1], ["wah_Q", 0.5, 0, 1], ["wtrash", 0.0, 1, 0], ["wr_Detune", 0.3, 0, 1], ["wr_Square", 0.7, 0, 1], ["wr_Octave")DKUI",
+    R"DKUI(, 0.5, 0, 1], ["wOct", 0.0, 2, 3], ["comp", 0.0, 1, 0], ["comp_Sustain", 0.55, 0, 1], ["comp_Attack", 0.4, 0, 1], ["comp_Level", 0.6, 0, 1], ["drive", 0.0, 1, 0], ["drive_Drive", 0.2, 0, 1], ["drive_Tone", 0.6, 0, 1], ["drive_Level", 0.8, 0, 1], ["boost", 0.0, 1, 0], ["boost_Gain", 0.5, 0, 1], ["phaser", 0.0, 1, 0], ["phaser_Rate", 0.3, 0, 1], ["phaser_Depth", 0.6, 0, 1], ["chorus", 0.0, 1, 0], ["chorus_Rate", 0.35, 0, 1], ["chorus_Depth", 0.5, 0, 1], ["chorus_Mix", 0.5, 0, 1], ["flanger", 0.0, 1, 0], ["flanger_Rate", 0.2, 0, 1], ["flanger_Depth", 0.7, 0, 1], ["flanger_Fdbk", 0.4, 0, 1], ["pres", 0.5, 0, 2], ["eq_lc", 0.0, 0, 2], ["eq_lo", 0.5, 0, 2], ["eq_lm", 0.5, 0, 2], ["eq_hm", 0.5, 0, 2], ["eq_hi", 0.5, 0, 2], ["eq_hc", 1.0, 0, 2], ["c_mix", 1.0, 0, 1], ["c_lvl", 0.5, 0, 1], ["c_room", 0.0, 0, 1], ["doubler", 0.0, 1, 0], ["dbl_Delay", 0.35, 0, 1], ["schorus", 0.0, 1, 0], ["schorus_Rate", 0.3, 0, 1], ["schorus_Depth", 0.45, 0, 1], ["schorus_Mix", 0.3, 0, 1], ["delay", 0.0, 1, 0], ["delay_Time", 0.5, 0, 1], ["delay_Fdbk", 0.35, 0, 1], ["delay_Mix", 0.25, 0, 1], ["reverb", 0.0, 1, 0], ["reverb_Size", 0.6, 0, 1], ["reverb_Decay", 0.45, 0, 1], ["reverb_Mix", 0.18, 0, 1], ["fx_Volume", 0.857, 0, 1], ["gateHard", 1.0, 1, 0], ["m_In", 0.6667, 0, 1], ["m_Out", 0.6667, 0, 1]];
   const DK_FIRST = P.chopRate + 1;
 
   const clamp = (x) => Math.max(0, Math.min(1, x));
@@ -1823,8 +1823,8 @@ const DK = (() => {
     h.textContent = text;
     h.setAttribute('style', 'padding: 6px 14px 4px; font-family: "IBM Plex Mono", monospace; font-size: 10px; letter-spacing: 0.14em; color: #9aa1a8');
     popup.appendChild(h);
-  )DKUI",
-    R"DKUI(};
+  };)DKUI",
+    R"DKUI(
   const popupItem = (text, on, fn) => {
     const it = document.createElement('div');
     it.textContent = (on ? '\u2713 ' : '\u2003') + text;
@@ -2057,8 +2057,8 @@ const DK = (() => {
     closeMenu();
     menu = document.createElement('div');
     menu.setAttribute('style', 'position: fixed; z-index: 9999; min-width: 150px; padding: 6px 0; background: #15171b; border: 3px solid #0b0b0c; border-radius: 6px; box-shadow: 4px 4px 0 #0b0b0c; font-family: "IBM Plex Sans", sans-serif; font-size: 13px; color: #e9e2d6');
-   )DKUI",
-    R"DKUI( const head = document.createElement('div');
+    c)DKUI",
+    R"DKUI(onst head = document.createElement('div');
     head.textContent = 'WINDOW SIZE';
     head.setAttribute('style', 'padding: 4px 14px 6px; font-family: "IBM Plex Mono", monospace; font-size: 10px; letter-spacing: 0.14em; color: #9aa1a8');
     menu.appendChild(head);

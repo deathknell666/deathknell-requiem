@@ -1252,7 +1252,7 @@ class Component extends DCLogic {
     const wt = get('wah_Pedal');
     wah.lid = 'transform: translateY(' + (wt * 14).toFixed(1) + 'px) scaleY(' + (1 - wt * 0.06).toFixed(3) + '); transform-origin: 58px 164px; transition: transform 60ms;';
     wah.inside = 'fill: ' + (on.wah ? '#5ee08a' : '#2f3440') + '; opacity: ' + (on.wah ? (0.25 + wt * 0.75).toFixed(2) : 1) + ';';
-    const pitch = mkPedal({ id: 'pitch', name: 'Pitch', mode: '±12 ST', color: '#1a1c24', edge: '#0b0b0c', knobs: [['Shift', 0.5, semis], ['Mix', 1, pct]] });
+    const pitch = mkPedal({ id: 'pitch', name: 'Pitch', mode: '±12 ST', color: '#1a1c24', edge: '#0b0b0c', knobs: [['Shift', 1, semis], ['Mix', 1, pct]] });
     const shiftSt = Math.round(-12 + 24 * get('pitch_Shift'));
     const bellY = Math.round(-shiftSt * 3.1 + 14);
     Object.assign(pitch, { isStd: false, isPitchP: true, w: 160, h: 320, jy: 66, cardExtra: flatCard, stompCap: cap(on.pitch), tilt: -13, dx: -40, dy: 46,

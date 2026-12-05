@@ -49,7 +49,7 @@ struct DKParamDef
 // build_ui.py parses these rows: keep one per line, in this exact shape.
 static const DKParamDef kDKParams[] = {
   {"pitch", "Pitch", 0, kSwitch, kOn},
-  {"pitch_Shift", "Pitch shift", 0.5, kKnob, kVal},
+  {"pitch_Shift", "Pitch shift", 1, kKnob, kVal},
   {"pitch_Mix", "Pitch mix", 1, kKnob, kVal},
   {"wah", "Wah", 0, kSwitch, kOn},
   {"wah_Pedal", "Wah pedal", 0.45, kKnob, kVal},
