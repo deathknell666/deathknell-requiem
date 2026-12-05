@@ -117,7 +117,7 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
         <div style="width: 26px; height: 50px; box-sizing: border-box; border-radius: 4px; background: #1a1c24; border: 2px solid #0b0b0c; display: flex; align-items: center; justify-content: center"><span style="width: 18px; height: 34px; background: #3d434f; border: 1.5px solid #0b0b0c; clip-path: polygon(28% 0, 72% 0, 100% 24%, 82% 100%, 18% 100%, 0 24%)"></span></div>
         <div style="width: 60px; height: 50px; box-sizing: border-box; border-radius: 5px; background: #1a1c24; border: 2px solid #0b0b0c; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 4px">
           <div style="display: flex; gap: 4px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #4a5158; border: 1.5px solid #0b0b0c; box-sizing: border-box"></span><span style="width: 8px; height: 8px; border-radius: 50%; background: #4a5158; border: 1.5px solid #0b0b0c; box-sizing: border-box"></span><span style="width: 8px; height: 8px; border-radius: 50%; background: #4a5158; border: 1.5px solid #0b0b0c; box-sizing: border-box"></span><span style="width: 8px; height: 8px; border-radius: 50%; background: #4a5158; border: 1.5px solid #0b0b0c; box-sizing: border-box"></span></div>
-          <span style="font-family: 'Cinzel', Georgia, serif; font-size: 6px; font-weight: 700; letter-spacing: 0.1em; color: #e9e2d6; line-height: 1">WRAITH</span>
+          <span style="font-family: 'Cinzel', Georgia, serif; font-size: 5px; font-weight: 700; letter-spacing: 0.02em; color: #e9e2d6; line-height: 1">BONEGRINDER</span>
           <div style="display: flex; gap: 18px; margin-top: auto">
             <sc-for list="{{wSwitches}}" as="w" hint-placeholder-count="2">
               <span style="display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="width: 4px; height: 4px; border-radius: 50%; background: {{w.led}}"></span><span style="width: 8px; height: 8px; border-radius: 50%; background: #c9ced3"></span></span>
@@ -688,7 +688,7 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
                       <path d="M58 26 V74 M44 40 H72" stroke="#0b0b0c" stroke-width="8" stroke-linecap="round"></path>
                       <path d="M58 26 V74 M44 40 H72" stroke="#8a9097" stroke-width="4" stroke-linecap="round"></path>
                       <rect x="30" y="92" width="56" height="26" rx="3" fill="#8a9097" stroke="#0b0b0c" stroke-width="3"></rect>
-                      <text x="58" y="110" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-size="13" font-weight="700" letter-spacing="2" fill="#15171b">WAH</text>
+                      <text x="58" y="110" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-size="11" font-weight="700" letter-spacing="1" fill="#15171b">WIDOW</text>
                       <path d="M30 132 H86 M30 140 H86 M30 148 H86" stroke="#2f3440" stroke-width="3" stroke-linecap="round"></path>
                     </g>
                   </svg>
@@ -709,7 +709,7 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
                   </svg>
                 </button>
                 </div>
-                <span style="font-family: 'IBM Plex Mono', monospace; font-size: 9px; font-weight: 600; letter-spacing: 0.14em; color: #e9e2d6; text-shadow: 0 1px 0 #0b0b0c">COFFIN WAH · {{p.treadle.value}}</span>
+                <span style="font-family: 'IBM Plex Mono', monospace; font-size: 9px; font-weight: 600; letter-spacing: 0.14em; color: #e9e2d6; text-shadow: 0 1px 0 #0b0b0c">WEEPING WIDOW · {{p.treadle.value}}</span>
               </sc-if>
 
               <!-- Wraith: wide octave fuzz + chopper, flat graveyard art like the Toll Gate -->
@@ -794,7 +794,7 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
                     <span style="display: flex; align-items: center; gap: 5px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; letter-spacing: 0.14em; color: #e9e2d6; text-shadow: 0 1px 0 #0b0b0c"><span style="{{w.trash.led}}"></span>TRASH</span>
                   </div>
                   <div style="background: #8a9097; border: 3px solid #0b0b0c; border-radius: 34px 34px 3px 3px; padding: 7px 18px 4px; display: flex; flex-direction: column; align-items: center; box-shadow: 3px 3px 0 #0b0b0c; margin-bottom: 18px">
-                    <span style="font-family: 'Cinzel', Georgia, serif; font-size: 20px; font-weight: 700; letter-spacing: 0.22em; color: #15171b; line-height: 1.1">WRAITH</span>
+                    <span style="font-family: 'Cinzel', Georgia, serif; font-size: 17px; font-weight: 700; letter-spacing: 0.12em; color: #15171b; line-height: 1.1">BONEGRINDER</span>
                     <span style="font-family: 'IBM Plex Mono', monospace; font-size: 7px; letter-spacing: 0.2em; color: #2a2d33">OCTAVE FUZZ · CHOPPER</span>
                   </div>
                   <div style="display: flex; flex-direction: column; align-items: center; gap: 2px">
@@ -1244,7 +1244,7 @@ class Component extends DCLogic {
     gatePedal.meter = [0, 1, 2, 3, 4].map((i) => ({ style: 'width: 8px; height: 8px; border-radius: 2px; background: ' + (i < reduction ? (i > 2 ? '#ff4b3e' : '#e0b44a') : '#2a2a2a') + '; border: 1px solid #0b0b0c' + ';' }));
 
     // Wraith section: wah, pitch, big Wraith
-    const wah = mkPedal({ id: 'wah', name: 'Wah', color: '#2b2d30', edge: '#121314', knobs: [['Q', 0.5, tenth]] });
+    const wah = mkPedal({ id: 'wah', name: 'Weeping Widow', color: '#2b2d30', edge: '#121314', knobs: [['Q', 0.5, tenth]] });
     const flatCard = ' background: #1a1c24; overflow: hidden; box-shadow: 6px 10px 0 rgba(0,0,0,0.5);';
     const cap = (down) => 'transform: translateY(' + (down ? 3 : 0) + 'px); transition: transform 80ms;';
     Object.assign(wah, { isStd: false, isWahP: true, w: 156, h: 300, jy: 70, cardExtra: flatCard, stompCap: cap(on.wah) });
@@ -1396,7 +1396,7 @@ class Component extends DCLogic {
     const titles = { gate: 'Noise gate', wraith: 'Wraith', pedals: 'Pedals', fx: 'FX' };
     const hints = {
       gate: 'First in the chain, straight from your guitar. Green light: gate open. Red: it is cutting the noise.',
-      wraith: 'Pitch → Wah → Wraith, before the other pedals. Drag the wah treadle up and down to sweep it.',
+      wraith: 'Pitch → Weeping Widow → Bonegrinder, before the other pedals. Drag the coffin treadle up and down to sweep the wah.',
       pedals: 'Before the amp. Drag a knob up/down or scroll on it (Shift for fine), double-click to reset, stomp the footswitch.',
       fx: 'After the cab, then out to the mixer. Drag a knob to turn it, stomp the footswitch to switch it.'
     };

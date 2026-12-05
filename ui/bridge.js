@@ -299,6 +299,9 @@ const DK = (() => {
       state.inLvl = msg.in || 0;
       state.outLvl = msg.out || 0;
       state.gateGR = msg.gate || 0; // gate gain reduction in dB: 0 = open, very negative = shut
+      // diagnostics shown in the footer
+      state.engineOn = msg.engineOn || '';
+      if (msg.preLive) state.preDb = msg.preDb || 0;
       return; // the GUI's animation timer redraws meters
     }
     if (instance) instance.forceUpdate();
@@ -391,6 +394,11 @@ const DK = (() => {
         const t = tunerFields(state.tunerHz, Number(opt.ref || 440), (opt.mute || 'On') === 'On', v.accent || '#d9b46a');
         v.tuner = Object.assign({}, v.tuner, t);
         v.footerTuner = t.footer;
+        // Diagnostics: what the sound engine has switched on, and what the pedals before the amp do to the level
+        const NICE = { pitch: 'Pitch', wah: 'Widow', wtrash: 'Trash', comp: 'Comp', drive: 'Drive', boost: 'Boost', phaser: 'Phaser', chorus: 'Chorus', flanger: 'Flanger', doubler: 'Doubler', schorus: 'St.Chorus', delay: 'Delay', reverb: 'Reverb' };
+        const onNames = (state.engineOn || '').split(',').filter(Boolean).map((k) => NICE[k] || k);
+        const pre = typeof state.preDb === 'number' ? ' \u00b7 pre-amp ' + (state.preDb >= 0 ? '+' : '') + state.preDb.toFixed(1) + ' dB' : '';
+        v.footerInfo = 'Engine on: ' + (onNames.length ? onNames.join(', ') : 'none') + pre;
       } else if (plugin) {
         v.footerInfo = 'Not connected to the sound engine yet' + (v.footerInfo ? ' · ' + v.footerInfo : '');
       }

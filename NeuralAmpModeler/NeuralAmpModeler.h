@@ -375,6 +375,8 @@ private:
   std::atomic<float> mWebOutPeak = 0.0f;
   // Noise gate state for the GUI: deepest gain reduction (dB, 0 = fully open) since the last send
   std::atomic<float> mWebGateGR = 0.0f;
+  // Diagnostics for the GUI's footer: signal energy going into and coming out of the pre-amp pedals
+  std::atomic<double> mWebPreIn = 0.0, mWebPreOut = 0.0;
   std::vector<DKFile> mModelList, mIRList;
   std::string mModelListDir, mIRListDir;
   bool mWebForceRescan = false;

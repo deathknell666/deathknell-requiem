@@ -419,6 +419,16 @@ void NeuralAmpModeler::ProcessBlock(iplug::sample** inputs, iplug::sample** outp
   // Pitch, wah, Wraith fuzz and the pedals, before the amp
   std::copy(triggerOutput[0], triggerOutput[0] + numFrames, mDKPre.begin());
   mDK.ProcessPre(mDKPre.data(), numFrames);
+  {
+    double eIn = 0.0, eOut = 0.0;
+    for (size_t s = 0; s < numFrames; s++)
+    {
+      eIn += triggerOutput[0][s] * triggerOutput[0][s];
+      eOut += mDKPre[s] * mDKPre[s];
+    }
+    mWebPreIn = mWebPreIn.load() + eIn;
+    mWebPreOut = mWebPreOut.load() + eOut;
+  }
   mDKPrePtr[0] = mDKPre.data();
   sample** ampInput = mDKPrePtr;
 
@@ -544,7 +554,17 @@ void NeuralAmpModeler::OnIdle()
     const float outPeak = mWebOutPeak.exchange(0.0f);
     const float gateGR = mWebGateGR.exchange(0.0f);
     std::stringstream ss;
-    ss << "{\"type\":\"meters\",\"in\":" << inPeak << ",\"out\":" << outPeak << ",\"gate\":" << gateGR << "}";
+    // What the engine itself has switched on, and how much the pedals before the amp change the level
+    const double preIn = mWebPreIn.exchange(0.0), preOut = mWebPreOut.exchange(0.0);
+    const double preDb = (preIn > 1e-9 && preOut > 1e-12) ? 10.0 * std::log10(preOut / preIn) : 0.0;
+    std::string onList;
+    for (int i = 0; i < dk::kNumDKParams; i++)
+    {
+      if (dk::kDKParams[i].type == dk::kSwitch && i != dk::pGateHard && GetParam(kDKFirst + i)->Value() > 0.5)
+        onList += std::string(onList.empty() ? "" : ",") + dk::kDKParams[i].key;
+    }
+    ss << "{\"type\":\"meters\",\"in\":" << inPeak << ",\"out\":" << outPeak << ",\"gate\":" << gateGR
+       << ",\"preDb\":" << preDb << ",\"preLive\":" << (preIn > 1e-9 ? 1 : 0) << ",\"engineOn\":\"" << onList << "\"}";
     _SendToWeb(ss.str());
   }
 
