@@ -415,7 +415,8 @@ void NeuralAmpModeler::ProcessBlock(iplug::sample** inputs, iplug::sample** outp
       dkValues[i] = GetParam(kDKFirst + i)->Value();
     mDK.SetParams(dkValues, GetTempo(), GetParam(kChopActive)->Bool());
   }
-  if (mDKPre.size() < numFrames)
+  if (mDKPre.size() < numFrames || mDKCab.size() < numFrames || mDKL.size() < numFrames || mDKR.size() < numFrames
+      || mDKAmp.size() < numFrames)
   {
     mDKPre.resize(numFrames);
     mDKCab.resize(numFrames);
@@ -604,6 +605,7 @@ void NeuralAmpModeler::OnReset()
   mDKCab.assign(mDKPre.size(), 0.0);
   mDKL.assign(mDKPre.size(), 0.0);
   mDKR.assign(mDKPre.size(), 0.0);
+  mDKAmp.assign(mDKPre.size(), 0.0);
   mInputSender.Reset(sampleRate);
   mOutputSender.Reset(sampleRate);
   // If there is a model or IR loaded, they need to be checked for resampling.
