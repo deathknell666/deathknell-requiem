@@ -48,11 +48,11 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
         </div>
       </div>
     </div>
-    <div style="display: flex; align-items: center; gap: 8px; flex-grow: 1; justify-content: center">
-      <button onClick="{{preset.prev}}" aria-label="Previous preset" style="width: 44px; height: 36px; background: #2e3338; color: #e8e4dc; border: 1px solid #4a5158; border-radius: 4px">&lsaquo;</button>
+    <div style="display: flex; align-items: center; gap: 6px; flex-grow: 1; justify-content: center">
+      <button onClick="{{preset.prev}}" aria-label="Previous preset" style="width: 34px; height: 36px; background: #2e3338; color: #e8e4dc; border: 1px solid #4a5158; border-radius: 4px">&lsaquo;</button>
       <div style="position: relative">
-      <button onClick="{{preset.menu}}" aria-label="Choose a preset" aria-expanded="{{preset.open}}" style="min-width: 220px; height: 36px; box-sizing: border-box; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #121416; color: #e8e4dc; border: 1px solid {{preset.border}}; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; cursor: pointer">
-        <span>{{preset.name}}</span><span style="color: #9aa1a8">{{preset.caret}}</span>
+      <button onClick="{{preset.menu}}" aria-label="Choose a preset" aria-expanded="{{preset.open}}" style="width: 188px; height: 36px; box-sizing: border-box; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #121416; color: #e8e4dc; border: 1px solid {{preset.border}}; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; cursor: pointer">
+        <span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{preset.name}}</span><span style="color: #9aa1a8; flex-shrink: 0">{{preset.caret}}</span>
       </button>
       <!-- Preset drop-down: factory presets, then the user's own -->
       <sc-if value="{{preset.open}}" hint-placeholder-val="{{false}}">
@@ -75,9 +75,9 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
         </div>
       </sc-if>
       </div>
-      <button onClick="{{preset.next}}" aria-label="Next preset" style="width: 44px; height: 36px; background: #2e3338; color: #e8e4dc; border: 1px solid #4a5158; border-radius: 4px">&rsaquo;</button>
-      <button onClick="{{preset.save}}" style="height: 36px; padding: 0 14px; background: #2e3338; color: #e8e4dc; border: 1px solid #4a5158; border-radius: 4px; font-size: 13px">Save</button>
-      <button onClick="{{preset.load}}" aria-label="Load a preset file" style="height: 36px; padding: 0 14px; background: #2e3338; color: #e8e4dc; border: 1px solid #4a5158; border-radius: 4px; font-size: 13px">Load</button>
+      <button onClick="{{preset.next}}" aria-label="Next preset" style="width: 34px; height: 36px; background: #2e3338; color: #e8e4dc; border: 1px solid #4a5158; border-radius: 4px">&rsaquo;</button>
+      <button onClick="{{preset.save}}" style="height: 36px; padding: 0 10px; background: #2e3338; color: #e8e4dc; border: 1px solid #4a5158; border-radius: 4px; font-size: 13px">Save</button>
+      <button onClick="{{preset.load}}" aria-label="Load a preset file" style="height: 36px; padding: 0 10px; background: #2e3338; color: #e8e4dc; border: 1px solid #4a5158; border-radius: 4px; font-size: 13px">Load</button>
     </div>
     <!-- Doubler: global stereo widener, splits the signal into L and R with a short delay -->
     <div style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 10px 0 4px; background: #121416; border: 1px solid #4a5158; border-radius: 22px">

@@ -62,11 +62,11 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
         </div>
       </div>
     </div>
-    <div style="display: flex; align-items: center; gap: 8px; flex-grow: 1; justify-content: center">
-      <button onClick="${v.preset?.prev}" aria-label="Previous preset" style="width: 44px; height: 36px; background: #2e3338; color: #e8e4dc; border: 1px solid #4a5158; border-radius: 4px">‹</button>
+    <div style="display: flex; align-items: center; gap: 6px; flex-grow: 1; justify-content: center">
+      <button onClick="${v.preset?.prev}" aria-label="Previous preset" style="width: 34px; height: 36px; background: #2e3338; color: #e8e4dc; border: 1px solid #4a5158; border-radius: 4px">‹</button>
       <div style="position: relative">
-      <button onClick="${v.preset?.menu}" aria-label="Choose a preset" aria-expanded="${v.preset?.open}" style="min-width: 220px; height: 36px; box-sizing: border-box; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #121416; color: #e8e4dc; border: 1px solid ${v.preset?.border}; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; cursor: pointer">
-        <span>${v.preset?.name}</span><span style="color: #9aa1a8">${v.preset?.caret}</span>
+      <button onClick="${v.preset?.menu}" aria-label="Choose a preset" aria-expanded="${v.preset?.open}" style="width: 188px; height: 36px; box-sizing: border-box; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #121416; color: #e8e4dc; border: 1px solid ${v.preset?.border}; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; cursor: pointer">
+        <span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">${v.preset?.name}</span><span style="color: #9aa1a8; flex-shrink: 0">${v.preset?.caret}</span>
       </button>
       
       ${(v.preset?.open) ? html`
@@ -89,9 +89,9 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
         </div>
       ` : null}
       </div>
-      <button onClick="${v.preset?.next}" aria-label="Next preset" style="width: 44px; height: 36px; background: #2e3338; color: #e8e4dc; border: 1px solid #4a5158; border-radius: 4px">›</button>
-      <button onClick="${v.preset?.save}" style="height: 36px; padding: 0 14px; background: #2e3338; color: #e8e4dc; border: 1px solid #4a5158; border-radius: 4px; font-size: 13px">Save</button>
-      <button onClick="${v.preset?.load}" aria-label="Load a preset file" style="height: 36px; padding: 0 14px; background: #2e3338; color: #e8e4dc; border: 1px solid #4a5158; border-radius: 4px; font-size: 13px">Load</button>
+      <button onClick="${v.preset?.next}" aria-label="Next preset" style="width: 34px; height: 36px; background: #2e3338; color: #e8e4dc; border: 1px solid #4a5158; border-radius: 4px">›</button>
+      <button onClick="${v.preset?.save}" style="height: 36px; padding: 0 10px; background: #2e3338; color: #e8e4dc; border: 1px solid #4a5158; border-radius: 4px; font-size: 13px">Save</button>
+      <button onClick="${v.preset?.load}" aria-label="Load a preset file" style="height: 36px; padding: 0 10px; background: #2e3338; color: #e8e4dc; border: 1px solid #4a5158; border-radius: 4px; font-size: 13px">Load</button>
     </div>
     
     <div style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 10px 0 4px; background: #121416; border: 1px solid #4a5158; border-radius: 22px">
