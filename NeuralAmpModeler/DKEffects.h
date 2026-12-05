@@ -136,7 +136,7 @@ enum DKParam
   pFxVolume, pGateHard,
   pMasterIn, pMasterOut,
   pDriveAttack, pDriveBright, pCompBlend,
-  pAmpSlot, // which amp channel plays: 0 Clean, 1 Heavy Rhythm, 2 Lead (each has its own capture)
+  pAmpSlot, // which amp channel plays: 0 Vigil Clean, 1 Gravelord Heavy, 2 Revenant Lead (each has its own capture)
   kNumDKParams
 };
 static_assert(sizeof(kDKParams) / sizeof(kDKParams[0]) == kNumDKParams, "kDKParams and DKParam must match");

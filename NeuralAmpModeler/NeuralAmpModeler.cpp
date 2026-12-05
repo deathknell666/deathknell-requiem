@@ -137,7 +137,7 @@ NeuralAmpModeler::NeuralAmpModeler(const InstanceInfo& info)
       GetParam(kDKFirst + i)->InitBool(d.name, d.def > 0.5);
     else if (d.type == dk::kChoice3)
       GetParam(kDKFirst + i)->InitEnum(d.name, (int)d.def,
-                                       i == dk::pAmpSlot ? std::initializer_list<const char*>{"Clean", "Heavy Rhythm", "Lead"}
+                                       i == dk::pAmpSlot ? std::initializer_list<const char*>{"Vigil Clean", "Gravelord Heavy", "Revenant Lead"}
                                                          : std::initializer_list<const char*>{"+1", "+2", "Both"});
     else
       GetParam(kDKFirst + i)->InitDouble(d.name, d.def, 0.0, 1.0, 0.001);

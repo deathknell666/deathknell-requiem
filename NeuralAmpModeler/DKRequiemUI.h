@@ -901,7 +901,7 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
                 <rect x="26" y="34" width="248" height="62" rx="5" fill="#15171b" stroke="#0b0b0c" stroke-width="3"></rect>
                 <path d="M30 40 L60 90 M50 40 L80 90 M70 40 L100 90 M90 40 L120 90 M110 40 L140 90 M130 40 L160 90 M150 40 L180 90 M170 40 L200 90 M190 40 L220 90 M210 40 L240 90 M230 40 L260 90 M250 40 L270 74" stroke="#2a2d33" stroke-width="5"></path>
                 <rect x="96" y="54" width="108" height="24" rx="4" style="${a?.faceFill}" stroke="#0b0b0c" stroke-width="3"></rect>
-                <text x="150" y="71" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-size="14" font-weight="700" letter-spacing="3" fill="#15171b">${a?.logo}</text>
+                <text x="150" y="71" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-size="${a?.logoFs}" font-weight="700" letter-spacing="${a?.logoLs}" fill="#15171b">${a?.logo}</text>
                 <rect x="22" y="104" width="256" height="44" rx="5" style="${a?.faceFill}" stroke="#0b0b0c" stroke-width="3"></rect>
                 <g fill="#15171b" stroke="#0b0b0c" stroke-width="2"><circle cx="58" cy="126" r="10"></circle><circle cx="94" cy="126" r="10"></circle><circle cx="130" cy="126" r="10"></circle><circle cx="166" cy="126" r="10"></circle><circle cx="202" cy="126" r="10"></circle></g>
                 <g stroke="#e9e2d6" stroke-width="2.5" stroke-linecap="round"><path d="M58 126 L54 118 M94 126 L98 118 M130 126 L130 117 M166 126 L160 120 M202 126 L208 120"></path></g>
@@ -917,8 +917,8 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 14px">
             <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 6px 12px; background: #15171b; border: 3px solid #0b0b0c; border-radius: 5px">
               <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: #9aa1a8">AMP CAPTURE (.NAM) <span style="${v.engine?.modelTypeStyle}">${v.engine?.modelType}</span> <span style="color: #6f767e">${v.engine?.modelPos}</span></span>
-              <span style="font-size: 13px; color: #e9e2d6; white-space: nowra)DKUI",
-    R"DKUI(p; overflow: hidden; text-overflow: ellipsis">${v.engine?.modelText}</span>
+              <span style="font-size: 13px; color: #e9e2d)DKUI",
+    R"DKUI(6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">${v.engine?.modelText}</span>
             </div>
             <button onClick="${v.engine?.prevModel}" aria-label="Previous capture in folder" style="width: 42px; height: 42px; border-radius: 50%; background: #3d434f; color: #e9e2d6; border: 3px solid #0b0b0c; box-shadow: 3px 3px 0 #0b0b0c; font-size: 22px; line-height: 1; flex-shrink: 0">\u2039</button>
             <button onClick="${v.engine?.nextModel}" aria-label="Next capture in folder" style="width: 42px; height: 42px; border-radius: 50%; background: #3d434f; color: #e9e2d6; border: 3px solid #0b0b0c; box-shadow: 3px 3px 0 #0b0b0c; font-size: 22px; line-height: 1; flex-shrink: 0">\u203a</button>
@@ -992,8 +992,8 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
         </div>
         <div style="display: flex; gap: 24px; align-items: center; margin-top: auto; padding: 12px 18px; border-radius: 8px; border: 3px solid #0b0b0c; box-shadow: 5px 5px 0 #0b0b0c; background: #8a9097">
           <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">
-            <span style="font-family: 'Cinzel', Georgia, serif; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; color:)DKUI",
-    R"DKUI( #15171b">IMPULSE RESPONSE</span>
+            <span style="font-family: 'Cinzel', Georgia, serif; font-size: 12px; font-weight: 700; letter-sp)DKUI",
+    R"DKUI(acing: 0.14em; color: #15171b">IMPULSE RESPONSE</span>
             <div style="display: flex; gap: 10px; align-items: center">
               <div style="flex-grow: 1; min-width: 0; font-family: 'IBM Plex Mono', monospace; font-size: 12px; padding: 10px 12px; background: #15171b; color: #e9e2d6; border: 3px solid #0b0b0c; border-radius: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">${v.engine?.irText}</div>
               <button onClick="${v.engine?.prevIR}" aria-label="Previous IR in folder" style="width: 42px; height: 42px; border-radius: 50%; background: #3d434f; color: #e9e2d6; border: 3px solid #0b0b0c; box-shadow: 3px 3px 0 #0b0b0c; font-size: 22px; line-height: 1; flex-shrink: 0">\u2039</button>
@@ -1056,8 +1056,8 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
             <circle cx="${v.eqDots?.d2?.x}" cy="${v.eqDots?.d2?.y}" r="9" fill="#e9e2d6" stroke="#0b0b0c" stroke-width="3" style="cursor: ns-resize" onPointerDown="${v.eqDots?.d2?.down}" onPointerMove="${v.eqDots?.d2?.move}" onPointerUp="${v.eqDots?.d2?.up}"></circle>
             <circle cx="${v.eqDots?.d3?.x}" cy="${v.eqDots?.d3?.y}" r="9" fill="#e9e2d6" stroke="#0b0b0c" stroke-width="3" style="cursor: ns-resize" onPointerDown="${v.eqDots?.d3?.down}" onPointerMove="${v.eqDots?.d3?.move}" onPointerUp="${v.eqDots?.d3?.up}"></circle>
             <circle cx="${v.eqDots?.d4?.x}" cy="${v.eqDots?.d4?.y}" r="9" fill="#e9e2d6" stroke="#0b0b0c" stroke-width="3" style="cursor: ns-resize" onPointerDown="${v.eqDots?.d4?.down}" onPointerMove="${v.eqDots?.d4?.move}" onPointerUp="${v.eqDots?.d4?.up}"></circle>
-            <circle cx="${v.eqDots?.d5?.x}" cy="${v.eqDots?.d5?.y}" r="9" fill="#e9e2d6" stroke="#0b0b0c" stroke-width="3" style="c)DKUI",
-    R"DKUI(ursor: ew-resize" onPointerDown="${v.eqDots?.d5?.down}" onPointerMove="${v.eqDots?.d5?.move}" onPointerUp="${v.eqDots?.d5?.up}"></circle>
+            <circle cx="${v.eqDots?.d5?.x}" cy="${v.eqDots?.d5?.y}" r="9" fill="#e9e2d6" stroke="#0b0b0c" stro)DKUI",
+    R"DKUI(ke-width="3" style="cursor: ew-resize" onPointerDown="${v.eqDots?.d5?.down}" onPointerMove="${v.eqDots?.d5?.move}" onPointerUp="${v.eqDots?.d5?.up}"></circle>
           </svg>
           <div style="display: flex; gap: 10px; padding: 12px 12px 10px; background: #8a9097; border: 3px solid #0b0b0c; border-radius: 8px; box-shadow: 5px 5px 0 #0b0b0c">
             ${(v.eqBands || []).map((e) => html`
@@ -1115,8 +1115,8 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
         <svg aria-hidden="true" width="100%" height="100%" viewBox="0 0 1050 546" preserveAspectRatio="none" style="position: absolute; inset: 0; z-index: -1">
           <rect x="0" y="0" width="1050" height="546" fill="#1a1c24"></rect>
           <g fill="#e9e2d6" opacity="0.5"><circle cx="958" cy="164" r="1.2"></circle><circle cx="557" cy="43" r="0.9"></circle><circle cx="23" cy="94" r="1.6"></circle><circle cx="959" cy="237" r="1.6"></circle><circle cx="175" cy="93" r="1.6"></circle><circle cx="93" cy="194" r="1.2"></circle><circle cx="356" cy="188" r="1.2"></circle><circle cx="875" cy="48" r="0.9"></circle><circle cx="497" cy="21" r="0.9"></circle><circle cx="281" cy="137" r="1.6"></circle><circle cx="139" cy="206" r="1.6"></circle><circle cx="795" cy="210" r="1.6"></circle><circle cx="218" cy="243" r="1.2"></circle><circle cx="429" cy="180" r="0.9"></circle><circle cx="873" cy="235" r="0.9"></circle><circle cx="556" cy="241" r="0.9"></circle><circle cx="822" cy="79" r="1.2"></circle><circle cx="98" cy="59" r="1.6"></circle><circle cx="20" cy="233" r="1.2"></circle><circle cx="122" cy="237" r="1.2"></circle><circle cx="1017" cy="43" r="0.9"></circle><circle cx="494" cy="116" r="1.6"></circle><circle cx="239" cy="254" r="1.6"></circle><circle cx="17" cy="39" r="1.6"></circle><circle cx="414" cy="237" r="0.9"></circle><circle cx="686" cy="10" r="0.9"></circle><circle cx="282" cy="146" r="0.9"></circle><circle cx="1035" cy="29" r="1.6"></circle><circle cx="1027" cy="145" r="0.9"></circle><circle cx="870" cy="25" r="1.2"></circle><circle cx="403" cy="171" r="0.9"></circle><circle cx="307" cy="52" r="1.6"></circle><circle cx="94" cy="21" r="1.2"></circle><circle cx="315" cy="198" r="1.2"></circle><circle cx="80" cy="39" r="1.6"></circle><circle cx="834" cy="251" r="0.9"></circle><circle cx="341" cy="164" r="1.6"></circle><circle cx="98" cy="196" r="1.2"></circle><circle cx="187" cy="230" r="1.2"></circle><circle cx="235" cy="229" r="1.6"></circle><circle cx="758" cy="123" r="0.9"></circle><circle cx="833" cy="58" r="1.6"></circle><circle cx="47" cy="105" r="1.6"></circle><circle cx="683" cy="8" r="1.2"></circle><circle cx="238" cy="62" r="0.9"></circle><circle cx="919" cy="77" r="1.2"></circle><circle cx="191" cy="86" r="1.6"></circle><circle cx="593" cy="34" r="1.6"></circle><circle cx="122" cy="14" r="1.2"></circle><circle cx="887" cy="135" r="1.2"></circle><circle cx="518" cy="152" r="1.6"></circle><circle cx="145" cy="116" r="1.6"></circle><circle cx="482" cy="32" r="1.2"></circle><circle cx="773" cy="252" r="1.6"></circle><circle cx="766" cy="43" r="1.6"></circle><circle cx="604" cy="51" r="1.6"></circle><circle cx="540" cy="15" r="0.9"></circle><circle cx="363" cy="75" r="0.9"></circle><circle cx="256" cy="163" r="0.9"></circle><circle cx="34" cy="20" r="0.9"></circle><circle cx="932" cy="61" r="1.2"></circle><circle cx="612" cy="164" r="0.9"></circle><circle cx="736" cy="80" r="0.9"></circle><circle cx="994" cy="151" r="1.2"></circle><circle cx="291" cy="254" r="0.9"></circle><circle cx="616" cy="186" r="0.9"></circle><circle cx="144" cy="115" r="1.2"></circle><circle cx="301" cy="188" r="1.6"></circle><circle cx="794" cy="158" r="0.9"></circle><circle cx="571" cy="205" r="1.6"></circle></g>
-          <circle cx="930" cy="70" r="30" fill="#e9e2d6" opacity="0.9"></circle><circle cx="944" cy="60)DKUI",
-    R"DKUI(" r="27" fill="#1a1c24"></circle>
+          <circle cx="930" cy="70" r="30" fill="#e9e2d6" opacity="0.9"></circle><c)DKUI",
+    R"DKUI(ircle cx="944" cy="60" r="27" fill="#1a1c24"></circle>
           <path d="M0 0 V170 Q14 110 0 70 Z M1050 0 V150 Q1036 100 1050 60 Z" fill="#0b0b0c"></path>
           <path d="M0 74 Q30 78 44 50 M14 76 Q6 46 20 26 M44 50 Q60 40 66 18 M1050 64 Q1020 60 1006 34 M1022 60 Q1030 34 1024 14" fill="none" stroke="#0b0b0c" stroke-width="6" stroke-linecap="round"></path>
           <path d="M0 330 Q200 300 420 322 T840 312 T1050 306 V546 H0 Z" fill="#262a33"></path>
@@ -1244,8 +1244,8 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
                 <button onClick="${v.midi?.learn}" style="${v.midi?.learnStyle}">${v.midi?.learnText}</button>
               </div>
               <span style="font-size: 11.5px; line-height: 1.4; color: #15171b; font-weight: 600">${v.midi?.status}</span>
-              <div style="display: flex; flex-direction: column; gap: 6px; max-height: )DKUI",
-    R"DKUI(250px; overflow-y: auto; padding-right: 2px">
+              <div style="display: flex; flex-direction: column; g)DKUI",
+    R"DKUI(ap: 6px; max-height: 250px; overflow-y: auto; padding-right: 2px">
                 ${(v.midi?.rows || []).map((r) => html`
                   <div style="display: flex; align-items: center; gap: 8px; background: #15171b; border: 2px solid #0b0b0c; border-radius: 4px; padding: 5px 6px 5px 8px">
                     <span style="min-width: 52px; text-align: center; padding: 3px 6px; border-radius: 3px; background: ${v.accent}; color: #15171b; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500">${r?.cc}</span>
@@ -1392,8 +1392,8 @@ class Component extends DCLogic {
     gatePedal.stompCap = 'transform: translateY(' + (on.gate ? 3 : 0) + 'px); transition: transform 80ms;';
     const doorK = gateOpen && on.gate ? 0.18 : on.gate ? 1 : 0.18;
     gatePedal.doorL = 'transform-origin: 24px 60px; transform: scaleX(' + doorK + '); transition: transform ' + (hard ? 70 : 260) + 'ms ease-out;';
-    gatePedal.doorR = 'transform-origin: 100px 60px; trans)DKUI",
-    R"DKUI(form: scaleX(' + doorK + '); transition: transform ' + (hard ? 70 : 260) + 'ms ease-out;';
+    gatePedal.doorR = 'transform-orig)DKUI",
+    R"DKUI(in: 100px 60px; transform: scaleX(' + doorK + '); transition: transform ' + (hard ? 70 : 260) + 'ms ease-out;';
     gatePedal.glow = 'fill: ' + (!on.gate ? '#1a1c1f' : gateOpen ? '#5ee08a' : '#3a0d0d') + '; opacity: ' + (!on.gate ? 1 : gateOpen ? 0.35 + 0.25 * sig : 0.8) + '; transition: fill 120ms, opacity 120ms;';
     gatePedal.modeStyle = "font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; letter-spacing: 0.14em; min-width: 46px; color: " + (!on.gate ? '#6c7379' : gateOpen ? '#5ee08a' : '#ff4b3e') + ';';
     gatePedal.hardToggle = toggle('gateHard');
@@ -1503,8 +1503,8 @@ class Component extends DCLogic {
       aria: 'TRASH fuzz ' + (trashOn ? 'on' : 'off') + ' (' + ['latching', 'momentary', 'tap or hold'][wMode] + ')',
       cap: capStyle(trashOn), led: wLed(trashOn),
       down: () => { this.trashDown = { t: Date.now(), prev: !!on.wtrash }; if (wMode > 0) setTrash(true); },
-      up: () => { const d = this.trashDown; this.trashDown = null; if (!d) return; if (wMode === 0) setTrash(!d.pr)DKUI",
-    R"DKUI(ev); else if (wMode === 1) setTrash(false); else setTrash(Date.now() - d.t > 300 ? d.prev : !d.prev); },
+      up: () => { const d = this.trashDown; this.trashDown = null; if (!d) return; if (wMode )DKUI",
+    R"DKUI(=== 0) setTrash(!d.prev); else if (wMode === 1) setTrash(false); else setTrash(Date.now() - d.t > 300 ? d.prev : !d.prev); },
       leave: () => { if (this.trashDown && wMode === 1) { this.trashDown = null; setTrash(false); } }
     };
     const chopSw = { aria: 'CHOP (hold)', cap: capStyle(chopOn), led: wLed(chopPulse),
@@ -1607,13 +1607,13 @@ class Component extends DCLogic {
     // amp slots and amp carousel
     // Three amp channels, one fixed amp each; each channel plays its own capture
     const ampModels = [
-      { name: 'Requiem Clean', logo: 'REQUIEM', sub: 'Glassy clean channel', face: '#cdbb8a', tolex: '#e9e2d6' },
-      { name: 'Requiem Rhythm', logo: 'REQUIEM', sub: 'Heavy rhythm channel', face: '#d9b46a', tolex: '#7a1f22' },
-      { name: 'Requiem Lead', logo: 'REQUIEM', sub: 'Singing lead channel', face: '#b5652b', tolex: '#22252b' }
+      { name: 'Vigil Clean', logo: 'VIGIL', sub: 'Glassy clean channel', face: '#cdbb8a', tolex: '#e9e2d6' },
+      { name: 'Gravelord Heavy', logo: 'GRAVELORD', sub: 'Heavy rhythm channel', face: '#d9b46a', tolex: '#7a1f22' },
+      { name: 'Revenant Lead', logo: 'REVENANT', sub: 'Singing lead channel', face: '#b5652b', tolex: '#22252b' }
     ];
     const slotBase = 'flex: 1; min-height: 52px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 7px 14px; border-radius: 6px; color: #e8e4dc; text-align: left; ';
-    const slotNames = ['Clean', 'Heavy Rhythm', 'Lead'];
-    const slots = slotNames.map((n, i) => ({ tag: 'AMP ' + (i + 1), name: n, capture: '[capture for ' + n.toLowerCase() + '].nam',
+    const slotNames = ['Vigil Clean', 'Gravelord Heavy', 'Revenant Lead'];
+    const slots = slotNames.map((n, i) => ({ tag: 'AMP ' + (i + 1), name: n, capture: '[capture for ' + n.split(' ')[1].toLowerCase() + '].nam',
       pick: () => this.setState({ slot: i }),
       style: slotBase + 'border: 3px solid #0b0b0c; border-radius: 26px 26px 4px 4px; padding: 8px 18px 6px; align-items: center; text-align: center; min-width: 0; ' + (i === slotIdx ? 'background: #8a9097; color: #15171b; box-shadow: 4px 4px 0 #0b0b0c, inset 0 -4px 0 ' + accent + ';' : 'background: #3d434f; color: #e9e2d6; box-shadow: 3px 3px 0 #0b0b0c;') }));
     const slot = { name: slotNames[slotIdx] };
@@ -1632,10 +1632,10 @@ class Component extends DCLogic {
       })
     });
     // the amp of the selected channel, drawn large (no picker: each channel has its own amp)
-    const ampCar = { items: [{ pick: () => {}, aria: amp.name + ', the ' + slotNames[slotIdx].toLowerCase() + ' channel',
-      card: 'background: none; border: 0; padding: )DKUI",
-    R"DKUI(0; width: 340px; display: flex; flex-direction: column; align-items: center; gap: 4px;',
-      name: amp.name, sub: amp.sub, logo: amp.logo, w: 330, h: 187, nameFs: '20px',
+    const ampCar = { items: [{ pick: () => {}, aria: amp.name + ' amp',
+      card: 'background: none; border: 0; paddi)DKUI",
+    R"DKUI(ng: 0; width: 340px; display: flex; flex-direction: column; align-items: center; gap: 4px;',
+      name: amp.name, sub: amp.sub, logo: amp.logo, logoFs: amp.logo.length > 7 ? 12 : 14, logoLs: amp.logo.length > 7 ? 1 : 3, w: 330, h: 187, nameFs: '20px',
       tolex: 'fill: ' + amp.tolex + ';', faceFill: 'fill: ' + amp.face + ';', lamp: 'fill: #ff3b30;' }] };
     const ampPlate = 'display: flex; flex-direction: column; gap: 10px; margin-top: auto; padding: 12px 18px 10px; border-radius: 8px; border: 3px solid #0b0b0c; box-shadow: 5px 5px 0 #0b0b0c; background: ' + amp.face + ';';
     const ampMiniFace = 'height: 24px; border-radius: 3px; background: ' + amp.face + '; display: flex; align-items: center; justify-content: space-between; padding: 0 6px';
@@ -1765,9 +1765,9 @@ class Component extends DCLogic {
       note: 'Opens the audio settings window: pick ASIO (or DirectSound), your interface, the input your guitar is plugged into, the sample rate and the buffer size. With ASIO, the ASIO Control Panel button there opens your interface\u2019s own settings.',
       tips: ['Use the ASIO driver of your interface. DirectSound adds a lot of delay.', 'Buffer 128 or 256 samples feels instant. If the sound crackles or cuts in and out, raise it to 512.',
         '48000 Hz is a good sample rate. Higher costs more CPU for no audible gain here.', 'Close other apps that use the interface (browser, DAW) while playing.'] };
-    // MIDI page (mockup; inside the plugin bridge.js shows the live map)
-    const mdOpt )DKUI",
-    R"DKUI(= st.mdOpt || { ch: 0, pc: true, pick: 1, hold: false, learning: false, rows: [[4, 'Weeping Widow \u00b7 Treadle', false], [80, 'Gravedigger \u00b7 On/Off', true], [81, 'Echo Tomb \u00b7 On/Off', true]] };
+    // MID)DKUI",
+    R"DKUI(I page (mockup; inside the plugin bridge.js shows the live map)
+    const mdOpt = st.mdOpt || { ch: 0, pc: true, pick: 1, hold: false, learning: false, rows: [[4, 'Weeping Widow \u00b7 Treadle', false], [80, 'Gravedigger \u00b7 On/Off', true], [81, 'Echo Tomb \u00b7 On/Off', true]] };
     const mdSet = (o) => this.setState({ mdOpt: Object.assign({}, mdOpt, o) });
     const mdControls = [['Toll Gate \u00b7 On/Off', true], ['Weeping Widow \u00b7 Treadle', false], ['Gravedigger \u00b7 On/Off', true], ['Bonegrinder \u00b7 Chop (hold)', true], ['Echo Tomb \u00b7 Mix', false]];
     const mdPick = mdControls[mdOpt.pick % mdControls.length];
@@ -1921,9 +1921,9 @@ const DK = (() => {
       const vals = Object.assign({}, s.vals || {});
       const on = Object.assign({}, s.on || {});
       const sk = 'a' + (s.slot ?? 1) + '_';
-      if (idx === P.input) vals[sk + 'in'] = inFromEngine(n);
-      else if (idx === P.output) vals[sk + 'out'] = outFrom)DKUI",
-    R"DKUI(Engine(n);
+      if (idx === P.input) vals[sk + 'in')DKUI",
+    R"DKUI(] = inFromEngine(n);
+      else if (idx === P.output) vals[sk + 'out'] = outFromEngine(n);
       else if (idx === P.bass) vals[sk + 'bass'] = n;
       else if (idx === P.mid) vals[sk + 'mid'] = n;
       else if (idx === P.treble) vals[sk + 'treble'] = n;
@@ -2085,7 +2085,7 @@ const DK = (() => {
   const NAME = { wah_Pedal: 'Treadle', wtrash: 'Trash on/off', wr_Detune: 'Detune', wr_Square: 'Square', wr_Octave: 'Octave', wOct: 'Octave mode',
     pres: 'Presence', eq_lc: 'Low cut', eq_lo: 'Low', eq_lm: 'Low mid', eq_hm: 'High mid', eq_hi: 'High', eq_hc: 'High cut',
     c_mix: 'Mix', c_lvl: 'Level', c_room: 'Room', dbl_Delay: 'L/R delay', fx_Volume: 'Volume', gateHard: 'Hard / soft', m_In: 'Input', m_Out: 'Output',
-    drive_Drive: 'Drive', drive_Bright: 'Bright switch', slot: 'Channel (Clean / Rhythm / Lead)', boost_Gain: 'Gain', flanger_Fdbk: 'Feedback', delay_Fdbk: 'Feedback' };
+    drive_Drive: 'Drive', drive_Bright: 'Bright switch', slot: 'Channel (Vigil / Gravelord / Revenant)', boost_Gain: 'Gain', flanger_Fdbk: 'Feedback', delay_Fdbk: 'Feedback' };
   const midiControls = () => {
     const list = [
       ['Toll Gate', 'On/Off', P.gateActive, 1], ['Toll Gate', 'Gate', P.gateThreshold, 0],
@@ -2095,10 +2095,10 @@ const DK = (() => {
     ];
     DKP.forEach(([key, , type], i) => {
       const name = NAME[key] || (type === 1 ? 'On/Off' : (key.split('_')[1] || key));
-      list.push([GROUP(key), name, DK_FIRST + i, type]);
+      list.push([GROUP(key), name, DK_FIRST + i, type]);)DKUI",
+    R"DKUI(
     });
-    const ORDER = ['Toll Gate', 'Knell Shift', 'Weeping Widow', 'Bonegrinder',)DKUI",
-    R"DKUI( 'Casket', 'Gravedigger', 'Resurrect', 'Phantom', 'Choir', 'Vortex',
+    const ORDER = ['Toll Gate', 'Knell Shift', 'Weeping Widow', 'Bonegrinder', 'Casket', 'Gravedigger', 'Resurrect', 'Phantom', 'Choir', 'Vortex',
       'Amp', 'EQ', 'Cab', 'Doubler', 'Twin Spirits', 'Echo Tomb', 'Catacomb', 'FX', 'Master', 'Other'];
     return list.sort((a, b) => ORDER.indexOf(a[0]) - ORDER.indexOf(b[0]));
   };
@@ -2305,9 +2305,9 @@ const DK = (() => {
       pushFromGui(this.state);
       const st = this.state || {};
       const on = st.view === 'tuner';
-      const mute = ((st.opt && st.opt.mute) || 'On') === 'On';
-      if (on !== tunerSent.on || mute !== tunerSent.)DKUI",
-    R"DKUI(mute) {
+      const mute = ((st.opt )DKUI",
+    R"DKUI(&& st.opt.mute) || 'On') === 'On';
+      if (on !== tunerSent.on || mute !== tunerSent.mute) {
         tunerSent.on = on;
         tunerSent.mute = mute;
         send({ type: 'tuner', on, mute });

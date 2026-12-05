@@ -870,7 +870,7 @@ button:focus-visible{outline:2px solid #d9b46a;outline-offset:2px}
                 <rect x="26" y="34" width="248" height="62" rx="5" fill="#15171b" stroke="#0b0b0c" stroke-width="3"></rect>
                 <path d="M30 40 L60 90 M50 40 L80 90 M70 40 L100 90 M90 40 L120 90 M110 40 L140 90 M130 40 L160 90 M150 40 L180 90 M170 40 L200 90 M190 40 L220 90 M210 40 L240 90 M230 40 L260 90 M250 40 L270 74" stroke="#2a2d33" stroke-width="5"></path>
                 <rect x="96" y="54" width="108" height="24" rx="4" style="{{a.faceFill}}" stroke="#0b0b0c" stroke-width="3"></rect>
-                <text x="150" y="71" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-size="14" font-weight="700" letter-spacing="3" fill="#15171b">{{a.logo}}</text>
+                <text x="150" y="71" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-size="{{a.logoFs}}" font-weight="700" letter-spacing="{{a.logoLs}}" fill="#15171b">{{a.logo}}</text>
                 <rect x="22" y="104" width="256" height="44" rx="5" style="{{a.faceFill}}" stroke="#0b0b0c" stroke-width="3"></rect>
                 <g fill="#15171b" stroke="#0b0b0c" stroke-width="2"><circle cx="58" cy="126" r="10"></circle><circle cx="94" cy="126" r="10"></circle><circle cx="130" cy="126" r="10"></circle><circle cx="166" cy="126" r="10"></circle><circle cx="202" cy="126" r="10"></circle></g>
                 <g stroke="#e9e2d6" stroke-width="2.5" stroke-linecap="round"><path d="M58 126 L54 118 M94 126 L98 118 M130 126 L130 117 M166 126 L160 120 M202 126 L208 120"></path></g>
@@ -1569,13 +1569,13 @@ class Component extends DCLogic {
     // amp slots and amp carousel
     // Three amp channels, one fixed amp each; each channel plays its own capture
     const ampModels = [
-      { name: 'Requiem Clean', logo: 'REQUIEM', sub: 'Glassy clean channel', face: '#cdbb8a', tolex: '#e9e2d6' },
-      { name: 'Requiem Rhythm', logo: 'REQUIEM', sub: 'Heavy rhythm channel', face: '#d9b46a', tolex: '#7a1f22' },
-      { name: 'Requiem Lead', logo: 'REQUIEM', sub: 'Singing lead channel', face: '#b5652b', tolex: '#22252b' }
+      { name: 'Vigil Clean', logo: 'VIGIL', sub: 'Glassy clean channel', face: '#cdbb8a', tolex: '#e9e2d6' },
+      { name: 'Gravelord Heavy', logo: 'GRAVELORD', sub: 'Heavy rhythm channel', face: '#d9b46a', tolex: '#7a1f22' },
+      { name: 'Revenant Lead', logo: 'REVENANT', sub: 'Singing lead channel', face: '#b5652b', tolex: '#22252b' }
     ];
     const slotBase = 'flex: 1; min-height: 52px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 7px 14px; border-radius: 6px; color: #e8e4dc; text-align: left; ';
-    const slotNames = ['Clean', 'Heavy Rhythm', 'Lead'];
-    const slots = slotNames.map((n, i) => ({ tag: 'AMP ' + (i + 1), name: n, capture: '[capture for ' + n.toLowerCase() + '].nam',
+    const slotNames = ['Vigil Clean', 'Gravelord Heavy', 'Revenant Lead'];
+    const slots = slotNames.map((n, i) => ({ tag: 'AMP ' + (i + 1), name: n, capture: '[capture for ' + n.split(' ')[1].toLowerCase() + '].nam',
       pick: () => this.setState({ slot: i }),
       style: slotBase + 'border: 3px solid #0b0b0c; border-radius: 26px 26px 4px 4px; padding: 8px 18px 6px; align-items: center; text-align: center; min-width: 0; ' + (i === slotIdx ? 'background: #8a9097; color: #15171b; box-shadow: 4px 4px 0 #0b0b0c, inset 0 -4px 0 ' + accent + ';' : 'background: #3d434f; color: #e9e2d6; box-shadow: 3px 3px 0 #0b0b0c;') }));
     const slot = { name: slotNames[slotIdx] };
@@ -1594,9 +1594,9 @@ class Component extends DCLogic {
       })
     });
     // the amp of the selected channel, drawn large (no picker: each channel has its own amp)
-    const ampCar = { items: [{ pick: () => {}, aria: amp.name + ', the ' + slotNames[slotIdx].toLowerCase() + ' channel',
+    const ampCar = { items: [{ pick: () => {}, aria: amp.name + ' amp',
       card: 'background: none; border: 0; padding: 0; width: 340px; display: flex; flex-direction: column; align-items: center; gap: 4px;',
-      name: amp.name, sub: amp.sub, logo: amp.logo, w: 330, h: 187, nameFs: '20px',
+      name: amp.name, sub: amp.sub, logo: amp.logo, logoFs: amp.logo.length > 7 ? 12 : 14, logoLs: amp.logo.length > 7 ? 1 : 3, w: 330, h: 187, nameFs: '20px',
       tolex: 'fill: ' + amp.tolex + ';', faceFill: 'fill: ' + amp.face + ';', lamp: 'fill: #ff3b30;' }] };
     const ampPlate = 'display: flex; flex-direction: column; gap: 10px; margin-top: auto; padding: 12px 18px 10px; border-radius: 8px; border: 3px solid #0b0b0c; box-shadow: 5px 5px 0 #0b0b0c; background: ' + amp.face + ';';
     const ampMiniFace = 'height: 24px; border-radius: 3px; background: ' + amp.face + '; display: flex; align-items: center; justify-content: space-between; padding: 0 6px';
